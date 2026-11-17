@@ -38,53 +38,6 @@
         "type": "github"
       }
     },
-    "nixZshCompletions": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1765577512,
-        "narHash": "sha256-ogDhANf4MpVZn5sWZymT0EIjDMTLSHRGzNjHsw/dX8o=",
-        "owner": "nix-community",
-        "repo": "nix-zsh-completions",
-        "rev": "d4ae06bedb9a353ac894862d1d83f60ab4e2ccce",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-community",
-        "repo": "nix-zsh-completions",
-        "type": "github"
-      }
-    },
-    "nixlocked": {
-      "locked": {
-        "lastModified": 1794756927,
-        "narHash": "sha256-IfuPcOpwC+bYvBdtUhA9hHhY7xV7k9T5LeOTZFiJB4o=",
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "rev": "b349185bb79c7cf7ad8ea8c097931730bf473c71",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nixos",
-        "ref": "nixos-26.05",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "nixmaster": {
-      "locked": {
-        "lastModified": 1794930710,
-        "narHash": "sha256-hBCH0eWVv9t7eUCe8hX2cd6GjoKN1bO7hnteUMEqm80=",
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "rev": "1a317e2ef31c64ce82f876716533407bd2e7c518",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1794705614,
@@ -141,9 +94,6 @@
     "root": {
       "inputs": {
         "home-manager": "home-manager",
-        "nixZshCompletions": "nixZshCompletions",
-        "nixlocked": "nixlocked",
-        "nixmaster": "nixmaster",
         "nixpkgs": "nixpkgs",
         "nvimConfig": "nvimConfig",
         "qmd": "qmd",

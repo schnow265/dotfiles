@@ -37,7 +37,6 @@ in
   home.packages = with pkgs; [
     aria2
     btop
-    chezmoi
     tlrc
     nh
 
@@ -51,7 +50,6 @@ in
   };
 
   home.file = {
-    ".local/share/external/zsh/nixos-completions".source = inputs.nixZshCompletions;
     ".config/nix/nix.conf".text = ''
       experimental-features = nix-command flakes
       upgrade-nix-store-path-url = https://install.determinate.systems/nix-upgrade/stable/universal
