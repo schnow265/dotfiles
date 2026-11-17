@@ -1,0 +1,56 @@
+{
+  pkgs,
+  enableGuiTools,
+  ...
+}:
+{
+  programs.git = {
+    enable = true;
+
+    settings = {
+      alias = {
+        l = "!lazygit";
+        a = "add -p";
+        dgaf = "commit -am wip";
+      };
+
+      diff.colorMoved = "default";
+      init.defaultBranch = "trunk";
+
+      core = {
+        autocrlf = "input";
+      };
+
+      merge.conflictStyle = "zdiff3";
+      push.autoSetupRemote = true;
+      pull.ff = "only";
+
+      delta = {
+        navigate = true;
+        line-numbers = true;
+        hyperlinks = true;
+        side-by-side = true;
+      };
+    };
+
+    lfs.enable = true;
+  };
+
+  programs.delta = {
+    enable = true;
+    enableGitIntegration = true;
+  };
+
+  home.packages =
+    with pkgs;
+    [
+      lazygit
+    ]
+    ++ lib.optionals enableGuiTools [
+      (sourcegit.overrideAttrs (oldAttrs: {
+        runtimePathDeps = (oldAttrs.runtimePathDeps or [ ]) ++ [
+          git-lfs
+        ];
+      }))
+    ];
+}
