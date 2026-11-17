@@ -77,14 +77,9 @@
           username = "scaletto";
           modules = [
             ./homes/macpro.nix
-
-            ./apps/sets/ai.nix
             ./apps/sets/markdown.nix
-
             ./apps/editors/zed.nix
-
             ./apps/dev/langs/nix.nix
-
             ./apps/nonfree/obsidian.nix
           ];
           extraSpecialArgs = {

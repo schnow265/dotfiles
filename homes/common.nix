@@ -33,7 +33,6 @@ in
   home.stateVersion = "26.05"; # Please read the comment before changing.
 
   home.packages = with pkgs; [
-    aria2
     btop
     tlrc
     nh

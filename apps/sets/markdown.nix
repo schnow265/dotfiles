@@ -3,7 +3,6 @@
   lib,
   pkgs,
   inputs,
-  aiAdditions ? false,
   ...
 }:
 {
@@ -28,18 +27,20 @@
     exportNotebookDir = true;
   };
 
-  home.activation.zkIndex = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    export PATH="${pkgs.zk}/bin:$PATH"
-    zk index $VERBOSE_ARG
-  '';
-
   programs.qmd = {
-    enable = aiAdditions;
+    enable = true;
   };
 
-  home.activation.qmdEmbeddings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    export PATH="${config.programs.qmd.package}/bin:$PATH"
-    qmd update
-    qmd embed
-  '';
+  home.activation = {
+    qmdEmbeddings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      export PATH="${config.programs.qmd.package}/bin:$PATH"
+      qmd update
+      qmd embed
+    '';
+
+    zkIndex = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      export PATH="${pkgs.zk}/bin:$PATH"
+      zk index $VERBOSE_ARG
+    '';
+  };
 }
