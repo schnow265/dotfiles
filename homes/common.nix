@@ -1,9 +1,7 @@
 {
   pkgs,
-  masterPkgs,
   username,
   enableGuiTools ? false,
-  inputs,
   ...
 }:
 let
@@ -91,7 +89,6 @@ in
         first = [
           "nix"
           "git_repos"
-          "chezmoi"
           "home_manager"
         ];
 
@@ -128,6 +125,7 @@ in
         max_concurrency = 10;
         repos = [
           "~/Projects/*/"
+          "~/.config/home-manager/"
         ];
         arguments = "--ff-only";
         fetch_only = true;
@@ -152,7 +150,6 @@ in
 
   programs.keepassxc = {
     enable = enableGuiTools;
-    #package = masterPkgs.keepassxc;
   };
 
   # Let Home Manager install and manage itself.

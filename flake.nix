@@ -57,7 +57,6 @@
           extraSpecialArgs = {
             enableGuiTools = false;
             agenticTools = false;
-            useLLVM = false; # provides llvm / gcc when apps/dev/langs/low_level.nix is included.
             advancedTools = false;
             enableMiseInstall = true;
             aiAdditions = false; # funny haha ai stuff.
