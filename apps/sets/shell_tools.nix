@@ -156,9 +156,8 @@
         prompt_prefix = false;
       };
       tui = {
-        emoji = false;
         statusline = {
-          enabeld = false;
+          enabled = false;
         };
         viewport = "inline";
       };
