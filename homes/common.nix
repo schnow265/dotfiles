@@ -55,7 +55,7 @@ in
 
   home.shell.enableShellIntegration = true;
 
-  programs.zsh.shellAliases.clean-nix = "nh clean all";
+  programs.zsh.shellAliases.clean-nix = "nh clean user";
 
   programs.ghostty = {
     enable = enableGuiTools;
