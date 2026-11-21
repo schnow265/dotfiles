@@ -82,6 +82,8 @@
             ./apps/dev/langs/nix.nix
             ./apps/nonfree/obsidian.nix
             ./apps/aria2.nix
+            ./apps/sets/ai.nix
+            ./apps/yt-dlp.nix
           ];
           extraSpecialArgs = {
             enableGuiTools = true;
