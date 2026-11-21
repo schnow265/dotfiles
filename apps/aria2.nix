@@ -26,6 +26,6 @@ in
   };
 
   programs.aria2p = {
-    enable = true;
+    enable = isLinux;
   };
 }
