@@ -81,6 +81,7 @@
             ./apps/editors/zed.nix
             ./apps/dev/langs/nix.nix
             ./apps/nonfree/obsidian.nix
+            ./apps/aria2.nix
           ];
           extraSpecialArgs = {
             enableGuiTools = true;

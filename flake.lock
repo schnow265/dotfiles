@@ -78,11 +78,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794973026,
-        "narHash": "sha256-EMBy/6UJQhp0C/kTwnxc0eXnb4iDH6TEK/FaZH4fhRU=",
+        "lastModified": 1795210444,
+        "narHash": "sha256-68Zh1jVBwnt1TlVMJ5CAq4ZtKZ7rXVKy0HKtDH858k8=",
         "owner": "tobi",
         "repo": "qmd",
-        "rev": "aa247d0ee2e5dc3b83e1270714c0f06ca94e2514",
+        "rev": "8be0c42395c02ff73bce6d6c2e67d7905b0a771c",
         "type": "github"
       },
       "original": {
