@@ -1,10 +1,16 @@
 {
   pkgs,
   aiAdditions ? false,
+  lib,
   ...
 }:
 let
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+
+  llama-cpp = pkgs.llama-cpp.overrideAttrs(old: {
+    patches = (old.patches or []) ++ [
+    ];
+  });
 in
 {
   home.packages = with pkgs; [
