@@ -1,6 +1,6 @@
 {
   pkgs,
-  agenticTools ? false,
+  aiAdditions ? false,
   ...
 }:
 let
@@ -15,7 +15,7 @@ in
   ];
 
   programs.pi-coding-agent = {
-    enable = agenticTools;
+    enable = aiAdditions;
     extraPackages = with pkgs; [
       nodejs
     ];
