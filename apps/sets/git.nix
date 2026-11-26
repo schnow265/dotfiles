@@ -45,6 +45,7 @@
     with pkgs;
     [
       lazygit
+      git-bug
     ]
     ++ lib.optionals enableGuiTools [
       (sourcegit.overrideAttrs (oldAttrs: {
