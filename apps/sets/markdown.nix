@@ -14,6 +14,7 @@
   programs.zk = {
     enable = true;
     settings = {
+      notebook.dir = "${config.home.homeDirectory}/zk/";
       note = {
         default-title = "Untitled";
         extension = "md";
@@ -22,7 +23,19 @@
         id-charset = "hex";
         id-length = 6;
       };
-      notebook.dir = "${config.home.homeDirectory}/zk/";
+
+      format = {
+        markdown = {
+          link-format = "wiki";
+          hashtags = true;
+          colon-tags = false;
+          multiword-tags = false;
+        };
+      };
+
+      tool = {
+        pager = "less -FRIX";
+      };
     };
     exportNotebookDir = true;
   };
