@@ -36,6 +36,13 @@
     lfs.enable = true;
   };
 
+  home.file.".local/bin/git-export" = {
+    text = ''
+      git archive --format=zip --output=export.zip HEAD -- .
+    '';
+    executable = true;
+  };
+
   programs.delta = {
     enable = true;
     enableGitIntegration = true;
