@@ -6,6 +6,9 @@
   home.packages = with pkgs; [
     borgbackup
     ffmpeg
+    bruno
+
+    qemu_full
 
     mole-cleaner
   ];
@@ -16,6 +19,7 @@
     CC = "/usr/bin/clang";
     CXX = "/usr/bin/clang++";
     HOMEBREW_CASK_OPTS = "--appdir='/Users/scaletto/Applications/Homebrew'";
+    ASPIRE_CLI_TELEMETRY_OPTOUT = true;
   };
 
   home.file = {
