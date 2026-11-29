@@ -8,7 +8,7 @@
     ffmpeg
     bruno
 
-    qemu_full
+    qemu
 
     mole-cleaner
   ];

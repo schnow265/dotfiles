@@ -71,6 +71,7 @@
     # Dedicated Home Manager integrations
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
+    completionInit = "autoload -Uz compinit && compinit -u";
 
     # Additional plugins
     plugins = [

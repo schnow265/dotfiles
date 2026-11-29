@@ -130,9 +130,6 @@ in
         fetch_only = true;
         fallback_to_fetch_default = true;
       };
-      commands = {
-        "Nix Profiles" = "nix profile upgrade --all";
-      };
       mandb.enable = true;
       brew = {
         greedy_cask = true;
