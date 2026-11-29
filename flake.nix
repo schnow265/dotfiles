@@ -117,6 +117,7 @@
           system = "aarch64-linux";
           username = "sn0w";
           modules = [
+            ./homes/lite.nix
           ];
           extraSpecialArgs = {
             enableMiseInstall = false;
