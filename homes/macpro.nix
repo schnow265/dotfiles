@@ -7,6 +7,7 @@
     borgbackup
     ffmpeg
     bruno
+    blender
 
     qemu
 

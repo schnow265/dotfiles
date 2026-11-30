@@ -2,8 +2,7 @@
 
 {
   home.sessionVariables = {
-    SSL_CERT_FILE="/etc/ssl/ca-bundle.pem";
-    GIT_SSL_CAINFO="/etc/ssl/ca-bundle.pem";
+    GUIX_LOCPATH = "$HOME/.guix-profile/lib/locale";
   };
 
   home.packages = [];
