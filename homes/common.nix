@@ -141,6 +141,9 @@ in
       rustup = {
         channels = [];
       };
+      flatpak = {
+        use_sudo = true;
+      };
     };
   };
 
