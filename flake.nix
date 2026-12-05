@@ -85,6 +85,7 @@
             ./apps/aria2.nix
             ./apps/sets/ai.nix
             ./apps/yt-dlp.nix
+            ./apps/octave.nix
           ];
           extraSpecialArgs = {
             enableGuiTools = true;
