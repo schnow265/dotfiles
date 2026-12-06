@@ -5,6 +5,10 @@
   ...
 }:
 {
+  imports = [
+    ./tools.nix
+  ];
+
   programs.mise = {
     enable = true;
 
@@ -50,15 +54,7 @@
         };
       };
 
-      tools = {
-        uv = "latest";
-
-        # compiling tools
-        ninja = "latest";
-        ccache = "latest";
-        meson = "latest";
-        cmake = "latest";
-      };
+      tools = {};
     };
   };
 
