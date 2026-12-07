@@ -44,6 +44,10 @@
     enable = true;
   };
 
+  programs.pi-coding-agent.settings.packages = [
+    "npm:pi-memory"
+  ];
+
   home.activation = {
     qmdEmbeddings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       export PATH="${config.programs.qmd.package}/bin:$PATH"
