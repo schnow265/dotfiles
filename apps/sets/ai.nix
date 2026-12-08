@@ -33,6 +33,9 @@ in
       defaultModel = "LiquidAI/LFM2.5-1.2B-Thinking-GGUF:Q8_0";
       packages = [
         "npm:pi-subagents"
+        "npm:pi-web-access"
+        "npm:openwiki"
+        "npm:pi-lens"
       ];
       retry = {
         enabled = true;
