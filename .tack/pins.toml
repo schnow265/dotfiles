@@ -72,8 +72,3 @@ url = "gh:notashelf/nvf"
 # my own stuff
 [inputs.scal]
 url = "gh:schnow265/scaletto.nix"
-
-# sources from git (flake = false)
-[inputs.nvimConfig]
-url = "gl:schnow265/nvim.conf"
-type = "fetch"

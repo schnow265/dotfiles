@@ -3,7 +3,6 @@
     "home-manager": "github:nix-community/home-manager",
     "nixpkgs": "github:nixos/nixpkgs/nixpkgs-unstable",
     "nvf": "github:notashelf/nvf",
-    "nvimConfig": "git+https://gitlab.com/schnow265/nvim.conf",
     "qmd": "github:tobi/qmd",
     "scal": "github:schnow265/scaletto.nix"
   },
@@ -33,14 +32,6 @@
     "narHash": "sha256-cWMHDReQQvHZ5dGXxO9rTMpoik6b1Kaeuqo7g1CYcws=",
     "lastModified": 1796823498,
     "public": true
-  },
-  "nvimConfig": {
-    "type": "git",
-    "url": "https://gitlab.com/schnow265/nvim.conf",
-    "ref": "HEAD",
-    "rev": "a7bca65b1276f470b1a3ee2c7e33b9096b353754",
-    "narHash": "sha256-xneCgCAQGsUdpV2DdSlz2xRYC+dEq7eFBb+574DepFs=",
-    "lastModified": 1792950069
   },
   "qmd": {
     "type": "github",
