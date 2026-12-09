@@ -31,6 +31,9 @@
         hyperlinks = true;
         side-by-side = true;
       };
+
+      commit.gpgsign = true;
+      tag.gpgSign = true;
     };
 
     lfs.enable = true;
