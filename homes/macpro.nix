@@ -14,7 +14,7 @@
     mole-cleaner
   ];
 
-  programs.git.settings.user.signingkey = "4EDB1104AC3BBBE6F8DB86504F446CF7BDBE3FA6!";
+  programs.git.settings.user.signingkey = "4EDB1104AC3BBBE6F8DB86504F446CF7BDBE3FA6";
 
   home.sessionVariables = {
     CMAKE_INSTALL_PREFIX = "/Users/scaletto/.local_builds/";
