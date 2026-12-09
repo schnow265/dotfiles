@@ -66,6 +66,9 @@ url = "gh:nix-community/home-manager"
 [inputs.qmd]
 url = "gh:tobi/qmd"
 
+[inputs.nvf]
+url = "gh:notashelf/nvf"
+
 # my own stuff
 [inputs.scal]
 url = "gh:schnow265/scaletto.nix"

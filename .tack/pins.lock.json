@@ -2,6 +2,7 @@
   "$declared": {
     "home-manager": "github:nix-community/home-manager",
     "nixpkgs": "github:nixos/nixpkgs/nixpkgs-unstable",
+    "nvf": "github:notashelf/nvf",
     "nvimConfig": "git+https://gitlab.com/schnow265/nvim.conf",
     "qmd": "github:tobi/qmd",
     "scal": "github:schnow265/scaletto.nix"
@@ -22,6 +23,15 @@
     "rev": "9215894a320ddc5c43b6bae70a5aee66b7fe061a",
     "narHash": "sha256-rBwpUr767wnbGsb/7X+EfDzkbY//HPduw1gSK2M5jGI=",
     "lastModified": 1796739320,
+    "public": true
+  },
+  "nvf": {
+    "type": "github",
+    "owner": "notashelf",
+    "repo": "nvf",
+    "rev": "00f737237fc93ad08225c7b0f7ac9a44eced8f0c",
+    "narHash": "sha256-cWMHDReQQvHZ5dGXxO9rTMpoik6b1Kaeuqo7g1CYcws=",
+    "lastModified": 1796823498,
     "public": true
   },
   "nvimConfig": {
