@@ -35,7 +35,10 @@ in
   home.packages = with pkgs; [
     btop
     tlrc
+
+    # Nix Utilities
     nh
+    tack
 
     python314Packages.httpie
   ];
