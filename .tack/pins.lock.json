@@ -1,0 +1,53 @@
+{
+  "$declared": {
+    "home-manager": "github:nix-community/home-manager",
+    "nixpkgs": "github:nixos/nixpkgs/nixpkgs-unstable",
+    "nvimConfig": "git+https://gitlab.com/schnow265/nvim.conf",
+    "qmd": "github:tobi/qmd",
+    "scal": "github:schnow265/scaletto.nix"
+  },
+  "home-manager": {
+    "type": "github",
+    "owner": "nix-community",
+    "repo": "home-manager",
+    "rev": "24e60be4c1e46ad242ef55631be1eabcb5f4065e",
+    "narHash": "sha256-QaGnMLLsQ5OAAZmbvCPVN3gzJbgQKctlXnc/ObujPvY=",
+    "lastModified": 1796790674,
+    "public": true
+  },
+  "nixpkgs": {
+    "type": "github",
+    "owner": "nixos",
+    "repo": "nixpkgs",
+    "rev": "81aaf405385a4a2b475fa9983647adf5e057f87b",
+    "narHash": "sha256-AZFmkgxVzf8pAhn1IBXYyU2NJbHI5o0zg+6ptEIfHbA=",
+    "lastModified": 1796459985,
+    "public": true
+  },
+  "nvimConfig": {
+    "type": "git",
+    "url": "https://gitlab.com/schnow265/nvim.conf",
+    "ref": "HEAD",
+    "rev": "a7bca65b1276f470b1a3ee2c7e33b9096b353754",
+    "narHash": "sha256-xneCgCAQGsUdpV2DdSlz2xRYC+dEq7eFBb+574DepFs=",
+    "lastModified": 1792950069
+  },
+  "qmd": {
+    "type": "github",
+    "owner": "tobi",
+    "repo": "qmd",
+    "rev": "335195b753096a232a6a0171ec9c1e11f0d51719",
+    "narHash": "sha256-k+pSkowFLhy7UeBNXXcG6Z+xBUiFHRhftTE17lVRXEk=",
+    "lastModified": 1796485031,
+    "public": true
+  },
+  "scal": {
+    "type": "github",
+    "owner": "schnow265",
+    "repo": "scaletto.nix",
+    "rev": "d630de8fc6f47fe22364a66b0f0b301ef73a2425",
+    "narHash": "sha256-Ee9pHS3fYZakIt5ph6m+0djjssjM2sUoo74suFGTVt4=",
+    "lastModified": 1786301338,
+    "public": true
+  }
+}

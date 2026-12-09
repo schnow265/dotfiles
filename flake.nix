@@ -1,39 +1,12 @@
 {
   description = "Home Manager configuration";
 
-  inputs = {
-    # Specify the source of Home Manager and Nixpkgs.
-    nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
-    #nixpkgs.url = "github:nixos/nixpkgs";
-
-    home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # third party flakes
-    qmd = {
-      url = "github:tobi/qmd";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # my own stuff
-    scal.url = "github:schnow265/scaletto.nix";
-
-    # sources from git
-    nvimConfig = {
-      url = "gitlab:schnow265/nvim.conf";
-      flake = false;
-    };
-  };
-
   outputs =
     {
-      nixpkgs,
-      home-manager,
       ...
-    }@inputs:
+    }@args:
     let
+      inputs = (import ./.tack) { overrides = args.tackOverrides or { }; };
       mkHome =
         {
           system,
@@ -41,8 +14,8 @@
           modules,
           extraSpecialArgs ? { },
         }:
-        home-manager.lib.homeManagerConfiguration {
-          pkgs = import nixpkgs {
+        inputs.home-manager.lib.homeManagerConfiguration {
+          pkgs = import inputs.nixpkgs {
             inherit system;
           };
 
