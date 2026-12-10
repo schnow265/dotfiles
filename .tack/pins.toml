@@ -58,22 +58,25 @@ nixpkgs = "nixpkgs"
 #                   asset that isn't a release download
 [inputs.nixpkgs]
 url = "gh:nixos/nixpkgs/nixpkgs-unstable"
+group = "main"
 
 [inputs.home-manager]
 url = "gh:nix-community/home-manager"
+group = "main"
 
-# third party flakes
 [inputs.qmd]
 url = "gh:tobi/qmd"
+group = "3rd"
 
 [inputs.nvf]
 url = "gh:notashelf/nvf"
+group = "3rd"
 
-# my own stuff
 [inputs.scal]
 url = "gh:schnow265/scaletto.nix"
+group = "custom"
 
 [inputs.namu]
 url = "gh:bassamsdata/namu.nvim"
 type = "fetch"
-group = "neovim"
+group = "nvim"
