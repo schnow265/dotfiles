@@ -34,6 +34,8 @@
 
       commit.gpgsign = true;
       tag.gpgSign = true;
+
+      git-bug.git-transport = "git";
     };
 
     lfs.enable = true;
