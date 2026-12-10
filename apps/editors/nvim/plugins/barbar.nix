@@ -8,6 +8,8 @@
     setupOpts = {
       stages = "slide";
       render = "compact";
+
+      icons.filetype.enabled = true;
     };
     after = "vim.g.barbar_auto_setup = false";
   };
