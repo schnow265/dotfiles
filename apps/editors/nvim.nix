@@ -27,6 +27,7 @@ in
       vim = {
         visuals.nvim-web-devicons.enable = true;
 
+
         binds.whichKey = {
           enable = true;
           setupOpts = {
@@ -38,6 +39,17 @@ in
         vimAlias = true;
         lsp = {
           enable = true;
+          trouble = {
+            enable = true;
+            mappings = {
+              documentDiagnostics = "<leader>xX";
+              locList = "<leader>xl";
+              lspReferences = "<leader>cl";
+              quickfix = "<leader>xq";
+              symbols = "<leader>xs";
+              workspaceDisgnostics = "<leader>lwd";
+            };
+          };
         };
 
         statusline.lualine = {
