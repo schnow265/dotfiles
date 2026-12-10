@@ -66,11 +66,14 @@ url = "gh:nix-community/home-manager"
 [inputs.qmd]
 url = "gh:tobi/qmd"
 
+[inputs.nvf]
+url = "gh:notashelf/nvf"
+
 # my own stuff
 [inputs.scal]
 url = "gh:schnow265/scaletto.nix"
 
-# sources from git (flake = false)
-[inputs.nvimConfig]
-url = "gl:schnow265/nvim.conf"
+[inputs.namu]
+url = "gh:bassamsdata/namu.nvim"
 type = "fetch"
+group = "neovim"
