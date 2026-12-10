@@ -1,6 +1,7 @@
 {
   "$declared": {
     "home-manager": "github:nix-community/home-manager",
+    "namu": "github:bassamsdata/namu.nvim",
     "nixpkgs": "github:nixos/nixpkgs/nixpkgs-unstable",
     "nvf": "github:notashelf/nvf",
     "qmd": "github:tobi/qmd",
@@ -13,6 +14,15 @@
     "rev": "24e60be4c1e46ad242ef55631be1eabcb5f4065e",
     "narHash": "sha256-QaGnMLLsQ5OAAZmbvCPVN3gzJbgQKctlXnc/ObujPvY=",
     "lastModified": 1796790674,
+    "public": true
+  },
+  "namu": {
+    "type": "github",
+    "owner": "bassamsdata",
+    "repo": "namu.nvim",
+    "rev": "041e205395026ce212a2bb029fcca064a3343aa0",
+    "narHash": "sha256-EnFB35HF/rG1i3faAJmTXxsuORWDQYFJlOXBxUgoznc=",
+    "lastModified": 1793851520,
     "public": true
   },
   "nixpkgs": {

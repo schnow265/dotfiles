@@ -72,3 +72,8 @@ url = "gh:notashelf/nvf"
 # my own stuff
 [inputs.scal]
 url = "gh:schnow265/scaletto.nix"
+
+[inputs.namu]
+url = "gh:bassamsdata/namu.nvim"
+type = "fetch"
+group = "neovim"
