@@ -23,6 +23,7 @@ nixpkgs = "nixpkgs"
 # armored pgp key, a file under .tack holding either, or an array of those.
 # `tack signer add <name> --github <user>` fills one in from GitHub
 [signers]
+schnow265 = "keys/schnow265.asc"
 # alice = "ssh-ed25519 AAAA..."
 
 # default fetch_mode for fetch pins ("eval" or "build")
