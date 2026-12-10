@@ -25,6 +25,10 @@
           enable = true;
         };
       };
+
+      imports = [
+        ./neovide.nix
+      ];
     };
   };
 
