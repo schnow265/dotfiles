@@ -63,6 +63,7 @@
       (sourcegit.overrideAttrs (oldAttrs: {
         runtimePathDeps = (oldAttrs.runtimePathDeps or [ ]) ++ [
           git-lfs
+          gnupg
         ];
       }))
     ];
