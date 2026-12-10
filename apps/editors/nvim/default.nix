@@ -21,7 +21,7 @@ in
   imports = [
     inputs.nvf.homeModules.default
 
-    ./plugins/namu.nix
+    ./plugins
   ];
 
   programs.nvf = {
