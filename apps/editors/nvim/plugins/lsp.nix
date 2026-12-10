@@ -19,6 +19,10 @@
       };
     };
 
+    visuals.fidget-nvim = {
+      enable = true;
+    };
+
     treesitter = {
       enable = true;
       autotagHtml = true;
