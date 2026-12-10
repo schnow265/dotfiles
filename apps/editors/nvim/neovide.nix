@@ -1,7 +1,7 @@
 {pkgs, ...}: let
   # Decided at build time, replacing the runtime os_uname() check
   mod =
-    if pkgs.hostPlatform.isDarwin
+    if pkgs.stdenv.hostPlatform.isDarwin
     then "D"
     else "C";
 
