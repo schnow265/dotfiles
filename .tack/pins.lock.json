@@ -1,7 +1,6 @@
 {
   "$declared": {
     "home-manager": "github:nix-community/home-manager",
-    "namu": "github:bassamsdata/namu.nvim",
     "nixpkgs": "github:nixos/nixpkgs/nixpkgs-unstable",
     "nvf": "github:notashelf/nvf",
     "qmd": "github:tobi/qmd",
@@ -16,15 +15,6 @@
     "lastModified": 1796790674,
     "public": true
   },
-  "namu": {
-    "type": "github",
-    "owner": "bassamsdata",
-    "repo": "namu.nvim",
-    "rev": "041e205395026ce212a2bb029fcca064a3343aa0",
-    "narHash": "sha256-EnFB35HF/rG1i3faAJmTXxsuORWDQYFJlOXBxUgoznc=",
-    "lastModified": 1793851520,
-    "public": true
-  },
   "nixpkgs": {
     "type": "github",
     "owner": "nixos",
@@ -32,7 +22,21 @@
     "rev": "aa994752b26810444f71141fd14eb427c0748824",
     "narHash": "sha256-TlmpqH6o1ciXoNPdBIHY8RT2AiH9EOpE5wBr7PCz4eI=",
     "lastModified": 1796878850,
-    "public": true
+    "public": true,
+    "patched": {
+      "path": "/nix/store/i4ilmx1028s0hchshgxi65m61qzni34h-source",
+      "narHash": "sha256-EdOc5DJLUZohpzuyxlkN6UqgYmSFthcUpxudLKDu3Ko=",
+      "lastModified": 1796878850,
+      "patches": [
+        {
+          "source": "https://github.com/schnow265/nixpkgs/commit/c2aca230c7ae596ad5e48f86ecc7f04a6a55050b.patch",
+          "url": "https://github.com/schnow265/nixpkgs/commit/c2aca230c7ae596ad5e48f86ecc7f04a6a55050b.patch",
+          "file": "patches/nixpkgs/c2aca230c7ae.patch",
+          "sha256": "1fb105a99f767fdb6b577d3db5d9b4d91ac3cb08597052926178a71cc3426f3a"
+        }
+      ],
+      "diff": "fa564119eece6d68feeac44a2b4b2fd15ceceb8129d1c47526edda3eefa32ae9"
+    }
   },
   "nvf": {
     "type": "github",

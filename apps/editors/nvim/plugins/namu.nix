@@ -3,20 +3,9 @@
   pkgs,
   ...
 }:
-let
-  namu = pkgs.vimUtils.buildVimPlugin {
-    pname = "namu.nvim"; # must match the attribute name under lazy.plugins
-    version = "0.8.0-unstable-2026-11-04";
-    src = inputs.namu;
-    # The upstream Makefile is for development (formatting, docs, tests)
-    dontBuild = true;
-    # Only check the entry point; optional modules are loaded on demand
-    nvimRequireCheck = "namu";
-  };
-in
 {
   programs.nvf.settings.vim.lazy.plugins."namu.nvim" = {
-    package = namu;
+    package = pkgs.vimPlugins.namu-nvim;
     setupModule = "namu";
     setupOpts = {
       namu_symbols.enable = true;

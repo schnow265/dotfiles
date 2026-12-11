@@ -1,0 +1,37 @@
+diff --git a/pkgs/applications/editors/vim/plugins/generated.nix b/pkgs/applications/editors/vim/plugins/generated.nix
+index facffcb183167..85d951ef32778 100644
+--- a/pkgs/applications/editors/vim/plugins/generated.nix
++++ b/pkgs/applications/editors/vim/plugins/generated.nix
+@@ -10994,6 +10994,20 @@ final: prev: {
+     meta.hydraPlatforms = [ ];
+   };
+ 
++  namu-nvim = buildVimPlugin {
++    pname = "namu.nvim";
++    version = "0.8.0";
++    src = fetchFromGitHub {
++      owner = "bassamsdata";
++      repo = "namu.nvim";
++      tag = "v0.8.0";
++      hash = "sha256-EnFB35HF/rG1i3faAJmTXxsuORWDQYFJlOXBxUgoznc=";
++    };
++    meta.homepage = "https://github.com/bassamsdata/namu.nvim/";
++    meta.license = getLicenseFromSpdxId "MIT";
++    meta.hydraPlatforms = [ ];
++  };
++
+   ncm2 = buildVimPlugin {
+     pname = "ncm2";
+     version = "0-unstable-2025-06-07";
+diff --git a/pkgs/applications/editors/vim/plugins/vim-plugin-names b/pkgs/applications/editors/vim/plugins/vim-plugin-names
+index c7b3271fe9c68..69a93569c6fb4 100644
+--- a/pkgs/applications/editors/vim/plugins/vim-plugin-names
++++ b/pkgs/applications/editors/vim/plugins/vim-plugin-names
+@@ -783,6 +783,7 @@ https://github.com/smoka7/multicursors.nvim/,,
+ https://github.com/brenton-leighton/multiple-cursors.nvim/,main,
+ https://github.com/AckslD/muren.nvim/,,
+ https://github.com/jbyuki/nabla.nvim/,,
++https://github.com/bassamsdata/namu.nvim/,,
+ https://github.com/ncm2/ncm2/,,
+ https://github.com/ncm2/ncm2-bufword/,,
+ https://github.com/ncm2/ncm2-cssomni/,,
