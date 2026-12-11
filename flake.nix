@@ -25,6 +25,8 @@
             ./apps/editors/nvim
             ./apps/dev/mise.nix
             ./apps/sets/shell_tools.nix
+
+            ./apps/nonfree/nonfree.nix
           ]
           ++ modules;
 
