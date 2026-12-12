@@ -79,3 +79,7 @@ group = "3rd"
 [inputs.scal]
 url = "gh:schnow265/scaletto.nix"
 group = "custom"
+
+[inputs.import-tree]
+url = "gh:denful/import-tree"
+group = "lib"

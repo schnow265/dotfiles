@@ -8,7 +8,7 @@
   imports = [
     inputs.nvf.homeModules.default
 
-    ./plugins
+    (inputs.import-tree ./plugins)
   ];
 
   programs.nvf = {

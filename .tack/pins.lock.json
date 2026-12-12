@@ -1,6 +1,7 @@
 {
   "$declared": {
     "home-manager": "github:nix-community/home-manager",
+    "import-tree": "github:denful/import-tree",
     "nixpkgs": "github:nixos/nixpkgs/nixpkgs-unstable",
     "nvf": "github:notashelf/nvf",
     "qmd": "github:tobi/qmd",
@@ -13,6 +14,15 @@
     "rev": "0b24159c6be524bdfa9f757e679c3d3f35cae85e",
     "narHash": "sha256-BAeblF1vhRSieACIPO/f7nRQf3Sg+SjUnzUfTohkbkg=",
     "lastModified": 1797038586,
+    "public": true
+  },
+  "import-tree": {
+    "type": "github",
+    "owner": "denful",
+    "repo": "import-tree",
+    "rev": "eb1b52eaecc57f7c136d07ae8a93e724dfecac46",
+    "narHash": "sha256-ljEMTXP/rH0tOvDzc9gzwww6KcHRPRnEHzd9lK48V7s=",
+    "lastModified": 1788467110,
     "public": true
   },
   "nixpkgs": {
