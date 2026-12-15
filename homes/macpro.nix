@@ -5,7 +5,7 @@
 {
   home.packages = with pkgs; [
     borgbackup
-    ffmpeg
+    ffmpeg-full
     bruno
     blender
 
