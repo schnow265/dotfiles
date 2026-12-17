@@ -6,7 +6,6 @@
 }:
 {
   imports = [
-    ./tools.nix
   ];
 
   programs.mise = {
@@ -33,7 +32,6 @@
           binstall_native = true;
         };
         disable_backends = [
-          "asdf"
           "conda"
         ];
         disable_update_warning = true;
@@ -56,6 +54,12 @@
 
       tools = {
         node = "26";
+
+        uv = "latest";
+        ninja = "latest";
+        ccache = "latest";
+        meson = "latest";
+        cmake = "latest";
       };
     };
   };
