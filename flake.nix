@@ -26,6 +26,7 @@
             ./apps/dev/mise.nix
             ./apps/sets/shell_tools.nix
 
+            # meta file where nonfrees get registered
             ./apps/nonfree/nonfree.nix
           ]
           ++ modules;
@@ -56,10 +57,10 @@
             ./apps/sets/markdown.nix
             ./apps/editors/zed.nix
             ./apps/dev/langs/nix.nix
-            ./apps/nonfree/obsidian.nix
             ./apps/aria2.nix
-            ./apps/sets/ai.nix
             ./apps/yt-dlp.nix
+
+            ./apps/nonfree/obsidian.nix
           ];
           extraSpecialArgs = {
             enableGuiTools = true;
