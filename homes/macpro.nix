@@ -7,6 +7,7 @@
     borgbackup
     ffmpeg-full
     bruno
+    tesseract
 
     qemu
 
