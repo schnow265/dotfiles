@@ -33,6 +33,21 @@
     "narHash": "sha256-HMxPvn+E8xe2pPmMSAfY5wTMsLiTMo8adcwFCTZ0T9A=",
     "lastModified": 1797493581,
     "public": true,
+    "patched": {
+      "path": "/nix/store/gs97xsbzbcmdpyrmmkr8iwslcw05aqim-source",
+      "narHash": "sha256-b5bdtMAK9rf/qmSY1l+k4yqvkY6RAxmK7Nec6DhCRms=",
+      "lastModified": 1797493581,
+      "patches": [
+        {
+          "source": "https://github.com/NixOS/nixpkgs/pull/599762.patch",
+          "url": "https://github.com/NixOS/nixpkgs/pull/599762.patch",
+          "file": "patches/nixpkgs/pr-599762.patch",
+          "sha256": "f327efcd593931020b2120d59a8a43ea68db1060f61914c777733673831631de",
+          "head": "f9694d36a0b4621399c7e37671e58b5c9e30a6f5"
+        }
+      ],
+      "diff": "79c8a8cb133b4be4b5b5a049c529133e3831c5cc926a7809eec994ed1cf84bd3"
+    }
   },
   "nvf": {
     "type": "github",

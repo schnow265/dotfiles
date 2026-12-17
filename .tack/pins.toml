@@ -60,6 +60,9 @@ schnow265 = "keys/schnow265.asc"
 [inputs.nixpkgs]
 url = "gh:nixos/nixpkgs/nixpkgs-unstable"
 group = "main"
+patches = [
+    "https://github.com/NixOS/nixpkgs/pull/599762.patch"
+]
 
 [inputs.home-manager]
 url = "gh:nix-community/home-manager"
