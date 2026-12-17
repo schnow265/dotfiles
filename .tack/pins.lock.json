@@ -11,9 +11,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "e07373d2912055ee814b53067971ab098ac153d6",
-    "narHash": "sha256-Pxvay1c8AFqkWxksNkV3MF1vt8HlNSbP+hqBeVnub4U=",
-    "lastModified": 1797138132,
+    "rev": "e101d9a9c6366e12006d2e540d8491b6396fe568",
+    "narHash": "sha256-thQ5ByiHf5zinfMJowaRq2KdJ9BIi/bqYUQ6l2/ZwkY=",
+    "lastModified": 1797414674,
     "public": true
   },
   "import-tree": {
@@ -29,9 +29,10 @@
     "type": "github",
     "owner": "nixos",
     "repo": "nixpkgs",
-    "rev": "5845f98838c97f955775009bea141c8e442b692c",
-    "narHash": "sha256-9VCZAHS3oQT7vzDKhjNkBHUmtvBx/83xRaDsR0+qYyc=",
-    "lastModified": 1797024251
+    "rev": "1e69be93f90631933f1b6cb823bc985c152d2575",
+    "narHash": "sha256-HMxPvn+E8xe2pPmMSAfY5wTMsLiTMo8adcwFCTZ0T9A=",
+    "lastModified": 1797493581,
+    "public": true,
   },
   "nvf": {
     "type": "github",
@@ -46,9 +47,9 @@
     "type": "github",
     "owner": "tobi",
     "repo": "qmd",
-    "rev": "335195b753096a232a6a0171ec9c1e11f0d51719",
-    "narHash": "sha256-k+pSkowFLhy7UeBNXXcG6Z+xBUiFHRhftTE17lVRXEk=",
-    "lastModified": 1796485031,
+    "rev": "b870549e13eb6545ee06dd682f8d4faf7af9ca62",
+    "narHash": "sha256-EJP/obLr+F7w4gFhwEsOM+zqaXqgtndOQ0z7pOo/pPM=",
+    "lastModified": 1797532135,
     "public": true
   },
   "scal": {
