@@ -4,11 +4,15 @@
 }:
 {
   vim.pluginOverrides = {
-    plenary-nvim = pkgs.fetchFromGitHub {
-      owner = "schnow265";
-      repo = "plenary.nvim";
-      rev = "patch-nvim-api";
-      hash = "sha256-V+/VJZvN+gm2yml07iQ/aB8REpP4dVD439FbwAzDzWA=";
-    };
+    plenary-nvim = (
+      pkgs.vimPlugins.plenary-nvim.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          files=$(grep -rlF 'vim.F.if_nil' --include='*.lua' .)
+          [ -n "$files" ] || { echo "no matches, patch is obsolete" >&2; exit 1; }
+
+          substituteInPlace $files --replace-fail "vim.F.if_nil" "vim.nonnil"
+        '';
+      })
+    );
   };
 }
