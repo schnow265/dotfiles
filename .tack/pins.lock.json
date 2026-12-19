@@ -71,9 +71,14 @@
     "type": "github",
     "owner": "schnow265",
     "repo": "scaletto.nix",
-    "rev": "d630de8fc6f47fe22364a66b0f0b301ef73a2425",
-    "narHash": "sha256-Ee9pHS3fYZakIt5ph6m+0djjssjM2sUoo74suFGTVt4=",
-    "lastModified": 1786301338,
-    "public": true
+    "rev": "91ba86c0dc08d01b9f94ca6952f5faef09aa568a",
+    "narHash": "sha256-TA5ScfmuRsSdnViU1qMkm6agEShnPW9Fiv+kiONsRIE=",
+    "lastModified": 1797693699,
+    "public": true,
+    "signedBy": {
+      "signer": "schnow265",
+      "keys": "sha256-c4ab5bcaa838e51d166d7fd3010a4c82ad66f8a182da35872d06e63a228f2883",
+      "since": "9de12ae43ffd6a0790e176f7ab1986441f1b38fc"
+    }
   }
 }

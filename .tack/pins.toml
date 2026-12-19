@@ -79,6 +79,7 @@ group = "3rd"
 [inputs.scal]
 url = "gh:schnow265/scaletto.nix"
 group = "custom"
+signers = ["schnow265"]
 
 [inputs.import-tree]
 url = "gh:denful/import-tree"
