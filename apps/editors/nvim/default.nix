@@ -16,6 +16,10 @@
     enable = true;
 
     settings = {
+      imports = [
+        ./neovide.nix
+      ];
+
       mnw = {
         enable = true;
         extraBinPath = with pkgs; [
@@ -38,10 +42,6 @@
           enable = true;
         };
       };
-
-      imports = [
-        ./neovide.nix
-      ];
     };
   };
 
