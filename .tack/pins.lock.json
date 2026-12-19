@@ -2,6 +2,7 @@
   "$declared": {
     "home-manager": "github:nix-community/home-manager",
     "import-tree": "github:denful/import-tree",
+    "neovim": "github:neovim/neovim",
     "nixpkgs": "github:nixos/nixpkgs/nixpkgs-unstable",
     "nvf": "github:notashelf/nvf",
     "qmd": "github:tobi/qmd",
@@ -23,6 +24,19 @@
     "rev": "eb1b52eaecc57f7c136d07ae8a93e724dfecac46",
     "narHash": "sha256-ljEMTXP/rH0tOvDzc9gzwww6KcHRPRnEHzd9lK48V7s=",
     "lastModified": 1788467110,
+    "public": true
+  },
+  "neovim": {
+    "type": "github",
+    "owner": "neovim",
+    "repo": "neovim",
+    "rev": "0c941b03320bd40fa7073e86230c07b8305599d1",
+    "narHash": "sha256-i6C+mZ4N5XYNXSVxrZEAJY8xCtFlDMw1ci20fwnt+fU=",
+    "lastModified": 1797650154,
+    "archive": {
+      "hash": "sha256-J/pIISjpZlz69klKrDH3TDJk8SUStNkhtfUtjCATrno=",
+      "outHash": "sha256-o3rzNSTVwaHT7lu/69DjCpZ4anaISsmxCK1A8rPg+Zc="
+    },
     "public": true
   },
   "nixpkgs": {

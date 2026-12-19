@@ -79,3 +79,8 @@ signers = ["schnow265"]
 
 [inputs.import-tree]
 url = "gh:denful/import-tree"
+
+[inputs.neovim]
+url = "gh:neovim/neovim"
+type = "fetch"
+#tag = "v{version}"
