@@ -19,6 +19,8 @@
     settings = {
       imports = [
         ./neovide.nix
+        ./plugin_overrides.nix
+
         (inputs.import-tree ./plugins)
       ];
 
