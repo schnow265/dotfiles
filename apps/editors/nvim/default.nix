@@ -8,8 +8,6 @@
 {
   imports = [
     inputs.nvf.homeModules.default
-
-    (inputs.import-tree ./plugins)
   ];
 
   programs.nvf = {
@@ -18,6 +16,7 @@
     settings = {
       imports = [
         ./neovide.nix
+        (inputs.import-tree ./plugins)
       ];
 
       mnw = {

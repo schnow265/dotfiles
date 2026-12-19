@@ -15,7 +15,7 @@ let
   };
 in
 {
-  programs.nvf.settings.vim = {
+  vim = {
     telescope = {
       enable = true;
       extensions = [

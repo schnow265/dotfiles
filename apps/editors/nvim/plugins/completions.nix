@@ -2,7 +2,7 @@
   ...
 }:
 {
-  programs.nvf.settings.vim = {
+  vim = {
     autocomplete.blink-cmp = {
       enable = true;
       setupOpts = {

@@ -2,7 +2,7 @@
   ...
 }:
 {
-  programs.nvf.settings.vim = {
+  vim = {
     lsp = {
       enable = true;
     };

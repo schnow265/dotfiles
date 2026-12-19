@@ -3,7 +3,7 @@
   ...
 }:
 {
-  programs.nvf.settings.vim = {
+  vim = {
     startPlugins = with pkgs.vimPlugins; [
       zk-nvim
     ];

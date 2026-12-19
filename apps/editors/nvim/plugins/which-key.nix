@@ -2,7 +2,7 @@
   ...
 }:
 {
-  programs.nvf.settings.vim = {
+  vim = {
     binds.whichKey = {
       enable = true;
       setupOpts = {

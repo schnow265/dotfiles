@@ -12,6 +12,6 @@ let
   ];
 in
 {
-  programs.nvf.settings.vim.lsp.presets =
+  vim.lsp.presets =
     lib.genAttrs lspServers (_: { enable = true; });
 }

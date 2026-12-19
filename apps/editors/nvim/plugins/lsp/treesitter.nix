@@ -3,7 +3,7 @@
   ...
 }:
 {
-  programs.nvf.settings.vim = {
+  vim = {
     treesitter = {
       enable = true;
       autotagHtml = true;

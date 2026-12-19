@@ -3,7 +3,7 @@
   ...
 }:
 {
-  programs.nvf.settings.vim.lazy.plugins."namu.nvim" = {
+  vim.lazy.plugins."namu.nvim" = {
     package = pkgs.vimPlugins.namu-nvim;
     setupModule = "namu";
     setupOpts = {

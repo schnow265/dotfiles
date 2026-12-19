@@ -2,7 +2,7 @@
   ...
 }:
 {
-  programs.nvf.settings.vim.lsp.trouble = {
+  vim.lsp.trouble = {
     enable = true;
     mappings = {
       documentDiagnostics = "<leader>xX";
