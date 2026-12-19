@@ -25,7 +25,14 @@ in
         }
         {
           name = "ui-select";
-          packages = [ pkgs.vimPlugins.telescope-ui-select-nvim ];
+          packages = [
+            (pkgs.vimPlugins.telescope-ui-select-nvim.overrideAttrs (old: {
+              postPatch = (old.postPatch or "") + ''
+                substituteInPlace lua/telescope/_extensions/ui-select.lua \
+                  --replace-fail "vim.F.if_nil" "vim.nonnil"
+              '';
+            }))
+          ];
         }
       ];
       setupOpts = {
