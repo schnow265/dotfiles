@@ -1,17 +1,42 @@
 { lib, ... }:
 let
-  lspServers = [
-    "csharp_ls"
-    "elixir-ls"
-    "harper"
-    "lua-language-server"
-    "nil"
-    "nixd"
-    "ruff"
-    "ty"
+  languages = [
+    "csharp"
+    "elixir"
+    "json"
+    "lua"
+    "nix"
+    "python"
+    "toml"
   ];
+
+  lsps = [
+    "harper"
+  ];
+
+  mkLangModule =
+    lang:
+    let
+      path = ./_langs + "/${lang}.nix";
+    in
+    lib.optional (builtins.pathExists path) (
+      args:
+      let
+        imported = import path;
+      in
+      {
+        vim.languages.${lang} = if lib.isFunction imported then imported args else imported;
+      }
+    );
 in
 {
-  vim.lsp.presets =
-    lib.genAttrs lspServers (_: { enable = true; });
+  imports = lib.concatMap mkLangModule languages;
+
+  vim.languages = lib.genAttrs languages (_: {
+    enable = true;
+  });
+
+  vim.lsp.presets = lib.genAttrs lsps (_: {
+    enable = true;
+  });
 }
