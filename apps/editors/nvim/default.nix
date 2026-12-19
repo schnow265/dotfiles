@@ -2,6 +2,7 @@
   enableGuiTools ? false,
   inputs,
   config,
+  pkgs,
   ...
 }:
 {
@@ -15,11 +16,23 @@
     enable = true;
 
     settings = {
+      mnw = {
+        enable = true;
+        extraBinPath = with pkgs; [
+          ripgrep
+          fzf
+        ];
+        aliases = [
+          "vi"
+          "vim"
+        ];
+      };
+
       vim = {
         visuals.nvim-web-devicons.enable = true;
 
-        viAlias = true;
-        vimAlias = true;
+        viAlias = false;
+        vimAlias = false;
 
         statusline.lualine = {
           enable = true;
@@ -37,15 +50,15 @@
 
     settings = {
       fork = true;
-      neovim-bin = "${config.programs.nvf.finalPackage}/bin/nvim";
+      neovim-bin = "${config.programs.nvf.settings.mnw.finalPackage}/bin/nvim";
     };
   };
 
   home.sessionVariables = {
-    MANPAGER = "${config.programs.nvf.finalPackage}/bin/nvim +Man!";
+    MANPAGER = "${config.programs.nvf.settings.mnw.finalPackage}/bin/nvim +Man!";
   };
 
   programs.zk.settings.tool = {
-    editor = "${config.programs.nvf.finalPackage}/bin/nvim";
+    editor = "${config.programs.nvf.settings.mnw.finalPackage}/bin/nvim";
   };
 }
