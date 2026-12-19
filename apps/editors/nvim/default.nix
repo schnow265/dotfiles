@@ -44,6 +44,8 @@
         statusline.lualine = {
           enable = true;
         };
+
+        lineNumberMode = "number";
       };
     };
   };
