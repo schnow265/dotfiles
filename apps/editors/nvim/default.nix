@@ -8,6 +8,9 @@
 {
   imports = [
     inputs.nvf.homeModules.default
+
+    # overrides the neovim version, requires higher attr set.
+    ./version.nix
   ];
 
   programs.nvf = {
