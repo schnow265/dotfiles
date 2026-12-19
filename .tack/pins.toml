@@ -60,27 +60,34 @@ schnow265 = "keys/schnow265.asc"
 #                   asset that isn't a release download
 [inputs.nixpkgs]
 url = "gh:nixos/nixpkgs/nixpkgs-unstable"
+group = "main"
 patches = [
     "https://github.com/NixOS/nixpkgs/pull/599762.patch"
 ]
 
 [inputs.home-manager]
 url = "gh:nix-community/home-manager"
+group = "main"
 
 [inputs.qmd]
 url = "gh:tobi/qmd"
+group = "3rd"
 
 [inputs.nvf]
 url = "gh:notashelf/nvf"
+group = "nvim"
 
 [inputs.scal]
 url = "gh:schnow265/scaletto.nix"
+group = "custom"
 signers = ["schnow265"]
 
 [inputs.import-tree]
 url = "gh:denful/import-tree"
+group = "lib"
 
 [inputs.neovim]
 url = "gh:neovim/neovim"
 type = "fetch"
+group = "nvim"
 #tag = "v{version}"
