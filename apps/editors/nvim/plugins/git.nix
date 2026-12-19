@@ -1,0 +1,8 @@
+{
+  ...
+}:
+{
+  vim.git = {
+    enable = true;
+  };
+}
