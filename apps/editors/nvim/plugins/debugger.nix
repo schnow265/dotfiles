@@ -9,5 +9,6 @@
         enable = true;
       };
     };
+    languages.enableDAP = true;
   };
 }
