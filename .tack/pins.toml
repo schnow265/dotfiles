@@ -83,11 +83,11 @@ group = "hm"
 
 [inputs.nvf]
 url = "gh:notashelf/nvf"
-group = "nvim"
+group = "hm-modules"
 
 [inputs.scal]
 url = "gh:schnow265/scaletto.nix"
-group = "custom"
+group = "lib"
 signers = ["schnow265"]
 
 [inputs.import-tree]
@@ -97,8 +97,9 @@ group = "lib"
 [inputs.neovim]
 url = "gh:neovim/neovim"
 type = "fetch"
-group = "nvim"
+group = "apps"
 #tag = "v{version}"
+
 [inputs.llama-cpp]
 url = "gh:ggml-org/llama.cpp"
 type = "fetch"
