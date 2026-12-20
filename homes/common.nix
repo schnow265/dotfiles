@@ -9,6 +9,8 @@ let
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
 
   path = if isDarwin then "/Users" else "/home";
+
+  homeDir = "${path}/${username}";
 in
 {
   # Home Manager needs a bit of information about you and the paths it should
@@ -16,7 +18,7 @@ in
   #
   # Paths set automagically
   home.username = username;
-  home.homeDirectory = "${path}/${username}";
+  home.homeDirectory = homeDir;
 
   programs.git.settings.user = {
     name = "schnow265";
