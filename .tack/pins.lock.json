@@ -2,6 +2,7 @@
   "$declared": {
     "home-manager": "github:nix-community/home-manager",
     "import-tree": "github:denful/import-tree",
+    "llama-cpp": "github:ggml-org/llama.cpp",
     "neovim": "github:neovim/neovim",
     "nix-mainline": "github:nixos/nixpkgs",
     "nix-stable": "github:nixos/nixpkgs/nixos-26.11",
@@ -26,6 +27,19 @@
     "rev": "eb1b52eaecc57f7c136d07ae8a93e724dfecac46",
     "narHash": "sha256-ljEMTXP/rH0tOvDzc9gzwww6KcHRPRnEHzd9lK48V7s=",
     "lastModified": 1788467110,
+    "public": true
+  },
+  "llama-cpp": {
+    "type": "github",
+    "owner": "ggml-org",
+    "repo": "llama.cpp",
+    "rev": "3b72f5d9390999bf31b2484505f71a2c08d704c5",
+    "narHash": "sha256-ve7lAN4UG+XjYsZnivlV6a95s6G33A3xfXE1hWe+WWw=",
+    "lastModified": 1797785934,
+    "archive": {
+      "hash": "sha256-W0wMKCdbohloWc9/HTQMBorg+Pgsgqb4IXol9uRhJ94=",
+      "outHash": "sha256-nY9NTdvT9EHK4GfFvSD27+EWnFiPn8BmVgi/WWjimg0="
+    },
     "public": true
   },
   "neovim": {

@@ -99,3 +99,10 @@ url = "gh:neovim/neovim"
 type = "fetch"
 group = "nvim"
 #tag = "v{version}"
+[inputs.llama-cpp]
+url = "gh:ggml-org/llama.cpp"
+type = "fetch"
+group = "apps"
+patches = [
+
+]

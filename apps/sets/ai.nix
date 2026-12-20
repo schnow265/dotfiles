@@ -1,5 +1,6 @@
 {
   pkgs,
+  inputs,
   aiAdditions ? false,
   lib,
   ...
@@ -8,8 +9,7 @@ let
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
 
   llama-cpp = pkgs.llama-cpp.overrideAttrs(old: {
-    patches = (old.patches or []) ++ [
-    ];
+    src = inputs.llama-cpp;
   });
 in
 {
