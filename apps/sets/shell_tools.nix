@@ -39,9 +39,6 @@
       case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
       [[ -f "$HOME/.cargo/env" ]] && . "$HOME/.cargo/env"
     '';
-    envExtra = ''
-      export PATH="/Users/scaletto/.local/bin:$PATH"
-    '';
     profileExtra = ''
       # Added by Toolbox App
       export PATH="$PATH:/Users/scaletto/Library/Scripts/JB_Toolbox/"

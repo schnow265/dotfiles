@@ -20,6 +20,10 @@ in
   home.username = username;
   home.homeDirectory = homeDir;
 
+  programs.zsh.envExtra = ''
+    export PATH="${homeDir}/.local/bin:$PATH"
+  '';
+
   programs.git.settings.user = {
     name = "schnow265";
     email = "schnow265@schnow265.dev";
