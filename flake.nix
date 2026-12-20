@@ -70,8 +70,6 @@
           ];
           extraSpecialArgs = {
             enableGuiTools = true;
-            agenticTools = false;
-            aiAdditions = true;
           };
         };
         "schnow265" = mkHome {
