@@ -30,12 +30,12 @@
     "type": "github",
     "owner": "neovim",
     "repo": "neovim",
-    "rev": "0c941b03320bd40fa7073e86230c07b8305599d1",
-    "narHash": "sha256-i6C+mZ4N5XYNXSVxrZEAJY8xCtFlDMw1ci20fwnt+fU=",
-    "lastModified": 1797650154,
+    "rev": "bd1947bf2da9adfdb07623fd045033315222d683",
+    "narHash": "sha256-Fats/btaCz4WB9x3f2LcqpwPIgP1uidysrmm5RLgl2Y=",
+    "lastModified": 1797739327,
     "archive": {
-      "hash": "sha256-J/pIISjpZlz69klKrDH3TDJk8SUStNkhtfUtjCATrno=",
-      "outHash": "sha256-o3rzNSTVwaHT7lu/69DjCpZ4anaISsmxCK1A8rPg+Zc="
+      "hash": "sha256-nfFck0Uauvpo93SIfqIOVt0V8LHFAzIHCrCV0ddZoLs=",
+      "outHash": "sha256-ip5IQQYi3tWw5kSQR9eG0CE3uOyh872cfAH+hFTEWWY="
     },
     "public": true
   },
