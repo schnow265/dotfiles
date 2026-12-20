@@ -58,8 +58,6 @@ in
 
   home.shell.enableShellIntegration = true;
 
-  programs.zsh.shellAliases.clean-nix = "nh clean user";
-
   programs.ghostty = {
     enable = enableGuiTools;
     package = (if isLinux then pkgs.ghostty else pkgs.ghostty-bin);

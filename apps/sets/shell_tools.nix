@@ -86,6 +86,8 @@
 
       cat = "bat";
       nvy = "neovide";
+
+      clean-nix = "nh clean all";
     };
   };
 
