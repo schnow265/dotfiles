@@ -3,7 +3,9 @@
     "home-manager": "github:nix-community/home-manager",
     "import-tree": "github:denful/import-tree",
     "neovim": "github:neovim/neovim",
-    "nixpkgs": "github:nixos/nixpkgs/nixpkgs-unstable",
+    "nix-mainline": "github:nixos/nixpkgs",
+    "nix-stable": "github:nixos/nixpkgs/nixos-26.11",
+    "nix-unstable": "github:nixos/nixpkgs/nixpkgs-unstable",
     "nvf": "github:notashelf/nvf",
     "qmd": "github:tobi/qmd",
     "scal": "github:schnow265/scaletto.nix"
@@ -38,6 +40,47 @@
       "outHash": "sha256-ip5IQQYi3tWw5kSQR9eG0CE3uOyh872cfAH+hFTEWWY="
     },
     "public": true
+  },
+  "nix-mainline": {
+    "type": "github",
+    "owner": "nixos",
+    "repo": "nixpkgs",
+    "rev": "35c7db126bb54ae28eeeda169484b24eb6d8a2f4",
+    "narHash": "sha256-I8NBdlhVyzav2ENML0TqZZfZZyrDjRTG4BVu0sJKrRM=",
+    "lastModified": 1797753765,
+    "public": true
+  },
+  "nix-stable": {
+    "type": "github",
+    "owner": "nixos",
+    "repo": "nixpkgs",
+    "rev": "278fc0985ac9e8660f513971a9192699f0b63dd1",
+    "narHash": "sha256-UgwRsfGoNoMjKFOyAY/xWPsF2XcxUUAt54h///W4ceU=",
+    "lastModified": 1797719385,
+    "public": true
+  },
+  "nix-unstable": {
+    "type": "github",
+    "owner": "nixos",
+    "repo": "nixpkgs",
+    "rev": "1e69be93f90631933f1b6cb823bc985c152d2575",
+    "narHash": "sha256-HMxPvn+E8xe2pPmMSAfY5wTMsLiTMo8adcwFCTZ0T9A=",
+    "lastModified": 1797493581,
+    "patched": {
+      "path": "/nix/store/gs97xsbzbcmdpyrmmkr8iwslcw05aqim-source",
+      "narHash": "sha256-b5bdtMAK9rf/qmSY1l+k4yqvkY6RAxmK7Nec6DhCRms=",
+      "lastModified": 1797493581,
+      "patches": [
+        {
+          "source": "https://github.com/NixOS/nixpkgs/pull/599762.patch",
+          "url": "https://github.com/NixOS/nixpkgs/pull/599762.patch",
+          "file": "patches/nix-unstable/pr-599762.patch",
+          "sha256": "f327efcd593931020b2120d59a8a43ea68db1060f61914c777733673831631de",
+          "head": "f9694d36a0b4621399c7e37671e58b5c9e30a6f5"
+        }
+      ],
+      "diff": "79c8a8cb133b4be4b5b5a049c529133e3831c5cc926a7809eec994ed1cf84bd3"
+    }
   },
   "nixpkgs": {
     "type": "github",

@@ -58,12 +58,20 @@ schnow265 = "keys/schnow265.asc"
 #                   also be used in the url
 #   tags_from       fixed-only repo url or http(s) page to read tag's tags from, for an
 #                   asset that isn't a release download
-[inputs.nixpkgs]
+[inputs.nix-unstable]
 url = "gh:nixos/nixpkgs/nixpkgs-unstable"
 group = "nix"
 patches = [
     "https://github.com/NixOS/nixpkgs/pull/599762.patch"
 ]
+
+[inputs.nix-mainline]
+url = "gh:nixos/nixpkgs"
+group = "nix"
+
+[inputs.nix-stable]
+url = "gh:nixos/nixpkgs/nixos-26.11"
+group = "nix"
 
 [inputs.home-manager]
 url = "gh:nix-community/home-manager"

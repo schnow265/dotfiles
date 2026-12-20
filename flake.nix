@@ -14,8 +14,12 @@
           modules,
           extraSpecialArgs ? { },
         }:
+        let
+          stablePkgs = inputs.nix-stable.legacyPackages.${system};
+          mainlinePkgs = inputs.nix-mainline.legacyPackages.${system};
+        in
         inputs.home-manager.lib.homeManagerConfiguration {
-          pkgs = import inputs.nixpkgs {
+          pkgs = import inputs.nix-unstable {
             inherit system;
           };
 
@@ -42,6 +46,8 @@
               inputs
               username
               system
+              stablePkgs
+              mainlinePkgs
               ;
           }
           // extraSpecialArgs;
