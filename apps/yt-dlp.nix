@@ -38,7 +38,7 @@
       merge-output-format = "mkv";
 
       # Post-processing
-      postprocessor-args = "video:-c:v libx265";
+      postprocessor-args = "video:'-c:v libx265'";
     };
   };
 }
