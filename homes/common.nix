@@ -142,7 +142,7 @@ in
         locked = true;
       };
       rustup = {
-        channels = [];
+        channels = [ ];
       };
       flatpak = {
         use_sudo = true;
