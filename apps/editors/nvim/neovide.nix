@@ -1,16 +1,18 @@
-{pkgs, ...}: let
+{
+  pkgs,
+  ...
+}:
+let
   # Decided at build time, replacing the runtime os_uname() check
-  mod =
-    if pkgs.stdenv.hostPlatform.isDarwin
-    then "D"
-    else "C";
+  mod = if pkgs.stdenv.hostPlatform.isDarwin then "D" else "C";
 
   # nvf defaults to silent = true, which stops the command line redrawing on paste
   bind = mode: key: action: {
     inherit mode key action;
     silent = false;
   };
-in {
+in
+{
   vim = {
     options.guifont = "SauceCodePro Nerd Font:h12";
 
@@ -34,8 +36,8 @@ in {
     keymaps = [
       (bind "n" "<${mod}-s>" ":w<CR>")
       (bind "x" "<${mod}-c>" "\"+y")
-      (bind ["n" "x"] "<${mod}-v>" "\"+P")
-      (bind ["i" "c"] "<${mod}-v>" "<C-R><C-O>+")
+      (bind [ "n" "x" ] "<${mod}-v>" "\"+P")
+      (bind [ "i" "c" ] "<${mod}-v>" "<C-R><C-O>+")
       (bind "t" "<${mod}-v>" "<C-\\><C-N>\"+Pi")
     ];
   };
