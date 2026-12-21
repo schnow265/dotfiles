@@ -8,19 +8,10 @@
     extensions = [
       "csharp"
       "catppuccin-icons"
-      "csv"
-      "elisp"
       "elixir"
-      "emmet"
       "git-firefly"
-      "html"
-      "log"
-      "lua"
-      "meson"
       "nix"
-      "plantuml"
       "toml"
-      "vue"
     ];
 
     mutableUserSettings = true;
