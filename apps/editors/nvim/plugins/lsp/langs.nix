@@ -5,6 +5,7 @@ let
     "elixir"
     "json"
     "lua"
+    "markdown"
     "nix"
     "python"
     "toml"
