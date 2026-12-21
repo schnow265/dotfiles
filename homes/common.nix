@@ -70,7 +70,7 @@ in
 
     installBatSyntax = true;
     settings = {
-      #theme = "Nvim Dark";
+      theme = "Nvim Dark";
       font-family = "JetBrains Mono";
 
       font-feature = "-calt, -liga, -dlig";
