@@ -12,7 +12,7 @@ gl = "git+https://gitlab.com/{path}"
 # all_follow maps input names at every depth to the top-level pin they follow
 # opt out per-input with exclude_follow, scope with flake: or tack:
 [all_follow]
-nixpkgs = "nixpkgs"
+nixpkgs = ["nix-unstable", "nix-stable", "nix-mainline"]
 import-tree = "import-tree"
 # nixpkgs = ["nixpkgs-stable", "nixpkgs-unstable"]
 
@@ -62,7 +62,7 @@ schnow265 = "keys/schnow265.asc"
 url = "gh:nixos/nixpkgs/nixpkgs-unstable"
 group = "nix"
 patches = [
-    "https://github.com/NixOS/nixpkgs/pull/599762.patch"
+    "https://github.com/NixOS/nixpkgs/pull/605148.patch"
 ]
 
 [inputs.nix-mainline]
