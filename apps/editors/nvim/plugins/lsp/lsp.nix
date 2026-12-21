@@ -10,5 +10,7 @@
     visuals.fidget-nvim = {
       enable = true;
     };
+
+    languages.enableExtraDiagnostics = true;
   };
 }
