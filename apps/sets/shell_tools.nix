@@ -44,7 +44,6 @@
       export PATH="$PATH:/Users/scaletto/Library/Scripts/JB_Toolbox/"
 
       [[ -f /opt/homebrew/bin/brew ]] && eval "$(/opt/homebrew/bin/brew shellenv zsh)"
-      [[ -f /opt/homebrew/bin/mise ]] && eval "$(mise activate zsh)"
 
       case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
     '';

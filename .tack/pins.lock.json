@@ -36,12 +36,12 @@
     "type": "github",
     "owner": "ggml-org",
     "repo": "llama.cpp",
-    "rev": "a8c760a84ee9d7b03c67db474e3a5a96582e0760",
-    "narHash": "sha256-vqeEZgvNM70JAP1upKB2lHgKmqOchGsYkUwkcuZLTyY=",
-    "lastModified": 1798019104,
+    "rev": "532f04bf68004eaa515dc6bce28000dec8f8a065",
+    "narHash": "sha256-sOeDimSVOgHZ7lyUnhEKLtZCJudVucutZVqIcv66INg=",
+    "lastModified": 1798035387,
     "archive": {
-      "hash": "sha256-bp8r8Wll/rnZ01qHl1crUTyvXJhKGpZ/VChDFutlMQk=",
-      "outHash": "sha256-cJLuqtIjMTMNC4kn9fYQIOJ+AGdxxR79EIyi9/DC+1g="
+      "hash": "sha256-ls0/psldp+ppX1jyFMzNsDEgT+DXWq/oSwStKxMpCDc=",
+      "outHash": "sha256-OW/U1rL/Pg+JaNMi9moZfNlAYJ/apfW01Bpx5ho4Xbg="
     },
     "public": true
   },
@@ -73,12 +73,12 @@
     "type": "github",
     "owner": "neovim",
     "repo": "neovim",
-    "rev": "177799fc012d7cdd5ec445ec84849224112217c2",
-    "narHash": "sha256-5oKyOZj8A2zzlgng4jXx4+9QyWnIyDVb5eGPF8bp5Z4=",
-    "lastModified": 1798014825,
+    "rev": "086c6c2c8bb0e816d4b4585d779ba1c2696cb5a2",
+    "narHash": "sha256-chtnIJVeAGvuChJeiao8gS8qKdI8JbEXlOkoN5vMMJA=",
+    "lastModified": 1798034952,
     "archive": {
-      "hash": "sha256-qwidD9T1CQDzQVt7eVqVSRpwe/h+ctyGp1YNHHW6fxY=",
-      "outHash": "sha256-TWFWDiq8P6rh6CPLmLjyDdSftbp5HaKi+foq11MtdgU="
+      "hash": "sha256-zDjg/nV7SWq91wHHl9H3zPmbY+RbjA2CubNpbE+yDrE=",
+      "outHash": "sha256-V1hMufXmYb+VeSu+6f1nLKnaZ7qzyV+dwsMz+K9OsMo="
     },
     "public": true
   },
@@ -86,9 +86,9 @@
     "type": "github",
     "owner": "nixos",
     "repo": "nixpkgs",
-    "rev": "63b5daad2e11573be2ca0ccd46ddd5f9d37833b7",
-    "narHash": "sha256-7zumMNub81tDTnUyF2mvCtJ5BehSZrwLLvVWllOX6y8=",
-    "lastModified": 1798017912,
+    "rev": "c46408596274e3460f3520322967f75f3d5de22a",
+    "narHash": "sha256-/+jx6dQ/apYGIrZSDIcgnWhmOb/rP8Np8PbbRD2yyMk=",
+    "lastModified": 1798037763,
     "public": true
   },
   "nix-stable": {

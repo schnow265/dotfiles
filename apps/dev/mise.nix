@@ -57,6 +57,8 @@
         ccache = "latest";
         meson = "latest";
         cmake = "latest";
+
+        zig = "latest";
       };
     };
   };
