@@ -5,9 +5,6 @@
   ...
 }:
 {
-  imports = [
-  ];
-
   programs.mise = {
     enable = true;
 

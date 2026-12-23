@@ -24,10 +24,12 @@
           };
 
           modules = [
+            ./overlays
+
             ./homes/common.nix
             ./apps/sets/git.nix
             ./apps/editors/nvim
-            #./apps/dev/mise.nix
+            ./apps/dev/mise.nix
             ./apps/sets/shell_tools.nix
 
             # meta file where nonfrees get registered

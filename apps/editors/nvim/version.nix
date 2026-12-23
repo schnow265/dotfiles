@@ -6,7 +6,7 @@
 }:
 let
   neovim = pkgs.neovim-unwrapped.overrideAttrs (old: {
-    version = "tacked";
+    version = builtins.substring 0 7 inputs._meta.neovim.rev;
     src = inputs.neovim;
 
     # we don't need to run these checks as they don't properly work.

@@ -3,8 +3,12 @@
   inputs,
   config,
   pkgs,
+  lib,
   ...
 }:
+let
+  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
+in
 {
   imports = [
     inputs.nvf.homeModules.default
@@ -58,6 +62,11 @@
     settings = {
       fork = true;
       neovim-bin = "${config.programs.nvf.settings.mnw.finalPackage}/bin/nvim";
+
+      # macOS stuff
+      system-native-tabs = true;
+      system-pinned-hotkey = "ctrl+shift+z";
+      system-switcher-hotkey = "ctrl+shift+n";
     };
   };
 

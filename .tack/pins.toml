@@ -61,9 +61,6 @@ schnow265 = "keys/schnow265.asc"
 [inputs.nix-unstable]
 url = "gh:nixos/nixpkgs/nixpkgs-unstable"
 group = "nix"
-patches = [
-    "https://github.com/NixOS/nixpkgs/pull/605148.patch"
-]
 
 [inputs.nix-mainline]
 url = "gh:nixos/nixpkgs"
@@ -107,3 +104,24 @@ group = "apps"
 patches = [
 
 ]
+
+[inputs.mise-linux-x64]
+url    = "https://github.com/jdx/mise/releases/download/{tag}/mise-{tag}-linux-x64.tar.gz"
+type   = "fixed"
+unpack = "tarball"
+tag    = "v{version}"
+group  = "mise"
+
+[inputs.mise-linux-arm64]
+url    = "https://github.com/jdx/mise/releases/download/{tag}/mise-{tag}-linux-arm64.tar.gz"
+type   = "fixed"
+unpack = "tarball"
+tag    = "v{version}"
+group  = "mise"
+
+[inputs.mise-macos-arm64]
+url    = "https://github.com/jdx/mise/releases/download/{tag}/mise-{tag}-macos-arm64.tar.gz"
+type   = "fixed"
+unpack = "tarball"
+tag    = "v{version}"
+group  = "mise"

@@ -8,7 +8,7 @@
       setupOpts = {
         keymap = {
           preset = "default";
-          "<M-Space>" = [ "show" ];
+          "<M-Space>" = [ "show" "hide" ];
         };
         sources.default = [
           "lsp"
