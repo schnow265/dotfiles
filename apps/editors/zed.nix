@@ -70,6 +70,11 @@
         light = "One Light";
         dark = "One Dark";
       };
+
+      title_bar = {
+        show_sign_in = false;
+        show_user_menu = false;
+      };
     };
   };
 }
