@@ -3,5 +3,8 @@
   ...
 }:
 {
-  nixpkgs.overlays = [ (import ./mise-bin inputs) ];
+  nixpkgs.overlays = [
+    (import ./mise-bin inputs)
+    (import ./neovim inputs)
+  ];
 }

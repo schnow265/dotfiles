@@ -3,18 +3,11 @@
   inputs,
   config,
   pkgs,
-  lib,
   ...
 }:
-let
-  isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
-in
 {
   imports = [
     inputs.nvf.homeModules.default
-
-    # overrides the neovim version, requires higher attr set.
-    ./version.nix
   ];
 
   programs.nvf = {
