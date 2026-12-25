@@ -1,5 +1,4 @@
 {
-  enableGuiTools ? false,
   inputs,
   config,
   pkgs,
@@ -8,6 +7,7 @@
 {
   imports = [
     inputs.nvf.homeModules.default
+    ./neovide.nix
   ];
 
   programs.nvf = {
@@ -15,7 +15,6 @@
 
     settings = {
       imports = [
-        ./neovide.nix
         ./plugin_overrides.nix
 
         (inputs.import-tree ./plugins)
@@ -46,20 +45,6 @@
 
         lineNumberMode = "number";
       };
-    };
-  };
-
-  programs.neovide = {
-    enable = enableGuiTools;
-
-    settings = {
-      fork = true;
-      neovim-bin = "${config.programs.nvf.settings.mnw.finalPackage}/bin/nvim";
-
-      # macOS stuff
-      system-native-tabs = true;
-      system-pinned-hotkey = "ctrl+shift+z";
-      system-switcher-hotkey = "ctrl+shift+n";
     };
   };
 

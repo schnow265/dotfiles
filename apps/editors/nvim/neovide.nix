@@ -1,5 +1,7 @@
 {
   pkgs,
+  config,
+  enableGuiTools ? false,
   ...
 }:
 let
@@ -13,8 +15,22 @@ let
   };
 in
 {
-  vim = {
-    options.guifont = "SauceCodePro Nerd Font:h12";
+  programs.neovide = {
+    enable = enableGuiTools;
+
+    settings = {
+      fork = true;
+      neovim-bin = "${config.programs.nvf.settings.mnw.finalPackage}/bin/nvim";
+
+      # macOS stuff
+      system-native-tabs = true;
+      system-pinned-hotkey = "ctrl+shift+z";
+      system-switcher-hotkey = "ctrl+shift+n";
+    };
+  };
+
+  programs.nvf.settings.vim = {
+    options.guifont = "SauceCodePro Nerd Font:h15";
 
     globals = {
       # All animations off
