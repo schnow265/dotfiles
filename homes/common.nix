@@ -128,12 +128,11 @@ in
       git = {
         max_concurrency = 10;
         repos = [
-          "~/Projects/*/"
+          "~/Projects/**/*/"
           "~/.config/home-manager/"
+          "~/sources/*/"
         ];
-        arguments = "--ff-only";
         fetch_only = true;
-        fallback_to_fetch_default = true;
       };
       mandb.enable = true;
       brew = {

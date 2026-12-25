@@ -16,9 +16,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "ed41c13dd52700787c21d860c1a916e142d2bd44",
-    "narHash": "sha256-2i31FPtlkkKcV4AMkHLDzn9FttfS43mB614vQ1CWMcY=",
-    "lastModified": 1798047849,
+    "rev": "46141248e1f027240150fe3c140c25ec66523efa",
+    "narHash": "sha256-jG8yArUAT/y+3AZhlIkb5jQvKiLwk5zS7Osvq5U5FvY=",
+    "lastModified": 1798081427,
     "public": true
   },
   "import-tree": {
@@ -34,49 +34,49 @@
     "type": "github",
     "owner": "ggml-org",
     "repo": "llama.cpp",
-    "rev": "24cb0499694fbd7ebcbb48fc1e3e45ed79ee273b",
-    "narHash": "sha256-CFcJbO7RmDMODeQPAxrF4a6ARNC0CSYsmR7hQGrD+fk=",
-    "lastModified": 1798051296,
+    "rev": "5090ef2882aa8c665218b633b840ef48afd186c0",
+    "narHash": "sha256-WVrbnrEYhyDDZGGvXl8al/MSjppPl+D3uktcxjEb5TY=",
+    "lastModified": 1798175375,
     "archive": {
-      "hash": "sha256-Z7hak2DuEY/bHQ07vL0o476+Xbt57mplrGhd7T7EotA=",
-      "outHash": "sha256-2Ub6NbcXBJS/DpEIf/N7hORBOFIcXonSIXZTt2/RODc="
+      "hash": "sha256-OyMNv/0wWpDETDIRFWk70imCv0OMRXZqnYXUoAwuTXc=",
+      "outHash": "sha256-FFU+d/BtpJ5/r8lonAZL3nDUng/GRBPo1kCmzoZOOLc="
     },
     "public": true
   },
   "mise-linux-arm64": {
     "type": "fixed",
-    "url": "https://github.com/jdx/mise/releases/download/v2026.12.16/mise-v2026.12.16-linux-arm64.tar.gz",
-    "sha256": "sha256-iEhToXExyi6i3mxBjVrBxzB6wpggPRjLLjREIm6il/w=",
+    "url": "https://github.com/jdx/mise/releases/download/v2026.12.17/mise-v2026.12.17-linux-arm64.tar.gz",
+    "sha256": "sha256-x9gVm7+oU52RFTBmeE0Z3o98IE+HDdKtEfG7ElkN+2o=",
     "unpack": "tarball",
-    "tag": "v2026.12.16",
-    "version": "2026.12.16"
+    "tag": "v2026.12.17",
+    "version": "2026.12.17"
   },
   "mise-linux-x64": {
     "type": "fixed",
-    "url": "https://github.com/jdx/mise/releases/download/v2026.12.16/mise-v2026.12.16-linux-x64.tar.gz",
-    "sha256": "sha256-k87s+YfqPQmk/GCf/KBeHZ7C42jy5mFchQA9nLG9wEE=",
+    "url": "https://github.com/jdx/mise/releases/download/v2026.12.17/mise-v2026.12.17-linux-x64.tar.gz",
+    "sha256": "sha256-Eyn0Rg+ws8sIap7UHWOLyWIGHigwNxu8LT4umCjBLaY=",
     "unpack": "tarball",
-    "tag": "v2026.12.16",
-    "version": "2026.12.16"
+    "tag": "v2026.12.17",
+    "version": "2026.12.17"
   },
   "mise-macos-arm64": {
     "type": "fixed",
-    "url": "https://github.com/jdx/mise/releases/download/v2026.12.16/mise-v2026.12.16-macos-arm64.tar.gz",
-    "sha256": "sha256-PsnictPs596qEXD/2WK+pXfNXtSO4m3MG39+ghVJgks=",
+    "url": "https://github.com/jdx/mise/releases/download/v2026.12.17/mise-v2026.12.17-macos-arm64.tar.gz",
+    "sha256": "sha256-ckJ0tC4zwQQIajyLiH8icubtLg3v85m42rFCZF6Ajks=",
     "unpack": "tarball",
-    "tag": "v2026.12.16",
-    "version": "2026.12.16"
+    "tag": "v2026.12.17",
+    "version": "2026.12.17"
   },
   "neovim": {
     "type": "github",
     "owner": "neovim",
     "repo": "neovim",
-    "rev": "a6fac94765ed5fa6b8aa4a59a6e75dae969abd0a",
-    "narHash": "sha256-HUSIhChC+to02bpvQsA71iPXSDz20cw9uPEgExH6fxg=",
-    "lastModified": 1798038226,
+    "rev": "b808d0faa49556ab92a4e4289e5c6203188cd281",
+    "narHash": "sha256-jIwSeELtBmK1LRNZMRAFqEwX6b5pvxznK/irRJxEMrA=",
+    "lastModified": 1798187624,
     "archive": {
-      "hash": "sha256-QfhBRq5boAaMCbvCmuqQlH5N5POx7E24LSw1cWRP1KY=",
-      "outHash": "sha256-48vM+nKR1gpI6OGmd+CTqNMfSMnTzm0/6d7E3+NIpyI="
+      "hash": "sha256-M6y8jnO5a5rZaN26ZdoCYSUoNI1XLHUDNxej9uBX264=",
+      "outHash": "sha256-Y/9IwVWzQ19vTrFoMiziz2dyd5DyrAl0EXvwc/3v4ew="
     },
     "public": true
   },
