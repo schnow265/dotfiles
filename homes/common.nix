@@ -77,6 +77,8 @@ in
       gtk-titlebar = false;
       macos-secure-input-indication = false;
       auto-update = "off";
+
+      macos-option-as-alt = true;
     };
   };
 
