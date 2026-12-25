@@ -45,38 +45,38 @@
   },
   "mise-linux-arm64": {
     "type": "fixed",
-    "url": "https://github.com/jdx/mise/releases/download/v2026.12.17/mise-v2026.12.17-linux-arm64.tar.gz",
-    "sha256": "sha256-x9gVm7+oU52RFTBmeE0Z3o98IE+HDdKtEfG7ElkN+2o=",
+    "url": "https://github.com/jdx/mise/releases/download/v2026.12.18/mise-v2026.12.18-linux-arm64.tar.gz",
+    "sha256": "sha256-tYecwUAp0YQfXvESMFL7SrGsD+tyDtGn5P0DRVOWPmM=",
     "unpack": "tarball",
-    "tag": "v2026.12.17",
-    "version": "2026.12.17"
+    "tag": "v2026.12.18",
+    "version": "2026.12.18"
   },
   "mise-linux-x64": {
     "type": "fixed",
-    "url": "https://github.com/jdx/mise/releases/download/v2026.12.17/mise-v2026.12.17-linux-x64.tar.gz",
-    "sha256": "sha256-Eyn0Rg+ws8sIap7UHWOLyWIGHigwNxu8LT4umCjBLaY=",
+    "url": "https://github.com/jdx/mise/releases/download/v2026.12.18/mise-v2026.12.18-linux-x64.tar.gz",
+    "sha256": "sha256-JCwYV4lqh4TMI1kaIe29Mc/oaONilG4B5a/uUQa7eyM=",
     "unpack": "tarball",
-    "tag": "v2026.12.17",
-    "version": "2026.12.17"
+    "tag": "v2026.12.18",
+    "version": "2026.12.18"
   },
   "mise-macos-arm64": {
     "type": "fixed",
-    "url": "https://github.com/jdx/mise/releases/download/v2026.12.17/mise-v2026.12.17-macos-arm64.tar.gz",
-    "sha256": "sha256-ckJ0tC4zwQQIajyLiH8icubtLg3v85m42rFCZF6Ajks=",
+    "url": "https://github.com/jdx/mise/releases/download/v2026.12.18/mise-v2026.12.18-macos-arm64.tar.gz",
+    "sha256": "sha256-8VDHoN1K4/5FUV/DQa+6e9eDmQ5xpyMj6A23vY5IHjM=",
     "unpack": "tarball",
-    "tag": "v2026.12.17",
-    "version": "2026.12.17"
+    "tag": "v2026.12.18",
+    "version": "2026.12.18"
   },
   "neovim": {
     "type": "github",
     "owner": "neovim",
     "repo": "neovim",
-    "rev": "b808d0faa49556ab92a4e4289e5c6203188cd281",
-    "narHash": "sha256-jIwSeELtBmK1LRNZMRAFqEwX6b5pvxznK/irRJxEMrA=",
-    "lastModified": 1798187624,
+    "rev": "8fa235d8d3b06778268fb1e820b5a2318d73edbf",
+    "narHash": "sha256-S3910qk+vBmtgJUHgUpA1DTZ5zVOsyen6muLD88uL+Y=",
+    "lastModified": 1798196857,
     "archive": {
-      "hash": "sha256-M6y8jnO5a5rZaN26ZdoCYSUoNI1XLHUDNxej9uBX264=",
-      "outHash": "sha256-Y/9IwVWzQ19vTrFoMiziz2dyd5DyrAl0EXvwc/3v4ew="
+      "hash": "sha256-XsEaS2Bd5r1oOwl4q2Pb7YUtvW3ZTZBGd0dVdMzwxko=",
+      "outHash": "sha256-SfZ7mroyZwH3w04xNYuyVvbV4GAkH79YZbIsYRlXMO8="
     },
     "public": true
   },
@@ -93,9 +93,9 @@
     "type": "github",
     "owner": "notashelf",
     "repo": "nvf",
-    "rev": "4c963ff4b6daef0ea57fe6a2e10ebc9e5b07e9d6",
-    "narHash": "sha256-FLakDeFqDwIC3eVns09p7IZgRsb3RhBaRRDr1aXnC/s=",
-    "lastModified": 1797563930,
+    "rev": "eddbe3036b445226e258c069a79312fe4635b6f6",
+    "narHash": "sha256-/PgaLvJ+pQE1vzpFeGuCKaWp3Q4vJSiclBrtifpPiHc=",
+    "lastModified": 1798203465,
     "public": true
   },
   "qmd": {
