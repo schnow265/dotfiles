@@ -6,4 +6,5 @@
     "ruff"
     "ty"
   ];
+  dap.enable = false;
 }
