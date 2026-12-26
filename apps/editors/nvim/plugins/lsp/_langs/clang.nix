@@ -1,0 +1,6 @@
+{
+  ...
+}:
+{
+  dap.enable = false;
+}

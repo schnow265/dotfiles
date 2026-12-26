@@ -1,8 +1,12 @@
 { lib, ... }:
 let
   languages = [
+    "clang"
+    "cmake"
     "csharp"
     "elixir"
+    "env"
+    "fsharp"
     "json"
     "lua"
     "markdown"
