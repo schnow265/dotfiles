@@ -21,17 +21,19 @@ let
       path = ./_langs + "/${lang}.nix";
     in
     lib.optional (builtins.pathExists path) (
-      args:
+      { lib, ... }@args:
       let
         imported = import path;
+        value = if lib.isFunction imported then imported args else imported;
       in
       {
-        vim.languages.${lang} = if lib.isFunction imported then imported args else imported;
+        vim.languages.${lang} = removeAttrs value [ "runtimeDeps" ];
+        my.runtimeDeps.${lang} = value.runtimeDeps or [ ];
       }
     );
 in
 {
-  imports = lib.concatMap mkLangModule languages;
+  imports = [ ./_lib/runtime-deps.nix ] ++ lib.concatMap mkLangModule languages;
 
   vim.languages = lib.genAttrs languages (_: {
     enable = true;
