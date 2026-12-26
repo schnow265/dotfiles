@@ -34,38 +34,38 @@
     "type": "github",
     "owner": "ggml-org",
     "repo": "llama.cpp",
-    "rev": "525dba5653262812d0a607e9ef1d81a9c74a2fee",
-    "narHash": "sha256-hZ+xxECXcExmse2n3vTit0sfMbWklzV0Qhug+nEUkQw=",
-    "lastModified": 1798251579,
+    "rev": "9835ebd03ce75497e8c6ab04397d1ef4a5c47ebe",
+    "narHash": "sha256-JDRhpQpKa7B4oIYRVqwxLPeJMCuy7fuu1+h3YvEjDpA=",
+    "lastModified": 1798275783,
     "archive": {
-      "hash": "sha256-a9cZt5upEKS6Q/L8wnnAPXgQmAx0pkX5cac7XJAzBKY=",
-      "outHash": "sha256-jx5K/ry1Bq10OXjlT0MChh5FFeMGZc/0BN3vF+BXmGw="
+      "hash": "sha256-b4uHzBkz3rucAJCzoUxwM7GbS5RrpHgijs2Xl6rqWqI=",
+      "outHash": "sha256-/3/8KDnpTYJ5UdDOTXzyjQxCvrQ/LtH2rNn8Rr2a0TA="
     },
     "public": true
   },
   "mise-linux-arm64": {
     "type": "fixed",
-    "url": "https://github.com/jdx/mise/releases/download/v2026.12.18/mise-v2026.12.18-linux-arm64.tar.gz",
-    "sha256": "sha256-tYecwUAp0YQfXvESMFL7SrGsD+tyDtGn5P0DRVOWPmM=",
+    "url": "https://github.com/jdx/mise/releases/download/v2026.12.19/mise-v2026.12.19-linux-arm64.tar.gz",
+    "sha256": "sha256-fy7LtDyqEGRLLswPjosxpRAFYyWC+Tp00cvM43TkyVQ=",
     "unpack": "tarball",
-    "tag": "v2026.12.18",
-    "version": "2026.12.18"
+    "tag": "v2026.12.19",
+    "version": "2026.12.19"
   },
   "mise-linux-x64": {
     "type": "fixed",
-    "url": "https://github.com/jdx/mise/releases/download/v2026.12.18/mise-v2026.12.18-linux-x64.tar.gz",
-    "sha256": "sha256-JCwYV4lqh4TMI1kaIe29Mc/oaONilG4B5a/uUQa7eyM=",
+    "url": "https://github.com/jdx/mise/releases/download/v2026.12.19/mise-v2026.12.19-linux-x64.tar.gz",
+    "sha256": "sha256-f+5GyHV8n1SRe5E/eWWPmGGw+f4CA0xBUnfJSmlY/Pk=",
     "unpack": "tarball",
-    "tag": "v2026.12.18",
-    "version": "2026.12.18"
+    "tag": "v2026.12.19",
+    "version": "2026.12.19"
   },
   "mise-macos-arm64": {
     "type": "fixed",
-    "url": "https://github.com/jdx/mise/releases/download/v2026.12.18/mise-v2026.12.18-macos-arm64.tar.gz",
-    "sha256": "sha256-8VDHoN1K4/5FUV/DQa+6e9eDmQ5xpyMj6A23vY5IHjM=",
+    "url": "https://github.com/jdx/mise/releases/download/v2026.12.19/mise-v2026.12.19-macos-arm64.tar.gz",
+    "sha256": "sha256-raLRgEJ29MS3zQzSibVJKfOFrioqVaxBPKeQN9oVW80=",
     "unpack": "tarball",
-    "tag": "v2026.12.18",
-    "version": "2026.12.18"
+    "tag": "v2026.12.19",
+    "version": "2026.12.19"
   },
   "neovim": {
     "type": "github",
