@@ -4,6 +4,6 @@
 {
   lsp.servers = [
     "nil"
-    "nixd"
+    #"nixd"
   ];
 }
