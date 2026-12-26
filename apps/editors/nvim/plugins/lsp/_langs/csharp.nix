@@ -1,4 +1,5 @@
 {
+  pkgs,
   ...
 }:
 {
@@ -8,4 +9,5 @@
   extensions.roslyn-nvim = {
     enable = true;
   };
+  runtimeDeps = [ pkgs.dotnet-sdk ];
 }

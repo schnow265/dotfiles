@@ -25,7 +25,6 @@
         extraBinPath = with pkgs; [
           ripgrep
           fzf
-          dotnet-sdk
         ];
         aliases = [
           "vi"
