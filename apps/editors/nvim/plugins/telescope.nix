@@ -35,18 +35,16 @@ in
           ];
         }
       ];
-      setupOpts = {
-        extensions = {
-          ui-select = [ (mkLuaInline "require('telescope.themes').get_dropdown()") ];
-          projects = {
-            prompt_prefix = "󱎸  ";
-            layout_strategy = "horizontal";
-            layout_config = {
-              anchor = "N";
-              height = 0.25;
-              width = 0.6;
-              prompt_position = "bottom";
-            };
+      setupOpts.extensions = {
+        ui-select = [ (mkLuaInline "require('telescope.themes').get_dropdown()") ];
+        projects = {
+          prompt_prefix = "󱎸  ";
+          layout_strategy = "horizontal";
+          layout_config = {
+            anchor = "N";
+            height = 0.25;
+            width = 0.6;
+            prompt_position = "bottom";
           };
         };
       };
