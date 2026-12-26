@@ -58,7 +58,6 @@
             ./homes/macpro.nix
             ./apps/sets/markdown.nix
             ./apps/editors/zed.nix
-            ./apps/dev/langs/nix.nix
             ./apps/aria2.nix
             ./apps/yt-dlp.nix
 
