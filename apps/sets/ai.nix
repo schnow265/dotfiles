@@ -7,10 +7,6 @@
 }:
 let
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
-
-  llama-cpp = pkgs.llama-cpp.overrideAttrs(old: {
-    src = inputs.llama-cpp;
-  });
 in
 {
   home.packages = with pkgs; [
