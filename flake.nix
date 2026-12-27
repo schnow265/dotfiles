@@ -35,10 +35,7 @@
 
           extraSpecialArgs = {
             enableGuiTools = false;
-            agenticTools = false;
-            advancedTools = false;
             enableMiseInstall = true;
-            aiAdditions = false; # funny haha ai stuff.
 
             inherit
               inputs
