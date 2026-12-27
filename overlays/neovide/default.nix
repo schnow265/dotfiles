@@ -3,6 +3,11 @@ inputs: final: prev: {
     version = builtins.substring 0 7 inputs._meta.neovide.rev;
     src = inputs.neovide;
 
+    # Vendor from the pinned lockfile instead of reusing nixpkgs' cargoHash.
+    cargoDeps = final.rustPlatform.importCargoLock {
+      lockFile = "${inputs.neovide}/Cargo.lock";
+    };
+
     doCheck = false;
     doInstallCheck = false;
   });
