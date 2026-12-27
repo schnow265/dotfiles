@@ -181,9 +181,9 @@
     "type": "github",
     "owner": "notashelf",
     "repo": "nvf",
-    "rev": "08406cb2aa9356653c99e2f1bab43c7c114bf210",
-    "narHash": "sha256-6n+lgH26ZfWCl9gyjm2E/8YF9efXoG7xpt9ESAaujMw=",
-    "lastModified": 1798368356,
+    "rev": "eed5cac60ecbafd5562384ee34b4dbd149212a28",
+    "narHash": "sha256-w2Axe4L1YVYHm9UE7FihviL+Drt8bywDw8M3aHjhv98=",
+    "lastModified": 1798385246,
     "public": true
   },
   "qmd": {
