@@ -42,6 +42,8 @@ in
     btop
     tlrc
 
+    gh
+
     # Nix Utilities
     nh
     tack
