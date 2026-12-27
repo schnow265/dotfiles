@@ -6,7 +6,19 @@ in {
       enable = true;
       setupOpts = {
         handle_leading_whitespace = true;
-        lsp.diagnostic_update_events = [ "BufWritePost" "InsertLeave" ];
+        lsp = {
+          diagnostic_update_events = [ "BufWritePost" "InsertLeave" ];
+          root_dir = mkLuaInline /* lua */ ''
+            function(_, bufnr)
+              return vim.fs.root(bufnr or 0, {
+                ".git",
+                "mise.toml",
+                "devenv.nix",
+              }) or vim.fn.getcwd(0)
+            end
+          '';
+        };
+        verbose = false;
       };
     };
 
