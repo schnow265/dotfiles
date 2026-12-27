@@ -1,0 +1,42 @@
+diff --git a/ggml/src/ggml-metal/ggml-metal-device.m b/ggml/src/ggml-metal/ggml-metal-device.m
+index b2fc841f5f70..0b406e0a0492 100644
+--- a/ggml/src/ggml-metal/ggml-metal-device.m
++++ b/ggml/src/ggml-metal/ggml-metal-device.m
+@@ -1666,10 +1666,9 @@ bool ggml_metal_device_supports_op(ggml_metal_device_t dev, const struct ggml_te
+ 
+     switch (op->op) {
+         case GGML_OP_SCALE:
+-            return ggml_is_contiguous_rows(op->src[0]) && (op->src[0]->type == GGML_TYPE_F32 || op->src[0]->type == GGML_TYPE_F16 || op->src[0]->type == GGML_TYPE_BF16);
+         case GGML_OP_FILL:
+         case GGML_OP_CLAMP:
+-            return ggml_is_contiguous_rows(op->src[0]) && (op->src[0]->type == GGML_TYPE_F32 || op->src[0]->type == GGML_TYPE_F16);
++        case GGML_OP_LEAKY_RELU:
+         case GGML_OP_SQR:
+         case GGML_OP_SQRT:
+         case GGML_OP_SIN:
+@@ -1867,8 +1866,6 @@ bool ggml_metal_device_supports_op(ggml_metal_device_t dev, const struct ggml_te
+         case GGML_OP_PAD_REFLECT_1D:
+         case GGML_OP_TIMESTEP_EMBEDDING:
+             return op->src[0]->type == GGML_TYPE_F32;
+-        case GGML_OP_LEAKY_RELU:
+-            return op->src[0]->type == GGML_TYPE_F32 || op->src[0]->type == GGML_TYPE_F16;
+         case GGML_OP_ARGSORT:
+             return op->src[0]->type == GGML_TYPE_F32;
+         case GGML_OP_TOP_K:
+diff --git a/tests/test-backend-ops/other.cpp b/tests/test-backend-ops/other.cpp
+index 7781d70b6359..d18c8af09ca8 100644
+--- a/tests/test-backend-ops/other.cpp
++++ b/tests/test-backend-ops/other.cpp
+@@ -4958,9 +4958,12 @@ void add_eval_cases_other(std::vector<std::unique_ptr<test_case>> & test_cases)
+     test_cases.emplace_back(new test_fill(-152.0f, GGML_TYPE_F16, { 800, 600, 4, 4 }));
+     test_cases.emplace_back(new test_fill(3.5f, GGML_TYPE_F16, { 2048, 512, 2, 2 }));
+     test_cases.emplace_back(new test_fill(2.0f, GGML_TYPE_BF16, { 303, 207, 11, 3 }));
++    test_cases.emplace_back(new test_fill(-152.0f, GGML_TYPE_BF16, { 800, 600, 4, 4 }));
++    test_cases.emplace_back(new test_fill(3.5f, GGML_TYPE_BF16, { 2048, 512, 2, 2 }));
+     test_cases.emplace_back(new test_fill(0.0f, GGML_TYPE_F32, { 303, 7, 1, 1 }, 1));
+     test_cases.emplace_back(new test_fill(2.0f, GGML_TYPE_F32, { 96, 4, 1, 1 }, 37));
+     test_cases.emplace_back(new test_fill(2.0f, GGML_TYPE_F16, { 303, 7, 1, 1 }, 3));
++    test_cases.emplace_back(new test_fill(2.0f, GGML_TYPE_BF16, { 303, 7, 1, 1 }, 3));
+ 
+     test_cases.emplace_back(new test_internal_saxpy());
+     test_cases.emplace_back(new test_internal_saxpy({ 1000, 3, 1, 1 }, -0.5f));

@@ -1,0 +1,1759 @@
+diff --git a/docs/ops/Metal.csv b/docs/ops/Metal.csv
+--- a/docs/ops/Metal.csv
++++ b/docs/ops/Metal.csv
+@@ -786,6 +786,15 @@
+ "MTL0","SET_ROWS","type=iq4_xs,type_idx=i64,ne=[256,5,7,3],nr23=[1,1],r=1,v=1","support","0","no","MTL"
+ "MTL0","SET_ROWS","type=iq4_xs,type_idx=i64,ne=[256,11,1,7],nr23=[2,3],r=7,v=1","support","0","no","MTL"
+ "MTL0","SET_ROWS","type=iq4_xs,type_idx=i64,ne=[768,3,7,1],nr23=[2,3],r=2,v=1","support","0","no","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f32,ne_input=[36,36,64,2],k0=3,k1=3,s0=3,s1=3,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f32,ne_input=[48,48,768,1],k0=3,k1=3,s0=3,s1=3,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f32,ne_input=[21,15,2,1],k0=3,k1=3,s0=3,s1=3,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f32,ne_input=[8,2,2,2],masked_view=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f32,ne_input=[256,2,2,2],masked_view=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f32,ne_input=[255,3,2,2],p0=0.500000,p1=0.000000","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f32,ne_input=[256,3,2,2],p0=0.000000,p1=0.500000","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f32,ne_input=[255,3,2,2],p0=0.500000,p1=0.500000","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f32,ne_input=[259,5,3,2],k0=128,k1=1,s0=128,s1=1,p0=0,p1=0","support","1","yes","MTL"
+ "MTL0","POOL_2D","pool_type=avg,type_input=f32,ne_input=[10,10,3,1],k0=1,k1=1,s0=1,s1=1,p0=0,p1=0","support","1","yes","MTL"
+ "MTL0","POOL_2D","pool_type=avg,type_input=f32,ne_input=[10,10,3,1],k0=1,k1=1,s0=1,s1=1,p0=0,p1=1","support","1","yes","MTL"
+ "MTL0","POOL_2D","pool_type=avg,type_input=f32,ne_input=[10,10,3,1],k0=1,k1=1,s0=1,s1=1,p0=1,p1=0","support","1","yes","MTL"
+@@ -850,6 +859,14 @@
+ "MTL0","POOL_2D","pool_type=avg,type_input=f32,ne_input=[10,10,3,1],k0=3,k1=3,s0=2,s1=2,p0=0,p1=1","support","1","yes","MTL"
+ "MTL0","POOL_2D","pool_type=avg,type_input=f32,ne_input=[10,10,3,1],k0=3,k1=3,s0=2,s1=2,p0=1,p1=0","support","1","yes","MTL"
+ "MTL0","POOL_2D","pool_type=avg,type_input=f32,ne_input=[10,10,3,1],k0=3,k1=3,s0=2,s1=2,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f32,ne_input=[4096,2,1,1],k0=32,k1=1,s0=32,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f32,ne_input=[4096,2,1,1],k0=64,k1=1,s0=64,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f32,ne_input=[4096,2,1,1],k0=128,k1=1,s0=128,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f32,ne_input=[4160,2,1,1],k0=32,k1=1,s0=32,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f32,ne_input=[4160,2,1,1],k0=64,k1=1,s0=64,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f32,ne_input=[4160,2,1,1],k0=128,k1=1,s0=128,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f32,ne_input=[259,5,3,2],k0=128,k1=3,s0=64,s1=2,p0=64,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f32,ne_input=[193,2,1,1],k0=128,k1=1,s0=128,s1=1,p0=128,p1=2","support","1","yes","MTL"
+ "MTL0","POOL_2D","pool_type=max,type_input=f32,ne_input=[10,10,3,1],k0=1,k1=1,s0=1,s1=1,p0=0,p1=0","support","1","yes","MTL"
+ "MTL0","POOL_2D","pool_type=max,type_input=f32,ne_input=[10,10,3,1],k0=1,k1=1,s0=1,s1=1,p0=0,p1=1","support","1","yes","MTL"
+ "MTL0","POOL_2D","pool_type=max,type_input=f32,ne_input=[10,10,3,1],k0=1,k1=1,s0=1,s1=1,p0=1,p1=0","support","1","yes","MTL"
+@@ -914,6 +931,158 @@
+ "MTL0","POOL_2D","pool_type=max,type_input=f32,ne_input=[10,10,3,1],k0=3,k1=3,s0=2,s1=2,p0=0,p1=1","support","1","yes","MTL"
+ "MTL0","POOL_2D","pool_type=max,type_input=f32,ne_input=[10,10,3,1],k0=3,k1=3,s0=2,s1=2,p0=1,p1=0","support","1","yes","MTL"
+ "MTL0","POOL_2D","pool_type=max,type_input=f32,ne_input=[10,10,3,1],k0=3,k1=3,s0=2,s1=2,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f32,ne_input=[4096,2,1,1],k0=32,k1=1,s0=32,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f32,ne_input=[4096,2,1,1],k0=64,k1=1,s0=64,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f32,ne_input=[4096,2,1,1],k0=128,k1=1,s0=128,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f32,ne_input=[4160,2,1,1],k0=32,k1=1,s0=32,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f32,ne_input=[4160,2,1,1],k0=64,k1=1,s0=64,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f32,ne_input=[4160,2,1,1],k0=128,k1=1,s0=128,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f32,ne_input=[259,5,3,2],k0=128,k1=3,s0=64,s1=2,p0=64,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f32,ne_input=[193,2,1,1],k0=128,k1=1,s0=128,s1=1,p0=128,p1=2","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=1,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=1,s1=1,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=1,s1=1,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=1,s1=1,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=1,s1=2,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=1,s1=2,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=1,s1=2,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=1,s1=2,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=2,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=2,s1=1,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=2,s1=1,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=2,s1=1,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=2,s1=2,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=2,s1=2,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=2,s1=2,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=2,s1=2,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=1,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=1,s1=1,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=1,s1=1,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=1,s1=1,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=1,s1=2,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=1,s1=2,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=1,s1=2,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=1,s1=2,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=2,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=2,s1=1,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=2,s1=1,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=2,s1=1,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=2,s1=2,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=2,s1=2,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=2,s1=2,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=2,s1=2,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=1,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=1,s1=1,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=1,s1=1,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=1,s1=1,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=1,s1=2,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=1,s1=2,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=1,s1=2,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=1,s1=2,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=2,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=2,s1=1,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=2,s1=1,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=2,s1=1,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=2,s1=2,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=2,s1=2,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=2,s1=2,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=2,s1=2,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=1,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=1,s1=1,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=1,s1=1,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=1,s1=1,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=1,s1=2,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=1,s1=2,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=1,s1=2,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=1,s1=2,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=2,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=2,s1=1,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=2,s1=1,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=2,s1=1,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=2,s1=2,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=2,s1=2,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=2,s1=2,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=2,s1=2,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[4096,2,1,1],k0=32,k1=1,s0=32,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[4096,2,1,1],k0=64,k1=1,s0=64,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[4096,2,1,1],k0=128,k1=1,s0=128,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[4160,2,1,1],k0=32,k1=1,s0=32,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[4160,2,1,1],k0=64,k1=1,s0=64,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[4160,2,1,1],k0=128,k1=1,s0=128,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[259,5,3,2],k0=128,k1=3,s0=64,s1=2,p0=64,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=avg,type_input=f16,ne_input=[193,2,1,1],k0=128,k1=1,s0=128,s1=1,p0=128,p1=2","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=1,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=1,s1=1,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=1,s1=1,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=1,s1=1,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=1,s1=2,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=1,s1=2,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=1,s1=2,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=1,s1=2,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=2,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=2,s1=1,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=2,s1=1,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=2,s1=1,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=2,s1=2,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=2,s1=2,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=2,s1=2,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=1,s0=2,s1=2,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=1,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=1,s1=1,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=1,s1=1,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=1,s1=1,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=1,s1=2,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=1,s1=2,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=1,s1=2,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=1,s1=2,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=2,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=2,s1=1,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=2,s1=1,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=2,s1=1,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=2,s1=2,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=2,s1=2,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=2,s1=2,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=1,k1=3,s0=2,s1=2,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=1,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=1,s1=1,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=1,s1=1,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=1,s1=1,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=1,s1=2,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=1,s1=2,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=1,s1=2,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=1,s1=2,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=2,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=2,s1=1,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=2,s1=1,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=2,s1=1,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=2,s1=2,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=2,s1=2,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=2,s1=2,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=1,s0=2,s1=2,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=1,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=1,s1=1,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=1,s1=1,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=1,s1=1,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=1,s1=2,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=1,s1=2,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=1,s1=2,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=1,s1=2,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=2,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=2,s1=1,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=2,s1=1,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=2,s1=1,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=2,s1=2,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=2,s1=2,p0=0,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=2,s1=2,p0=1,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[10,10,3,1],k0=3,k1=3,s0=2,s1=2,p0=1,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[4096,2,1,1],k0=32,k1=1,s0=32,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[4096,2,1,1],k0=64,k1=1,s0=64,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[4096,2,1,1],k0=128,k1=1,s0=128,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[4160,2,1,1],k0=32,k1=1,s0=32,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[4160,2,1,1],k0=64,k1=1,s0=64,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[4160,2,1,1],k0=128,k1=1,s0=128,s1=1,p0=0,p1=0","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[259,5,3,2],k0=128,k1=3,s0=64,s1=2,p0=64,p1=1","support","1","yes","MTL"
++"MTL0","POOL_2D","pool_type=max,type_input=f16,ne_input=[193,2,1,1],k0=128,k1=1,s0=128,s1=1,p0=128,p1=2","support","1","yes","MTL"
+ "MTL0","POOL_1D","pool_type=avg,type_input=f32,ne_input=[10,3,2,1],k0=1,s0=1,p0=0","support","1","yes","MTL"
+ "MTL0","POOL_1D","pool_type=avg,type_input=f32,ne_input=[11,1,3,2],k0=1,s0=1,p0=0","support","1","yes","MTL"
+ "MTL0","POOL_1D","pool_type=avg,type_input=f32,ne_input=[128,2,1,3],k0=1,s0=1,p0=0","support","1","yes","MTL"
+@@ -6079,10 +6248,12 @@
+ "MTL0","RWKV_WKV7","type=f32,head_count=32,head_size=64,n_seq_tokens=32,n_seqs=1","support","1","yes","MTL"
+ "MTL0","RWKV_WKV7","type=f32,head_count=32,head_size=64,n_seq_tokens=32,n_seqs=4","support","1","yes","MTL"
+ "MTL0","RWKV_WKV7","type=f32,head_count=32,head_size=64,n_seq_tokens=128,n_seqs=4","support","1","yes","MTL"
+-"MTL0","GATED_LINEAR_ATTN","type=f32,head_count=32,head_size=64,n_seq_tokens=1,n_seqs=1","support","0","no","MTL"
+-"MTL0","GATED_LINEAR_ATTN","type=f32,head_count=32,head_size=64,n_seq_tokens=32,n_seqs=1","support","0","no","MTL"
+-"MTL0","GATED_LINEAR_ATTN","type=f32,head_count=32,head_size=64,n_seq_tokens=32,n_seqs=4","support","0","no","MTL"
+-"MTL0","GATED_LINEAR_ATTN","type=f32,head_count=32,head_size=64,n_seq_tokens=128,n_seqs=4","support","0","no","MTL"
++"MTL0","GATED_LINEAR_ATTN","type=f32,head_count=32,head_size=64,n_seq_tokens=1,n_seqs=1","support","1","yes","MTL"
++"MTL0","GATED_LINEAR_ATTN","type=f32,head_count=32,head_size=64,n_seq_tokens=32,n_seqs=1","support","1","yes","MTL"
++"MTL0","GATED_LINEAR_ATTN","type=f32,head_count=32,head_size=64,n_seq_tokens=32,n_seqs=4","support","1","yes","MTL"
++"MTL0","GATED_LINEAR_ATTN","type=f32,head_count=32,head_size=64,n_seq_tokens=128,n_seqs=4","support","1","yes","MTL"
++"MTL0","GATED_LINEAR_ATTN","type=f32,head_count=32,head_size=128,n_seq_tokens=1,n_seqs=1","support","1","yes","MTL"
++"MTL0","GATED_LINEAR_ATTN","type=f32,head_count=32,head_size=128,n_seq_tokens=32,n_seqs=4","support","1","yes","MTL"
+ "MTL0","MUL_MAT","type_a=f32,type_b=f32,m=16,n=1,k=256,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1","support","1","yes","MTL"
+ "MTL0","MUL_MAT","type_a=f32,type_b=f32,m=16,n=2,k=256,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1","support","1","yes","MTL"
+ "MTL0","MUL_MAT","type_a=f32,type_b=f32,m=16,n=3,k=256,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1","support","1","yes","MTL"
+diff --git a/docs/ops.md b/docs/ops.md
+--- a/docs/ops.md
++++ b/docs/ops.md
+@@ -52,7 +52,7 @@
+ |                   FLASH_ATTN_EXT | ❌ | 🟡 | ✅ | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ❌ |
+ |                            FLOOR | ❌ | ❌ | ✅ | 🟡 | 🟡 | ❌ | ❌ | ✅ | ✅ | 🟡 | ✅ | ✅ | ✅ | ❌ | ❌ |
+ |                  GATED_DELTA_NET | ❌ | ❌ | ✅ | ❌ | ✅ | ❌ | ✅ | 🟡 | 🟡 | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
+-|                GATED_LINEAR_ATTN | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ |
++|                GATED_LINEAR_ATTN | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ |
+ |                            GEGLU | ❌ | ✅ | ✅ | ✅ | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✅ | ✅ | ❌ | ❌ |
+ |                        GEGLU_ERF | ❌ | ✅ | ✅ | ✅ | 🟡 | ❌ | 🟡 | 🟡 | ❌ | 🟡 | ✅ | ✅ | ✅ | ❌ | ❌ |
+ |                      GEGLU_QUICK | ❌ | ✅ | ✅ | ✅ | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✅ | ✅ | ❌ | ❌ |
+diff --git a/ggml/src/ggml-metal/ggml-metal-common.cpp b/ggml/src/ggml-metal/ggml-metal-common.cpp
+--- a/ggml/src/ggml-metal/ggml-metal-common.cpp
++++ b/ggml/src/ggml-metal/ggml-metal-common.cpp
+@@ -49,9 +49,6 @@
+     return has_simdgroup_mm && ne00 >= 64 && ne02 <= 1024 && ne21 >= 32;
+ }
+ 
+-// the most src1 rows of the few-row MMA kernels
+-static constexpr int64_t GGML_METAL_MMA_ROWS_MAX = 16;
+-
+ // src1 rows per 8x8 simdgroup matrix tile of the few-row MMA kernels
+ static constexpr int64_t GGML_METAL_MMA_TILE_ROWS = 8;
+ 
+@@ -97,6 +94,7 @@
+         case GGML_TYPE_IQ1_M:
+         case GGML_TYPE_IQ4_NL:
+         case GGML_TYPE_IQ4_XS:
++        case GGML_TYPE_TQ1_0:
+         case GGML_TYPE_TQ2_0:
+         case GGML_TYPE_F8_E4M3:
+             return true;
+@@ -131,6 +129,8 @@
+     switch (type) {
+         case GGML_TYPE_F32:
+             return 6;
++        case GGML_TYPE_TQ1_0:
++            return 8;
+         case GGML_TYPE_TQ2_0:
+             return 5;
+         case GGML_TYPE_BF16:
+diff --git a/ggml/src/ggml-metal/ggml-metal-common.h b/ggml/src/ggml-metal/ggml-metal-common.h
+--- a/ggml/src/ggml-metal/ggml-metal-common.h
++++ b/ggml/src/ggml-metal/ggml-metal-common.h
+@@ -55,6 +55,9 @@
+ bool ggml_metal_op_mul_mat_use_mm   (const struct ggml_tensor * op, bool has_simdgroup_mm);
+ bool ggml_metal_op_mul_mat_id_use_mm(const struct ggml_tensor * op, bool has_simdgroup_mm);
+ 
++// the most src1 rows of the few-row MMA kernels
++#define GGML_METAL_MMA_ROWS_MAX 16
++
+ bool ggml_metal_op_mul_mat_use_mma    (const struct ggml_tensor * op);
+ bool ggml_metal_op_mul_mat_may_use_mma(const struct ggml_tensor * op); // graph structure only
+ 
+diff --git a/ggml/src/ggml-metal/ggml-metal-device.cpp b/ggml/src/ggml-metal/ggml-metal-device.cpp
+--- a/ggml/src/ggml-metal/ggml-metal-device.cpp
++++ b/ggml/src/ggml-metal/ggml-metal-device.cpp
+@@ -151,7 +151,8 @@
+ 
+ ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_pool_2d(ggml_metal_library_t lib, const ggml_tensor * op, ggml_op_pool op_pool) {
+     GGML_ASSERT(ggml_is_contiguous(op->src[0]));
+-    GGML_ASSERT(op->src[0]->type == GGML_TYPE_F32 && op->src[0]->type == op->type);
++    GGML_ASSERT(op->src[0]->type == GGML_TYPE_F32 || op->src[0]->type == GGML_TYPE_F16);
++    GGML_ASSERT(op->type == GGML_TYPE_F32);
+ 
+     const char * pool_str = "undefined";
+     switch (op_pool) {
+@@ -772,6 +773,28 @@
+     return res;
+ }
+ 
++ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_gated_linear_attn(ggml_metal_library_t lib, const ggml_tensor * op) {
++    assert(op->op == GGML_OP_GATED_LINEAR_ATTN);
++
++    char base[256];
++    char name[256];
++
++    const int64_t head_size = op->src[0]->ne[0];
++
++    GGML_ASSERT(op->src[4]->type == GGML_TYPE_F32);
++    GGML_ASSERT(head_size == 64 || head_size == 128);
++
++    snprintf(base, 256, "kernel_gated_linear_attn_%s_%d", ggml_type_name(op->src[0]->type), (int) head_size);
++    snprintf(name, 256, "%s", base);
++
++    ggml_metal_pipeline_with_params res = ggml_metal_library_get_pipeline(lib, name);
++    if (!res.pipeline) {
++        res = ggml_metal_library_compile_pipeline(lib, base, name, nullptr);
++    }
++
++    return res;
++}
++
+ ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_gated_delta_net(ggml_metal_library_t lib, const ggml_tensor * op) {
+     char base[256];
+     char name[256];
+@@ -1020,7 +1043,7 @@
+     return true;
+ }
+ 
+-ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_mul_mm(ggml_metal_library_t lib, const ggml_tensor * op) {
++ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_mul_mm(ggml_metal_library_t lib, const ggml_tensor * op, bool split_k) {
+     char base[256];
+     char name[256];
+ 
+@@ -1055,6 +1078,7 @@
+     const int16_t r3   = (int16_t) (ne13 / op->src[0]->ne[3]);
+ 
+     const bool use_tensor = has_tensor && !prec_f32;
++    GGML_ASSERT(!split_k || use_tensor);
+ 
+     // src0 in the operand type can wrap device memory directly, which requires aligned rows
+     const bool direct = use_tensor &&
+@@ -1064,8 +1088,13 @@
+     const char * infix = direct ? "_tensor_direct" : (use_tensor ? "_tensor" : "");
+     const char * suffix = prec_f32 ? "_prec_f32" : (prec_bf16 ? "_prec_bf16" : "");
+     snprintf(base, 256, "kernel_mul_mm%s_%s_%s%s", infix, ggml_type_name(tsrc0), ggml_type_name(tsrc1), suffix);
+-    snprintf(name, 256, "%s_bci=%d_bco=%d_ne12=%d_ne13=%d_r2=%d_r3=%d",
+-             base, bc_inp, bc_out, ne12, ne13, r2, r3);
++    if (use_tensor) {
++        snprintf(name, 256, "%s_bci=%d_bco=%d_ne12=%d_ne13=%d_r2=%d_r3=%d_sk=%d",
++                 base, bc_inp, bc_out, ne12, ne13, r2, r3, split_k);
++    } else {
++        snprintf(name, 256, "%s_bci=%d_bco=%d_ne12=%d_ne13=%d_r2=%d_r3=%d",
++                 base, bc_inp, bc_out, ne12, ne13, r2, r3);
++    }
+ 
+     ggml_metal_pipeline_with_params res = ggml_metal_library_get_pipeline(lib, name);
+     if (!res.pipeline) {
+@@ -1077,6 +1106,9 @@
+         ggml_metal_cv_set_int16(cv, ne13,  FC_MUL_MM + 3);
+         ggml_metal_cv_set_int16(cv, r2,    FC_MUL_MM + 4);
+         ggml_metal_cv_set_int16(cv, r3,    FC_MUL_MM + 5);
++        if (use_tensor) {
++            ggml_metal_cv_set_bool(cv, split_k, FC_MUL_MM + 6);
++        }
+ 
+         res = ggml_metal_library_compile_pipeline(lib, base, name, cv);
+ 
+@@ -1092,6 +1124,8 @@
+ 
+         if (tsrc0 == GGML_TYPE_F8_E4M3) {
+             res.smem += 256*sizeof(uint16_t);
++        } else if (tsrc0 == GGML_TYPE_Q4_K && !direct) {
++            res.smem = NRA * N_MM_NK_Q4_K * sizeof(ggml_fp16_t);
+         }
+     } else {
+         res.nr0 = 64;
+@@ -1109,6 +1143,14 @@
+     return res;
+ }
+ 
++ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_mul_mm_reduce(ggml_metal_library_t lib) {
++    ggml_metal_pipeline_with_params res = ggml_metal_library_get_pipeline(lib, "kernel_mul_mm_reduce");
++    if (!res.pipeline) {
++        res = ggml_metal_library_compile_pipeline(lib, "kernel_mul_mm_reduce", "kernel_mul_mm_reduce", nullptr);
++    }
++    return res;
++}
++
+ ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_mul_mv(ggml_metal_library_t lib, const ggml_tensor * op) {
+     GGML_TENSOR_LOCALS( int32_t, ne0, op->src[0], ne);
+     GGML_TENSOR_LOCALS( int32_t, ne1, op->src[1], ne);
+diff --git a/ggml/src/ggml-metal/ggml-metal-device.h b/ggml/src/ggml-metal/ggml-metal-device.h
+--- a/ggml/src/ggml-metal/ggml-metal-device.h
++++ b/ggml/src/ggml-metal/ggml-metal-device.h
+@@ -135,12 +135,14 @@
+ struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_ssm_scan          (ggml_metal_library_t lib, const struct ggml_tensor * op, bool tail);
+ struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_ssm_scan_ssd_mma  (ggml_metal_library_t lib, const struct ggml_tensor * op);
+ struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_rwkv              (ggml_metal_library_t lib, const struct ggml_tensor * op);
++struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_gated_linear_attn (ggml_metal_library_t lib, const struct ggml_tensor * op);
+ struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_gated_delta_net   (ggml_metal_library_t lib, const struct ggml_tensor * op);
+ struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_solve_tri         (ggml_metal_library_t lib, const struct ggml_tensor * op);
+ struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_mul_mv_ext        (ggml_metal_library_t lib, const struct ggml_tensor * op, int nsg, int nxpsg, int r1ptg);
+ struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_mul_mv_mma        (ggml_metal_library_t lib, const struct ggml_tensor * op, int nsg, int nt, int rt, bool add);
+ struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_mul_mv_mma_auto   (ggml_metal_library_t lib, const struct ggml_tensor * op, bool add);
+-struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_mul_mm            (ggml_metal_library_t lib, const struct ggml_tensor * op);
++struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_mul_mm            (ggml_metal_library_t lib, const struct ggml_tensor * op, bool split_k);
++struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_mul_mm_reduce     (ggml_metal_library_t lib);
+ struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_mul_mv            (ggml_metal_library_t lib, const struct ggml_tensor * op);
+ struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_mul_mm_id_map0    (ggml_metal_library_t lib, int ne02, int ne20);
+ struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_mul_mm_id_zero    (ggml_metal_library_t lib);
+diff --git a/ggml/src/ggml-metal/ggml-metal-device.m b/ggml/src/ggml-metal/ggml-metal-device.m
+--- a/ggml/src/ggml-metal/ggml-metal-device.m
++++ b/ggml/src/ggml-metal/ggml-metal-device.m
+@@ -10,6 +10,7 @@
+ 
+ #include <Metal/Metal.h>
+ 
++#include <limits.h>
+ #include <stdatomic.h>
+ 
+ #ifndef TARGET_OS_VISION
+@@ -1666,10 +1667,9 @@
+ 
+     switch (op->op) {
+         case GGML_OP_SCALE:
+-            return ggml_is_contiguous_rows(op->src[0]) && (op->src[0]->type == GGML_TYPE_F32 || op->src[0]->type == GGML_TYPE_F16 || op->src[0]->type == GGML_TYPE_BF16);
+         case GGML_OP_FILL:
+         case GGML_OP_CLAMP:
+-            return ggml_is_contiguous_rows(op->src[0]) && (op->src[0]->type == GGML_TYPE_F32 || op->src[0]->type == GGML_TYPE_F16);
++        case GGML_OP_LEAKY_RELU:
+         case GGML_OP_SQR:
+         case GGML_OP_SQRT:
+         case GGML_OP_SIN:
+@@ -1862,13 +1862,11 @@
+         case GGML_OP_POOL_1D:
+             return ggml_is_contiguous(op->src[0]) && op->src[0]->type == GGML_TYPE_F32;
+         case GGML_OP_POOL_2D:
+-            return op->src[0]->type == GGML_TYPE_F32;
++            return ggml_is_contiguous(op->src[0]) && (op->src[0]->type == GGML_TYPE_F32 || op->src[0]->type == GGML_TYPE_F16) && op->type == GGML_TYPE_F32;
+         case GGML_OP_PAD:
+         case GGML_OP_PAD_REFLECT_1D:
+         case GGML_OP_TIMESTEP_EMBEDDING:
+             return op->src[0]->type == GGML_TYPE_F32;
+-        case GGML_OP_LEAKY_RELU:
+-            return op->src[0]->type == GGML_TYPE_F32 || op->src[0]->type == GGML_TYPE_F16;
+         case GGML_OP_ARGSORT:
+             return op->src[0]->type == GGML_TYPE_F32;
+         case GGML_OP_TOP_K:
+@@ -2051,6 +2049,23 @@
+         case GGML_OP_RWKV_WKV6:
+         case GGML_OP_RWKV_WKV7:
+             return true;
++        case GGML_OP_GATED_LINEAR_ATTN:
++            {
++                const int64_t head_size = op->src[0]->ne[0];
++                const int64_t n_heads   = op->src[0]->ne[1];
++                const int64_t n_seqs    = op->src[4]->ne[1];
++
++                for (int i = 0; i < 5; ++i) {
++                    if (op->src[i]->type != GGML_TYPE_F32 || !ggml_is_contiguous(op->src[i])) {
++                        return false;
++                    }
++                }
++
++                return op->type == GGML_TYPE_F32 && ggml_is_contiguous(op) &&
++                    (head_size == 64 || head_size == 128) &&
++                    n_heads > 0 && n_heads <= INT_MAX &&
++                    n_seqs > 0 && n_seqs <= INT_MAX && op->src[0]->ne[2] % n_seqs == 0;
++            }
+         case GGML_OP_GATED_DELTA_NET:
+             return has_simdgroup_reduction && op->src[0]->type == GGML_TYPE_F32 && op->src[2]->ne[0] % 32 == 0;
+         case GGML_OP_SOLVE_TRI:
+diff --git a/ggml/src/ggml-metal/ggml-metal-impl.h b/ggml/src/ggml-metal/ggml-metal-impl.h
+--- a/ggml/src/ggml-metal/ggml-metal-impl.h
++++ b/ggml/src/ggml-metal/ggml-metal-impl.h
+@@ -8,6 +8,7 @@
+ #define SZ_SIMDGROUP 16
+ #define N_MM_NK 2
+ #define N_MM_NK_TOTAL (SZ_SIMDGROUP * N_MM_NK)
++#define N_MM_NK_Q4_K  64 // K tile of the q4_K tensor mul_mm kernel
+ 
+ #define N_MM_BLOCK_X 4
+ #define N_MM_BLOCK_Y 2
+@@ -562,9 +563,17 @@
+     int32_t  ne1;
+     int16_t  r2;
+     int16_t  r3;
++    int32_t  nk;
++    uint64_t stride;
+ } ggml_metal_kargs_mul_mm;
+ 
+ typedef struct {
++    uint64_t ne;
++    uint64_t stride;
++    int32_t  nsplit;
++} ggml_metal_kargs_mul_mm_reduce;
++
++typedef struct {
+     int32_t  ne00;
+     int32_t  ne01;
+     int32_t  ne02;
+diff --git a/ggml/src/ggml-metal/ggml-metal-ops.cpp b/ggml/src/ggml-metal/ggml-metal-ops.cpp
+--- a/ggml/src/ggml-metal/ggml-metal-ops.cpp
++++ b/ggml/src/ggml-metal/ggml-metal-ops.cpp
+@@ -114,6 +114,9 @@
+ 
+     int debug_graph;
+ 
++    // concurrent mul_mm threadgroups in flight since the last memory barrier
++    int64_t n_conc_tgs = 0;
++
+ private:
+     ggml_cgraph * gf;
+ 
+@@ -157,6 +160,8 @@
+ }
+ 
+ static bool ggml_metal_op_concurrency_reset(ggml_metal_op_t ctx) {
++    ctx->n_conc_tgs = 0;
++
+     if (!ctx->mem_ranges) {
+         return true;
+     }
+@@ -377,6 +382,10 @@
+             {
+                 n_fuse = ggml_metal_op_rwkv(ctx, idx);
+             } break;
++        case GGML_OP_GATED_LINEAR_ATTN:
++            {
++                n_fuse = ggml_metal_op_gated_linear_attn(ctx, idx);
++            } break;
+         case GGML_OP_GATED_DELTA_NET:
+             {
+                 n_fuse = ggml_metal_op_gated_delta_net(ctx, idx);
+@@ -2081,6 +2090,41 @@
+     return 1;
+ }
+ 
++int ggml_metal_op_gated_linear_attn(ggml_metal_op_t ctx, int idx) {
++    ggml_tensor * op = ctx->node(idx);
++
++    ggml_metal_library_t lib = ctx->lib;
++    ggml_metal_encoder_t enc = ctx->enc;
++
++    const int64_t B = op->src[4]->ne[1];
++    const int64_t T = op->src[0]->ne[2];
++    const int64_t C = op->ne[0];
++    const int64_t H = op->src[0]->ne[1];
++    const int64_t n_seq_tokens = T / B;
++
++    const float scale = ggml_get_op_params_f32(op, 0);
++
++    auto pipeline = ggml_metal_library_get_pipeline_gated_linear_attn(lib, op);
++
++    int ida = 0;
++
++    ggml_metal_encoder_set_pipeline(enc, pipeline);
++    ggml_metal_encoder_set_buffer  (enc, ggml_metal_get_buffer_id(op->src[0]), ida++);
++    ggml_metal_encoder_set_buffer  (enc, ggml_metal_get_buffer_id(op->src[1]), ida++);
++    ggml_metal_encoder_set_buffer  (enc, ggml_metal_get_buffer_id(op->src[2]), ida++);
++    ggml_metal_encoder_set_buffer  (enc, ggml_metal_get_buffer_id(op->src[3]), ida++);
++    ggml_metal_encoder_set_buffer  (enc, ggml_metal_get_buffer_id(op->src[4]), ida++);
++    ggml_metal_encoder_set_buffer  (enc, ggml_metal_get_buffer_id(op),         ida++);
++    ggml_metal_encoder_set_bytes   (enc, (void *) &n_seq_tokens, sizeof(n_seq_tokens), ida++);
++    ggml_metal_encoder_set_bytes   (enc, (void *) &T,            sizeof(T),            ida++);
++    ggml_metal_encoder_set_bytes   (enc, (void *) &C,            sizeof(C),            ida++);
++    ggml_metal_encoder_set_bytes   (enc, (void *) &scale,        sizeof(scale),        ida++);
++
++    ggml_metal_encoder_dispatch_threadgroups(enc, H, B, 1, op->src[0]->ne[0], 1, 1);
++
++    return 1;
++}
++
+ int ggml_metal_op_gated_delta_net(ggml_metal_op_t ctx, int idx) {
+     ggml_tensor * op = ctx->node(idx);
+ 
+@@ -2842,6 +2886,215 @@
+     ggml_metal_encoder_dispatch_threadgroups(enc, op->ne[1], op->ne[2]*op->ne[3], 1, nth, 1, 1);
+ }
+ 
++// Shared constants for Metal 4 tensor_ops split-K partitioning (64x128 tile).
++static constexpr int64_t N_MM_SPLIT_K_MIN_N          = GGML_METAL_MMA_ROWS_MAX + 1; // strictly above few-row MMA (16) and mul_mv_ext (8)
++static constexpr int64_t N_MM_SPLIT_K_MIN_K          = 1024;
++static constexpr int64_t N_MM_SPLIT_K_MAX_SPLITS     = 16;
++static constexpr int64_t N_MM_SPLIT_K_MAX_TMP_FLOATS = 1536 * 1024; // 6 MiB cap
++static constexpr int64_t N_MM_SPLIT_K_NRA            = SZ_SIMDGROUP * N_MM_BLOCK_Y * N_MM_SIMD_GROUP_Y; // 64
++static constexpr int64_t N_MM_SPLIT_K_NRB            = SZ_SIMDGROUP * N_MM_BLOCK_X * N_MM_SIMD_GROUP_X; // 128
++
++// Empirical target threadgroup count per Apple Silicon tier to fill under-occupied small-M / large-K grids on the Metal 4 tensor matmul path.
++static int64_t ggml_metal_mul_mm_target_tgs(const ggml_metal_device_props * props_dev) {
++    switch (props_dev->device_id) {
++        case GGML_METAL_DEVICE_M5_ULTRA: return 320;
++        case GGML_METAL_DEVICE_M5_MAX:   return 160;
++        case GGML_METAL_DEVICE_M5_PRO:   return 80;
++        default:                         return 64;
++    }
++}
++
++// Compute split-K parameters for (M, N, K, batch) given K alignment step and device target threadgroups.
++static void ggml_metal_op_mul_mat_split_params(
++        int64_t M, int64_t N, int64_t K, int64_t batch,
++        int64_t step, int64_t target_tgs,
++        int * out_nsplit, int32_t * out_nk) {
++    *out_nsplit = 1;
++    *out_nk     = 0;
++
++    if (N < N_MM_SPLIT_K_MIN_N || K < N_MM_SPLIT_K_MIN_K || K > INT32_MAX - N_MM_NK_TOTAL ||
++        M <= 0 || M > INT32_MAX || N > INT32_MAX || batch <= 0) {
++        return;
++    }
++
++    if (M > (N_MM_SPLIT_K_MAX_TMP_FLOATS / 2) / batch) {
++        return;
++    }
++    const int64_t ne_mb = M * batch;
++    if (N > (N_MM_SPLIT_K_MAX_TMP_FLOATS / 2) / ne_mb) {
++        return;
++    }
++
++    const int64_t ne     = ne_mb * N;
++    const int64_t stride = (int64_t) GGML_PAD((uint64_t) ne, 4);
++
++    const int64_t m_tiles = ((M + N_MM_SPLIT_K_NRA - 1) / N_MM_SPLIT_K_NRA) * batch;
++    const int64_t n_tiles = (N + N_MM_SPLIT_K_NRB - 1) / N_MM_SPLIT_K_NRB;
++    if (m_tiles <= 0 || n_tiles <= 0 || m_tiles >= target_tgs / 2 || n_tiles > (target_tgs / 2) / m_tiles) {
++        return;
++    }
++
++    const int64_t base_tgs = m_tiles * n_tiles;
++    if (base_tgs >= target_tgs / 2) {
++        return;
++    }
++
++    const int64_t min_k_per_split = std::max<int64_t>(step, (ne <= 65536) ? 128 : 256);
++    if (K < 2 * min_k_per_split) {
++        return;
++    }
++
++    const int64_t max_by_k   = K / min_k_per_split;
++    const int64_t max_by_mem = N_MM_SPLIT_K_MAX_TMP_FLOATS / stride;
++
++    int64_t nsplit_want = target_tgs / base_tgs;
++    nsplit_want = std::min<int64_t>({ nsplit_want, max_by_k, max_by_mem, N_MM_SPLIT_K_MAX_SPLITS });
++    if (nsplit_want <= 1) {
++        return;
++    }
++
++    const int64_t nsteps = (K + step - 1) / step;
++    const int64_t steps  = std::max<int64_t>(1, (nsteps + nsplit_want - 1) / nsplit_want);
++    if (steps > INT32_MAX / step) {
++        return;
++    }
++
++    const int32_t nk     = (int32_t) (steps * step);
++    const int64_t nsplit = (K + nk - 1) / nk;
++
++    if (nsplit > 1 && batch <= INT32_MAX / nsplit && nsplit * stride <= N_MM_SPLIT_K_MAX_TMP_FLOATS) {
++        *out_nsplit = (int) nsplit;
++        *out_nk     = nk;
++    }
++}
++
++// Address-independent eligibility check shared between get_alloc_size() and execution.
++static bool ggml_metal_op_mul_mat_can_split_k(
++        const ggml_tensor * op,
++        const ggml_metal_device_props * props_dev,
++        int64_t * out_step,
++        int64_t * out_target_tgs) {
++    if (!op || !op->src[0] || !op->src[1] || !props_dev ||
++        !props_dev->has_tensor || !props_dev->has_simdgroup_mm ||
++        ggml_is_empty(op) || op->view_src != nullptr || !ggml_is_contiguous(op) || op->type != GGML_TYPE_F32) {
++        return false;
++    }
++
++    if (ggml_metal_op_mul_mat_use_fwht(op, props_dev->max_theadgroup_memory_size) ||
++        !ggml_metal_op_mul_mat_use_mm(op, props_dev->has_simdgroup_mm)) {
++        return false;
++    }
++
++    // Split-K applies only to the Metal 4 tensor path (not the prec_f32 non-tensor path)
++    const bool prec_f32 = ggml_prec_get_src(op, 1) == GGML_PREC_F32 && op->src[1]->type == GGML_TYPE_F32;
++    if (prec_f32) {
++        return false;
++    }
++
++    if (op->ne[0] != op->src[0]->ne[1] || op->ne[1] != op->src[1]->ne[1] ||
++        op->ne[2] != op->src[1]->ne[2] || op->ne[3] != op->src[1]->ne[3] ||
++        op->src[0]->ne[2] <= 0 || op->src[0]->ne[3] <= 0 ||
++        op->ne[2] <= 0 || op->ne[3] <= 0 || op->ne[2] > INT16_MAX || op->ne[3] > INT16_MAX ||
++        op->ne[2] % op->src[0]->ne[2] != 0 || op->ne[3] % op->src[0]->ne[3] != 0) {
++        return false;
++    }
++
++    const int64_t blck = ggml_blck_size(op->src[0]->type);
++    const int64_t step = std::max<int64_t>(N_MM_NK_TOTAL, blck);
++    if (blck <= 0 || step % N_MM_NK_TOTAL != 0 || step % blck != 0) {
++        return false;
++    }
++
++    *out_step       = step;
++    *out_target_tgs = ggml_metal_mul_mm_target_tgs(props_dev);
++    return true;
++}
++
++static void ggml_metal_op_mul_mat_split_cfg(
++        const ggml_tensor * op,
++        const ggml_metal_device_props * props_dev,
++        int * out_nsplit,
++        int32_t * out_nk) {
++    *out_nsplit = 1;
++    *out_nk     = 0;
++
++    int64_t step       = 0;
++    int64_t target_tgs = 0;
++    if (!ggml_metal_op_mul_mat_can_split_k(op, props_dev, &step, &target_tgs)) {
++        return;
++    }
++
++    const int64_t K     = op->src[0]->ne[0];
++    const int64_t M     = op->ne[0];
++    const int64_t N     = op->ne[1];
++    const int64_t batch = op->ne[2] * op->ne[3];
++
++    ggml_metal_op_mul_mat_split_params(M, N, K, batch, step, target_tgs, out_nsplit, out_nk);
++}
++
++size_t ggml_metal_op_mul_mat_extra_tmp(const ggml_tensor * op, const ggml_metal_device_props * props_dev) {
++    assert(op->op == GGML_OP_MUL_MAT);
++
++    int64_t step       = 0;
++    int64_t target_tgs = 0;
++    if (!ggml_metal_op_mul_mat_can_split_k(op, props_dev, &step, &target_tgs)) {
++        return 0;
++    }
++
++    const int64_t K     = op->src[0]->ne[0];
++    const int64_t M     = op->ne[0];
++    const int64_t N     = op->ne[1];
++    const int64_t batch = op->ne[2] * op->ne[3];
++
++    if (N < N_MM_SPLIT_K_MIN_N || K < N_MM_SPLIT_K_MIN_K || K > INT32_MAX - N_MM_NK_TOTAL ||
++        M <= 0 || M > INT32_MAX || N > INT32_MAX || batch <= 0) {
++        return 0;
++    }
++
++    const int64_t m_tiles = ((M + N_MM_SPLIT_K_NRA - 1) / N_MM_SPLIT_K_NRA) * batch;
++    if (m_tiles <= 0 || m_tiles >= target_tgs / 2 || M > (N_MM_SPLIT_K_MAX_TMP_FLOATS / 2) / batch) {
++        return 0;
++    }
++
++    const int64_t  ne_mb     = M * batch;
++    const uint64_t cur_bytes = (uint64_t) ggml_nbytes(op);
++
++    auto eval_total = [&](int64_t n_cand) -> uint64_t {
++        int     ns = 1;
++        int32_t nk = 0;
++        ggml_metal_op_mul_mat_split_params(M, n_cand, K, batch, step, target_tgs, &ns, &nk);
++        const uint64_t ne_c  = (uint64_t) ne_mb * (uint64_t) n_cand;
++        const uint64_t bytes = ne_c * sizeof(float);
++        if (ns <= 1) {
++            return bytes;
++        }
++        return bytes + 16 + (uint64_t) ns * GGML_PAD(ne_c, 4) * sizeof(float);
++    };
++
++    // Keep ggml_nbytes(op) + extra_tmp monotonically non-decreasing in N so ggml_gallocr worst-case ubatch reservations never need reallocation on smaller prompts.
++    uint64_t best_total = std::max(cur_bytes, eval_total(N));
++
++    const int64_t max_nt = std::min<int64_t>((N + N_MM_SPLIT_K_NRB - 1) / N_MM_SPLIT_K_NRB, (target_tgs / 2 - 1) / m_tiles);
++    for (int64_t nt = 1; nt <= max_nt; ++nt) {
++        const int64_t nc = std::min<int64_t>(N, nt * N_MM_SPLIT_K_NRB);
++        if (nc >= N_MM_SPLIT_K_MIN_N) {
++            best_total = std::max(best_total, eval_total(nc));
++        }
++    }
++    for (int64_t s = 2; s <= N_MM_SPLIT_K_MAX_SPLITS; ++s) {
++        const int64_t nc = std::min<int64_t>(N, ((N_MM_SPLIT_K_MAX_TMP_FLOATS / s) & ~int64_t(3)) / ne_mb);
++        if (nc >= N_MM_SPLIT_K_MIN_N) {
++            best_total = std::max(best_total, eval_total(nc));
++        }
++    }
++    const int64_t n_64k = std::min<int64_t>(N, 65536 / ne_mb);
++    if (n_64k >= N_MM_SPLIT_K_MIN_N) {
++        best_total = std::max(best_total, eval_total(n_64k));
++    }
++
++    return (best_total > cur_bytes) ? (size_t) (best_total - cur_bytes) : 0;
++}
++
+ static int ggml_metal_op_mul_mat_impl(ggml_metal_op_t ctx, int idx) {
+     ggml_tensor * op = ctx->node(idx);
+ 
+@@ -2978,30 +3231,74 @@
+     } else if (ggml_metal_op_mul_mat_use_mm(op, props_dev->has_simdgroup_mm)) {
+         //GGML_LOG_INFO("matrix: ne00 = %6d, ne01 = %6d, ne02 = %6d, ne11 = %6d, ne12 = %6d\n", ne00, ne01, ne02, ne11, ne12);
+ 
+-        auto pipeline = ggml_metal_library_get_pipeline_mul_mm(lib, op);
++        int     nsplit = 1;
++        int32_t nk     = 0;
++        ggml_metal_op_mul_mat_split_cfg(op, props_dev, &nsplit, &nk);
++
++        const int64_t conc_limit = ggml_metal_mul_mm_target_tgs(props_dev) / 2;
++
++        // Skip split-K when enough concurrent mul_mm threadgroups are already encoded since the last barrier.
++        if (nsplit > 1 && ctx->use_concurrency && ctx->n_conc_tgs >= conc_limit) {
++            nsplit = 1;
++            nk     = 0;
++        }
+ 
++        bool split_k = nsplit > 1;
++        ggml_metal_pipeline_with_params pipeline_r = {};
++        int nth_r = 0;
++
++        if (split_k) {
++            pipeline_r = ggml_metal_library_get_pipeline_mul_mm_reduce(lib);
++            if (!pipeline_r.pipeline) {
++                split_k = false;
++                nsplit  = 1;
++                nk      = 0;
++            } else {
++                nth_r = std::min(256, ggml_metal_pipeline_max_theads_per_threadgroup(pipeline_r));
++            }
++        }
++
++        auto pipeline = ggml_metal_library_get_pipeline_mul_mm(lib, op, split_k);
++        if (split_k && !pipeline.pipeline) {
++            split_k  = false;
++            nsplit   = 1;
++            nk       = 0;
++            pipeline = ggml_metal_library_get_pipeline_mul_mm(lib, op, false);
++        }
++
++        const uint64_t ne_total = (uint64_t) ggml_nelements(op);
++        const uint64_t stride   = GGML_PAD(ne_total, 4);
++
+         ggml_metal_kargs_mul_mm args = {
+-            /*.ne00 =*/ ne00,
+-            /*.ne02 =*/ ne02,
+-            /*.nb01 =*/ nb01,
+-            /*.nb02 =*/ nb02,
+-            /*.nb03 =*/ nb03,
+-            /*.ne12 =*/ ne12,
+-            /*.nb10 =*/ nb10,
+-            /*.nb11 =*/ nb11,
+-            /*.nb12 =*/ nb12,
+-            /*.nb13 =*/ nb13,
+-            /*.ne0  =*/ ne0,
+-            /*.ne1  =*/ ne1,
+-            /*.r2   =*/ r2,
+-            /*.r3   =*/ r3,
++            /*.ne00   =*/ ne00,
++            /*.ne02   =*/ ne02,
++            /*.nb01   =*/ nb01,
++            /*.nb02   =*/ nb02,
++            /*.nb03   =*/ nb03,
++            /*.ne12   =*/ ne12,
++            /*.nb10   =*/ nb10,
++            /*.nb11   =*/ nb11,
++            /*.nb12   =*/ nb12,
++            /*.nb13   =*/ nb13,
++            /*.ne0    =*/ ne0,
++            /*.ne1    =*/ ne1,
++            /*.r2     =*/ r2,
++            /*.r3     =*/ r3,
++            /*.nk     =*/ nk,
++            /*.stride =*/ stride,
+         };
+ 
++        ggml_metal_buffer_id bid_dst = ggml_metal_get_buffer_id(op);
++        ggml_metal_buffer_id bid_tmp = bid_dst;
++        if (split_k) {
++            bid_tmp.offs = GGML_PAD(bid_tmp.offs + ggml_nbytes(op), 16);
++        }
++
+         ggml_metal_encoder_set_pipeline(enc, pipeline);
+         ggml_metal_encoder_set_bytes   (enc, &args, sizeof(args), 0);
+         ggml_metal_encoder_set_buffer  (enc, ggml_metal_get_buffer_id(op->src[0]), 1);
+         ggml_metal_encoder_set_buffer  (enc, ggml_metal_get_buffer_id(op->src[1]), 2);
+-        ggml_metal_encoder_set_buffer  (enc, ggml_metal_get_buffer_id(op),         3);
++        ggml_metal_encoder_set_buffer  (enc, split_k ? bid_tmp : bid_dst,          3);
+ 
+         const size_t smem = pipeline.smem;
+ 
+@@ -3011,7 +3308,35 @@
+         const int nr1 = pipeline.nr1;
+         const int nsg = pipeline.nsg;
+ 
+-        ggml_metal_encoder_dispatch_threadgroups(enc, ((ne11 + nr1 - 1) / nr1), ((ne01 + nr0 - 1) / nr0), ne12 * ne13, 32, nsg, 1);
++        const int tg0 = (ne11 + nr1 - 1) / nr1;
++        const int tg1 = (ne01 + nr0 - 1) / nr0;
++
++        ggml_metal_encoder_dispatch_threadgroups(enc, tg0, tg1, ne12 * ne13 * nsplit, 32, nsg, 1);
++
++        if (split_k) {
++            ggml_metal_op_concurrency_reset(ctx);
++
++            ggml_metal_kargs_mul_mm_reduce args_r = {
++                /*.ne     =*/ ne_total,
++                /*.stride =*/ stride,
++                /*.nsplit =*/ nsplit,
++            };
++
++            ggml_metal_encoder_set_pipeline(enc, pipeline_r);
++            ggml_metal_encoder_set_bytes   (enc, &args_r, sizeof(args_r), 0);
++            ggml_metal_encoder_set_buffer  (enc, bid_tmp, 1);
++            ggml_metal_encoder_set_buffer  (enc, bid_dst, 2);
++
++            const uint64_t n4 = (ne_total + 3) / 4;
++            ggml_metal_encoder_dispatch_threadgroups(enc, (int) ((n4 + nth_r - 1) / nth_r), 1, 1, nth_r, 1, 1);
++        } else if (ctx->use_concurrency && ctx->n_conc_tgs < conc_limit) {
++            const int64_t rem = conc_limit - ctx->n_conc_tgs;
++            const int64_t b   = (int64_t) ne12 * ne13;
++            const int64_t add = (tg0 > 0 && tg1 > 0 && b > 0 && tg0 <= rem / tg1 && (int64_t) tg0 * tg1 <= rem / b)
++                ? (int64_t) tg0 * tg1 * b
++                : rem;
++            ctx->n_conc_tgs += add;
++        }
+     } else {
+         return ggml_metal_op_mul_mat_mv(ctx, idx);
+     }
+diff --git a/ggml/src/ggml-metal/ggml-metal-ops.h b/ggml/src/ggml-metal/ggml-metal-ops.h
+--- a/ggml/src/ggml-metal/ggml-metal-ops.h
++++ b/ggml/src/ggml-metal/ggml-metal-ops.h
+@@ -31,6 +31,9 @@
+ // available ops:
+ //
+ 
++// partial sums for split-K mul_mat
++size_t ggml_metal_op_mul_mat_extra_tmp(const struct ggml_tensor * op, const struct ggml_metal_device_props * props_dev);
++
+ // tokens per expert
+ size_t ggml_metal_op_mul_mat_id_extra_tpe(const struct ggml_tensor * op);
+ 
+@@ -74,6 +77,7 @@
+ int ggml_metal_op_ssm_conv          (ggml_metal_op_t ctx, int idx);
+ int ggml_metal_op_ssm_scan          (ggml_metal_op_t ctx, int idx);
+ int ggml_metal_op_rwkv              (ggml_metal_op_t ctx, int idx);
++int ggml_metal_op_gated_linear_attn (ggml_metal_op_t ctx, int idx);
+ int ggml_metal_op_gated_delta_net   (ggml_metal_op_t ctx, int idx);
+ int ggml_metal_op_solve_tri         (ggml_metal_op_t ctx, int idx);
+ int ggml_metal_op_set               (ggml_metal_op_t ctx, int idx);
+diff --git a/ggml/src/ggml-metal/ggml-metal.cpp b/ggml/src/ggml-metal/ggml-metal.cpp
+--- a/ggml/src/ggml-metal/ggml-metal.cpp
++++ b/ggml/src/ggml-metal/ggml-metal.cpp
+@@ -288,6 +288,13 @@
+ 
+     // some operations require additional memory for fleeting data:
+     switch (tensor->op) {
++        case GGML_OP_MUL_MAT:
++            {
++                if (buft && buft->device && buft->device->context) {
++                    ggml_metal_device_t ctx_dev = (ggml_metal_device_t) buft->device->context;
++                    res += ggml_metal_op_mul_mat_extra_tmp(tensor, ggml_metal_device_get_props(ctx_dev));
++                }
++            } break;
+         case GGML_OP_MUL_MAT_ID:
+             {
+                 res += ggml_metal_op_mul_mat_id_extra_tpe(tensor);
+@@ -324,8 +331,6 @@
+     }
+ 
+     return res;
+-
+-    GGML_UNUSED(buft);
+ }
+ 
+ // default (shared) buffer type
+@@ -644,13 +649,16 @@
+ static void ggml_backend_metal_graph_optimize(ggml_backend_t backend, ggml_cgraph * cgraph, ggml_backend_graph_optimize_params * params) {
+     GGML_ASSERT(params && params->add_alloc_dep);
+ 
++    ggml_metal_t ctx = (ggml_metal_t)backend->context;
++
++    ggml_metal_graph_optimize(ctx, cgraph);
++
+     // keep the MoE weighted-reduction inputs alive until the fused output so the
+     // allocator cannot reuse them while the fused kernel is still reading them
++    //
++    // add the deps after the reorder: they match by op type only, so they also cover nodes that do not fuse and that the reorder can separate
++    // with the old order, a dep can point to a node that runs before the tensor it keeps, and the allocator gives two live tensors the same memory
+     ggml_metal_fusion_add_alloc_deps(params->user_data, params->add_alloc_dep, cgraph);
+-
+-    ggml_metal_t ctx = (ggml_metal_t)backend->context;
+-
+-    ggml_metal_graph_optimize(ctx, cgraph);
+ }
+ 
+ static void ggml_backend_metal_set_n_cb(ggml_backend_t backend, int n_cb) {
+diff --git a/ggml/src/ggml-metal/kernels/mul_mm_tensor.metal b/ggml/src/ggml-metal/kernels/mul_mm_tensor.metal
+--- a/ggml/src/ggml-metal/kernels/mul_mm_tensor.metal
++++ b/ggml/src/ggml-metal/kernels/mul_mm_tensor.metal
+@@ -9,6 +9,7 @@
+ constant short   FC_mul_mm_ne13         [[function_constant(FC_MUL_MM + 3)]];
+ constant short   FC_mul_mm_r2           [[function_constant(FC_MUL_MM + 4)]];
+ constant short   FC_mul_mm_r3           [[function_constant(FC_MUL_MM + 5)]];
++constant bool    FC_mul_mm_split_k      [[function_constant(FC_MUL_MM + 6)]];
+ constant int32_t FC_mul_mm_id_map0_ne02 [[function_constant(FC_MUL_MM + 7)]];
+ 
+ // each block_q contains 16*nl weights
+@@ -61,8 +62,14 @@
+     const int M = args.ne0;
+     const int N = args.ne1;
+ 
+-    // Batch dimension handling
+-    const int im = tgpig.z;
++    // Batch and optional split-K partition handling (K-partition-major for L2 reuse)
++    const uint batch = (uint) FC_mul_mm_ne12 * (uint) FC_mul_mm_ne13;
++    const int  im    = FC_mul_mm_split_k ? (int) (tgpig.z % batch) : (int) tgpig.z;
++    const int  split = FC_mul_mm_split_k ? (int) (tgpig.z / batch) : 0;
++
++    const int k_begin = FC_mul_mm_split_k ? (split * args.nk) : 0;
++    const int k_end   = FC_mul_mm_split_k ? (k_begin + min(K - k_begin, args.nk)) : K;
++
+     const int i12 = im % FC_mul_mm_ne12;
+     const int i13 = im / FC_mul_mm_ne12;
+ 
+@@ -102,9 +109,9 @@
+     auto tA = tensor(sa, dextents<int32_t, 2>(N_MM_NK_TOTAL, NRA));
+ 
+     // tB wraps device memory directly
+-    device T1 * ptrB = (device T1 *)(srcB + args.nb12*i12 + args.nb13*i13);
++    device T1 * ptrB = (device T1 *)(srcB + args.nb12*i12 + args.nb13*i13) + (uint64_t) rb * (args.nb11 / sizeof(T1));
+     const int strideB = args.nb11 / sizeof(T1);
+-    auto tB = tensor(ptrB, dextents<int32_t, 2>(K, N), array<int, 2>({1, strideB}));
++    auto tB = tensor(ptrB, dextents<int32_t, 2>(K, N - rb), array<int, 2>({1, strideB}));
+ 
+     // Configure matmul operation
+     // note: K is dynamic_extent (clamped to the valid range in PHASE 2), since a static
+@@ -119,7 +126,7 @@
+     auto cT = mm.get_destination_cooperative_tensor<decltype(tB), decltype(tA), float>();
+ 
+     // Accumulate partial results over K dimension
+-    for (int loop_k = 0; loop_k < K; loop_k += N_MM_NK_TOTAL) {
++    for (int loop_k = k_begin; loop_k < k_end; loop_k += N_MM_NK_TOTAL) {
+         // === PHASE 1: Dequantization of A into threadgroup memory ===
+         for (int work = tiitg; work < A_WORK_ITEMS; work += NUM_THREADS) {
+             const int row = work / N_MM_NK;
+@@ -127,8 +134,8 @@
+             const int k_pos = loop_k + k_chunk * 16;
+             const short k_base = k_chunk * 16;
+ 
+-            // Bounds check: skip device read if row is out of matrix bounds
+-            if (ra + row < M) {
++            // Bounds check: skip device read if row or K chunk is out of range
++            if (ra + row < M && (!FC_mul_mm_split_k || k_pos < k_end)) {
+                 if (is_same<T0_4x4, block_q>::value && FC_mul_mm_bc_inp) {
+                     // Element-wise reads when K is not aligned (nb01 not aligned for half4x4/float4x4).
+                     // MSL spec Table 2.5: half4x4 requires 8-byte alignment. When K is odd,
+@@ -137,7 +144,7 @@
+                     device const T0 * row_ptr = (device const T0 *)(srcA + args.nb01 * (ra + row) + offset0);
+ 
+                     FOR_UNROLL (short i = 0; i < 16; i++) {
+-                        sa[row * N_MM_NK_TOTAL + (k_base + i)] = (k_pos + i < K) ? (SA) row_ptr[k_pos + i] : (SA)0;
++                        sa[row * N_MM_NK_TOTAL + (k_base + i)] = (k_pos + i < k_end) ? (SA) row_ptr[k_pos + i] : (SA)0;
+                     }
+                 } else {
+                     const int block_idx = k_pos / (16 * nl);
+@@ -150,11 +157,11 @@
+ 
+                     FOR_UNROLL (short i = 0; i < 16; i++) {
+                         // Zero-pad A for K positions beyond valid range (handles partial K iterations)
+-                        sa[row * N_MM_NK_TOTAL + (k_base + i)] = (k_pos + i < K) ? temp_a[i/4][i%4] : (SA)0;
++                        sa[row * N_MM_NK_TOTAL + (k_base + i)] = (k_pos + i < k_end) ? temp_a[i/4][i%4] : (SA)0;
+                     }
+                 }
+             } else {
+-                // Zero-pad rows beyond matrix bounds
++                // Zero-pad rows/K beyond valid range
+                 FOR_UNROLL (short i = 0; i < 16; i++) {
+                     sa[row * N_MM_NK_TOTAL + (k_base + i)] = (SA)0;
+                 }
+@@ -166,10 +173,10 @@
+         // === PHASE 2: Tensor matmul ===
+         // Clamp the K extent of both operand tensors to the remaining valid K range so
+         // the dynamic-K op never reads past the K extent of src1 (or the staged A tile).
+-        const int kExt = min(N_MM_NK_TOTAL, K - loop_k);
++        const int kExt = min(N_MM_NK_TOTAL, k_end - loop_k);
+ 
+         auto tAv = tensor(sa, dextents<int32_t, 2>(kExt, NRA), array<int, 2>({1, N_MM_NK_TOTAL}));
+-        auto tBv = tensor(ptrB + loop_k + rb * strideB, dextents<int32_t, 2>(kExt, N - rb), array<int, 2>({1, strideB}));
++        auto tBv = tensor(ptrB + loop_k, dextents<int32_t, 2>(kExt, N - rb), array<int, 2>({1, strideB}));
+ 
+         mm.run(tBv, tAv, cT);
+ 
+@@ -176,13 +183,14 @@
+         threadgroup_barrier(mem_flags::mem_threadgroup);
+     }
+ 
+-    // Store result tile to output matrix (with batch offset)
++    // Store result tile to output matrix (with batch and optional split-K offset)
+     // a slice is not used because its byte offset is int32 and wraps at 2 GiB
+     // ref: https://github.com/ggml-org/llama.cpp/pull/28748
+     const int tileM = min(NRA, M - ra);
+     const int tileN = min(NRB, N - rb);
+ 
+-    device float * dstTile = (device float *)dst + (uint64_t) im * N * M + (uint64_t) rb * M + ra;
++    const uint64_t split_off = FC_mul_mm_split_k ? (uint64_t) split * args.stride : 0;
++    device float * dstTile = (device float *)dst + split_off + (uint64_t) im * N * M + (uint64_t) rb * M + ra;
+ 
+     auto tD = tensor(dstTile, dextents<int32_t, 2>(tileM, tileN), array<int, 2>({1, M}));
+     cT.store(tD);
+@@ -200,7 +208,14 @@
+     const int M = args.ne0;
+     const int N = args.ne1;
+ 
+-    const int im  = tgpig.z;
++    const uint batch = (uint) FC_mul_mm_ne12 * (uint) FC_mul_mm_ne13;
++    const int  im    = FC_mul_mm_split_k ? (int) (tgpig.z % batch) : (int) tgpig.z;
++    const int  split = FC_mul_mm_split_k ? (int) (tgpig.z / batch) : 0;
++
++    const int k_begin = FC_mul_mm_split_k ? (split * args.nk) : 0;
++    const int k_end   = FC_mul_mm_split_k ? (k_begin + min(K - k_begin, args.nk)) : K;
++    const int k_len   = k_end - k_begin;
++
+     const int i12 = im % FC_mul_mm_ne12;
+     const int i13 = im / FC_mul_mm_ne12;
+ 
+@@ -219,11 +234,11 @@
+     const int strideA = args.nb01 / sizeof(SA);
+     const int strideB = args.nb11 / sizeof(T1);
+ 
+-    auto tA = tensor((device SA *)(srcA + offset0 + (uint64_t) ra * args.nb01),
+-                     dextents<int32_t, 2>(K, tileM), array<int, 2>({1, strideA}));
++    auto tA = tensor((device SA *)(srcA + offset0 + (uint64_t) ra * args.nb01) + (uint64_t) k_begin,
++                     dextents<int32_t, 2>(k_len, tileM), array<int, 2>({1, strideA}));
+ 
+-    auto tB = tensor((device T1 *)(srcB + args.nb12*i12 + args.nb13*i13 + (uint64_t) rb * args.nb11),
+-                     dextents<int32_t, 2>(K, tileN), array<int, 2>({1, strideB}));
++    auto tB = tensor((device T1 *)(srcB + args.nb12*i12 + args.nb13*i13 + (uint64_t) rb * args.nb11) + (uint64_t) k_begin,
++                     dextents<int32_t, 2>(k_len, tileN), array<int, 2>({1, strideB}));
+ 
+     // note: K is dynamic_extent, the op reads it from the operand extents
+     mpp::tensor_ops::matmul2d<
+@@ -238,7 +253,8 @@
+ 
+     // a slice is not used because its byte offset is int32 and wraps at 2 GiB
+     // ref: https://github.com/ggml-org/llama.cpp/pull/28748
+-    device float * dstTile = (device float *)dst + (uint64_t) im * N * M + (uint64_t) rb * M + ra;
++    const uint64_t split_off = FC_mul_mm_split_k ? (uint64_t) split * args.stride : 0;
++    device float * dstTile = (device float *)dst + split_off + (uint64_t) im * N * M + (uint64_t) rb * M + ra;
+ 
+     auto tD = tensor(dstTile, dextents<int32_t, 2>(tileM, tileN), array<int, 2>({1, M}));
+     cT.store(tD);
+@@ -504,7 +520,125 @@
+ template [[host_name("kernel_mul_mm_tensor_nvfp4_f32")]]   kernel mul_mm_tensor_t kernel_mul_mm_tensor<half, half, block_nvfp4,   4,     dequantize_nvfp4,   float, float>;
+ template [[host_name("kernel_mul_mm_tensor_q2_K_f32")]]    kernel mul_mm_tensor_t kernel_mul_mm_tensor<half, half, block_q2_K,    QK_NL, dequantize_q2_K,    float, float>;
+ template [[host_name("kernel_mul_mm_tensor_q3_K_f32")]]    kernel mul_mm_tensor_t kernel_mul_mm_tensor<half, half, block_q3_K,    QK_NL, dequantize_q3_K,    float, float>;
+-template [[host_name("kernel_mul_mm_tensor_q4_K_f32")]]    kernel mul_mm_tensor_t kernel_mul_mm_tensor<half, half, block_q4_K,    QK_NL, dequantize_q4_K,    float, float>;
++template<typename SA, typename SB, typename T0, typename T1>
++kernel void kernel_mul_mm_tensor_q4k_ks64_swar(
++        constant ggml_metal_kargs_mul_mm & args,
++        device const char * srcA,
++        device const char * srcB,
++        device       char * dst,
++        threadgroup  char * shmem [[threadgroup(0)]],
++        uint3  tgpig [[threadgroup_position_in_grid]],
++        ushort tiitg [[thread_index_in_threadgroup]],
++        ushort sgitg [[simdgroup_index_in_threadgroup]]) {
++    (void) sgitg;
++    const int K = args.ne00;
++    const int M = args.ne0;
++    const int N = args.ne1;
++
++    const int im  = tgpig.z;
++    const int i12 = im % FC_mul_mm_ne12;
++    const int i13 = im / FC_mul_mm_ne12;
++    const uint64_t offset0 = (i12/FC_mul_mm_r2)*args.nb02 + (i13/FC_mul_mm_r3)*args.nb03;
++
++    constexpr int NRB = SZ_SIMDGROUP * N_MM_BLOCK_X * N_MM_SIMD_GROUP_X; // 128
++    constexpr int NRA = SZ_SIMDGROUP * N_MM_BLOCK_Y * N_MM_SIMD_GROUP_Y; // 64
++    constexpr int KS  = N_MM_NK_Q4_K;
++    constexpr int NUM_THREADS = N_SIMDWIDTH * N_MM_SIMD_GROUP_X * N_MM_SIMD_GROUP_Y;
++    static_assert(NRA == 64 && NUM_THREADS == 128 && KS == 64, "mapping assumes 64 rows, 128 threads and a K tile of 64");
++
++    const int ra   = tgpig.y * NRA;
++    const int rb   = tgpig.x * NRB;
++    const int row  = int(tiitg) >> 1;
++    const int part = int(tiitg) & 1;
++
++    threadgroup SA * sa = (threadgroup SA *)(shmem);
++    device T1 * ptrB = (device T1 *)(srcB + args.nb12*i12 + args.nb13*i13);
++    const int strideB = args.nb11 / sizeof(T1);
++
++    auto tA = tensor(sa, dextents<int32_t, 2>(KS, NRA), array<int, 2>({1, KS}));
++    auto tB_dummy = tensor(ptrB, dextents<int32_t, 2>(K, N), array<int, 2>({1, strideB}));
++
++    mpp::tensor_ops::matmul2d<
++        mpp::tensor_ops::matmul2d_descriptor(
++            NRB, NRA, static_cast<int>(dynamic_extent), false, true, true,
++            mpp::tensor_ops::matmul2d_descriptor::mode::multiply_accumulate),
++        execution_simdgroups<N_MM_SIMD_GROUP_X * N_MM_SIMD_GROUP_Y>> mm;
++
++    auto cT = mm.template get_destination_cooperative_tensor<decltype(tB_dummy), decltype(tA), float>();
++
++    threadgroup half4 * out0 = (threadgroup half4 *)(sa + row * KS +  0 + part * 16);
++    threadgroup half4 * out1 = (threadgroup half4 *)(sa + row * KS + 32 + part * 16);
++
++    for (int kb = 0; kb < K; kb += 256) {
++        device const uchar * block = (device const uchar *)srcA;
++        float d = 0.0f, dmin = 0.0f;
++        uint s0 = 0, s1 = 0, s2 = 0;
++
++        if (ra + row < M) {
++            block = (device const uchar *)(
++                srcA + (uint64_t)(ra + row) * args.nb01 + offset0 +
++                (uint64_t)(kb >> 8) * sizeof(block_q4_K));
++            device const half * dm = (device const half *)block;
++            device const uint * scales = (device const uint *)(block + 4);
++            d    = float(dm[0]);
++            dmin = float(dm[1]);
++            s0   = scales[0];
++            s1   = scales[1];
++            s2   = scales[2];
++        }
++
++        FOR_UNROLL (int c = 0; c < 4; ++c) {
++            const int loop_k = kb + c * KS;
++            if (ra + row < M) {
++                const int shift = (c & 1) * 16;
++                uint sp, mp;
++                if (c < 2) {
++                    sp = (s0 >> shift) & 0x3f3fu;
++                    mp = (s1 >> shift) & 0x3f3fu;
++                } else {
++                    sp = ((s2 >> shift) & 0x0f0fu) | ((s0 >> (shift + 2)) & 0x3030u);
++                    mp = ((s2 >> (shift + 4)) & 0x0f0fu) | ((s1 >> (shift + 2)) & 0x3030u);
++                }
++
++                const float dl0 = d    * float(sp & 63u);
++                const float dl1 = d    * float((sp >> 8) & 63u);
++                const float ml0 = dmin * float(mp & 63u);
++                const float ml1 = dmin * float((mp >> 8) & 63u);
++
++                device const uint * qs = (device const uint *)(block + 16 + c * 32 + part * 16);
++                FOR_UNROLL (int i = 0; i < 4; ++i) {
++                    const uint q = qs[i];
++                    const uchar4 ql = as_type<uchar4>(q & 0x0f0f0f0fu);
++                    const uchar4 qh = as_type<uchar4>((q >> 4) & 0x0f0f0f0fu);
++                    out0[i] = half4(fma(float4(ql), float4(dl0), float4(-ml0)));
++                    out1[i] = half4(fma(float4(qh), float4(dl1), float4(-ml1)));
++                }
++            } else {
++                FOR_UNROLL (int i = 0; i < 4; ++i) {
++                    out0[i] = half4(0);
++                    out1[i] = half4(0);
++                }
++            }
++
++            threadgroup_barrier(mem_flags::mem_threadgroup);
++            auto tBv = tensor(ptrB + loop_k + (uint64_t)rb * strideB,
++                              dextents<int32_t, 2>(KS, N - rb),
++                              array<int, 2>({1, strideB}));
++            mm.run(tBv, tA, cT);
++            if (loop_k + KS < K) {
++                threadgroup_barrier(mem_flags::mem_threadgroup);
++            }
++        }
++    }
++
++    const int tileM = min(NRA, M - ra);
++    const int tileN = min(NRB, N - rb);
++    device float * dstTile = (device float *)dst + (uint64_t)im * N * M + (uint64_t)rb * M + ra;
++    auto tD = tensor(dstTile, dextents<int32_t, 2>(tileM, tileN), array<int, 2>({1, M}));
++    cT.store(tD);
++}
++
++template [[host_name("kernel_mul_mm_tensor_q4_K_f32")]]    kernel mul_mm_tensor_t kernel_mul_mm_tensor_q4k_ks64_swar<half, half, float, float>;
+ template [[host_name("kernel_mul_mm_tensor_q5_K_f32")]]    kernel mul_mm_tensor_t kernel_mul_mm_tensor<half, half, block_q5_K,    QK_NL, dequantize_q5_K,    float, float>;
+ template [[host_name("kernel_mul_mm_tensor_q6_K_f32")]]    kernel mul_mm_tensor_t kernel_mul_mm_tensor<half, half, block_q6_K,    QK_NL, dequantize_q6_K,    float, float>;
+ template [[host_name("kernel_mul_mm_tensor_iq2_xxs_f32")]] kernel mul_mm_tensor_t kernel_mul_mm_tensor<half, half, block_iq2_xxs, QK_NL, dequantize_iq2_xxs, float, float>;
+@@ -533,7 +667,7 @@
+ template [[host_name("kernel_mul_mm_tensor_nvfp4_f16")]]   kernel mul_mm_tensor_t kernel_mul_mm_tensor<half, half, block_nvfp4,   4,     dequantize_nvfp4,   float, half>;
+ template [[host_name("kernel_mul_mm_tensor_q2_K_f16")]]    kernel mul_mm_tensor_t kernel_mul_mm_tensor<half, half, block_q2_K,    QK_NL, dequantize_q2_K,    float, half>;
+ template [[host_name("kernel_mul_mm_tensor_q3_K_f16")]]    kernel mul_mm_tensor_t kernel_mul_mm_tensor<half, half, block_q3_K,    QK_NL, dequantize_q3_K,    float, half>;
+-template [[host_name("kernel_mul_mm_tensor_q4_K_f16")]]    kernel mul_mm_tensor_t kernel_mul_mm_tensor<half, half, block_q4_K,    QK_NL, dequantize_q4_K,    float, half>;
++template [[host_name("kernel_mul_mm_tensor_q4_K_f16")]]    kernel mul_mm_tensor_t kernel_mul_mm_tensor_q4k_ks64_swar<half, half, float, half>;
+ template [[host_name("kernel_mul_mm_tensor_q5_K_f16")]]    kernel mul_mm_tensor_t kernel_mul_mm_tensor<half, half, block_q5_K,    QK_NL, dequantize_q5_K,    float, half>;
+ template [[host_name("kernel_mul_mm_tensor_q6_K_f16")]]    kernel mul_mm_tensor_t kernel_mul_mm_tensor<half, half, block_q6_K,    QK_NL, dequantize_q6_K,    float, half>;
+ template [[host_name("kernel_mul_mm_tensor_iq2_xxs_f16")]] kernel mul_mm_tensor_t kernel_mul_mm_tensor<half, half, block_iq2_xxs, QK_NL, dequantize_iq2_xxs, float, half>;
+@@ -678,4 +812,32 @@
+ template [[host_name("kernel_mul_mm_id_tensor_f8_e4m3_bf16")]] kernel mul_mm_id_tensor_t kernel_mul_mm_id_tensor<bfloat, bfloat, block_f8_e4m3, 2, dequantize_f8_e4m3, float, bfloat>;
+ #endif
+ 
++// Deterministic in-order FP32 reduction for split-K partial sums from kernel_mul_mm_tensor / kernel_mul_mm_tensor_direct.
++kernel void kernel_mul_mm_reduce(
++        constant ggml_metal_kargs_mul_mm_reduce & args,
++        device const float * tmp,
++        device       float * dst,
++        uint tpig [[thread_position_in_grid]]) {
++    const uint64_t idx4 = (uint64_t) tpig * 4;
++    if (idx4 >= args.ne) {
++        return;
++    }
++
++    if (idx4 + 4 <= args.ne) {
++        float4 sum = float4(0.0f);
++        for (int s = 0; s < args.nsplit; ++s) {
++            sum += float4(*(device const packed_float4 *)(tmp + (uint64_t) s * args.stride + idx4));
++        }
++        *(device packed_float4 *)(dst + idx4) = packed_float4(sum);
++    } else {
++        for (uint64_t i = idx4; i < args.ne; ++i) {
++            float sum = 0.0f;
++            for (int s = 0; s < args.nsplit; ++s) {
++                sum += tmp[(uint64_t) s * args.stride + i];
++            }
++            dst[i] = sum;
++        }
++    }
++}
++
+ #endif // GGML_METAL_HAS_TENSOR
+diff --git a/ggml/src/ggml-metal/kernels/mul_mv_mma.metal b/ggml/src/ggml-metal/kernels/mul_mv_mma.metal
+--- a/ggml/src/ggml-metal/kernels/mul_mv_mma.metal
++++ b/ggml/src/ggml-metal/kernels/mul_mv_mma.metal
+@@ -771,6 +771,7 @@
+ MUL_MV_MMA_GEN("iq1_m",   block_iq1_m,   QK_NL, dequantize_iq1_m)
+ MUL_MV_MMA_GEN("iq4_nl",  block_iq4_nl,  2,     dequantize_iq4_nl)
+ MUL_MV_MMA_GEN("iq4_xs",  block_iq4_xs,  QK_NL, dequantize_iq4_xs)
++MUL_MV_MMA_GEN("tq1_0",   block_tq1_0,   QK_NL, dequantize_tq1_0)
+ MUL_MV_MMA_GEN("tq2_0",   block_tq2_0,   QK_NL, dequantize_tq2_0)
+ 
+ #undef MUL_MV_MMA_GEN
+diff --git a/ggml/src/ggml-metal/kernels/pool.metal b/ggml/src/ggml-metal/kernels/pool.metal
+--- a/ggml/src/ggml-metal/kernels/pool.metal
++++ b/ggml/src/ggml-metal/kernels/pool.metal
+@@ -1,37 +1,46 @@
+ #include "common.h"
+ 
+-kernel void kernel_pool_2d_max_f32(
+-        constant    ggml_metal_kargs_pool_2d & args,
+-        device  const float * src0,
+-        device        float * dst,
+-        uint        gid[[thread_position_in_grid]]) {
++template <typename T, bool is_avg>
++kernel void kernel_pool_2d(
++        constant ggml_metal_kargs_pool_2d & args,
++        device const T     * src0,
++        device       float * dst,
++        uint gid [[thread_position_in_grid]]) {
+ 
+     if (gid >= args.np) {
+         return;
+     }
+ 
+-    const int idx = gid;
+-    const int I_HW = args.IH * args.IW;
+-    const int O_HW = args.OH * args.OW;
+-    const int nc = idx / O_HW;
+-    const int cur_oh = idx % O_HW / args.OW;
+-    const int cur_ow = idx % O_HW % args.OW;
++    const int idx          = gid;
++    const int I_HW         = args.IH * args.IW;
++    const int O_HW         = args.OH * args.OW;
++    const int nc           = idx / O_HW;
++    const int idx_in_plane = idx % O_HW;
++    const int cur_oh       = idx_in_plane / args.OW;
++    const int cur_ow       = idx_in_plane % args.OW;
+ 
+-    device const float * i_ptr = src0 + nc * I_HW;
++    device const T     * i_ptr = src0 + nc * I_HW;
+     device       float * o_ptr = dst  + nc * O_HW;
+ 
+     const int start_h = cur_oh * args.s1 - args.p1;
+-    const int bh = MAX(0,  start_h);
+-    const int eh = MIN(args.IH, start_h + args.k1);
++    const int bh      = MAX(0,  start_h);
++    const int eh      = MIN(args.IH, start_h + args.k1);
++
+     const int start_w = cur_ow * args.s0 - args.p0;
+-    const int bw = MAX(0,  start_w);
+-    const int ew = MIN(args.IW, start_w + args.k0);
++    const int bw      = MAX(0,  start_w);
++    const int ew      = MIN(args.IW, start_w + args.k0);
+ 
+-    float res = -INFINITY;
++    const float scale = is_avg ? 1.0f / (args.k0 * args.k1) : 1.0f;
++    float res = is_avg ? 0.0f : -INFINITY;
+ 
+     for (int i = bh; i < eh; i += 1) {
+         for (int j = bw; j < ew; j += 1) {
+-            res = MAX(res, i_ptr[i * args.IW + j]);
++            const float value = static_cast<float>(i_ptr[i * args.IW + j]);
++            if (is_avg) {
++                res += value * scale;
++            } else {
++                res = MAX(res, value);
++            }
+         }
+     }
+ 
+@@ -38,46 +47,33 @@
+     o_ptr[cur_oh * args.OW + cur_ow] = res;
+ }
+ 
+-kernel void kernel_pool_2d_avg_f32(
+-        constant    ggml_metal_kargs_pool_2d & args,
+-        device  const float * src0,
+-        device        float * dst,
+-        uint        gid[[thread_position_in_grid]]) {
+-
+-    if (gid >= args.np) {
+-        return;
+-    }
+-
+-    const int idx = gid;
+-    const int I_HW = args.IH * args.IW;
+-    const int O_HW = args.OH * args.OW;
+-    const int nc = idx / O_HW;
+-    const int cur_oh = idx % O_HW / args.OW;
+-    const int cur_ow = idx % O_HW % args.OW;
++template [[host_name("kernel_pool_2d_max_f32")]]
++kernel void kernel_pool_2d<float, false>(
++        constant ggml_metal_kargs_pool_2d &,
++        device const float *,
++        device float *,
++        uint);
+ 
+-    device const float * i_ptr = src0 + nc * I_HW;
+-    device       float * o_ptr = dst  + nc * O_HW;
+-
+-    const int start_h = cur_oh * args.s1 - args.p1;
+-    const int bh = MAX(0,  start_h);
+-    const int eh = MIN(args.IH, start_h + args.k1);
+-    const int start_w = cur_ow * args.s0 - args.p0;
+-    const int bw = MAX(0,  start_w);
+-    const int ew = MIN(args.IW, start_w + args.k0);
+-    // const float scale = 1. / ((eh - bh) * (ew - bw));
+-    const float scale = 1. / (args.k0 * args.k1);
+-
+-    float res = 0;
++template [[host_name("kernel_pool_2d_max_f16")]]
++kernel void kernel_pool_2d<half, false>(
++        constant ggml_metal_kargs_pool_2d &,
++        device const half *,
++        device float *,
++        uint);
+ 
+-    for (int i = bh; i < eh; i += 1) {
+-        for (int j = bw; j < ew; j += 1) {
+-            float cur = i_ptr[i * args.IW + j];
+-            res += cur * scale;
+-        }
+-    }
++template [[host_name("kernel_pool_2d_avg_f32")]]
++kernel void kernel_pool_2d<float, true>(
++        constant ggml_metal_kargs_pool_2d &,
++        device const float *,
++        device float *,
++        uint);
+ 
+-    o_ptr[cur_oh * args.OW + cur_ow] = res;
+-}
++template [[host_name("kernel_pool_2d_avg_f16")]]
++kernel void kernel_pool_2d<half, true>(
++        constant ggml_metal_kargs_pool_2d &,
++        device const half *,
++        device float *,
++        uint);
+ 
+ 
+ kernel void kernel_pool_1d_max_f32(
+diff --git a/ggml/src/ggml-metal/kernels/wkv.metal b/ggml/src/ggml-metal/kernels/wkv.metal
+--- a/ggml/src/ggml-metal/kernels/wkv.metal
++++ b/ggml/src/ggml-metal/kernels/wkv.metal
+@@ -177,3 +177,76 @@
+             + tid * head_size + i] = state[i];
+     }
+ }
++
++template<uint HS>
++kernel void kernel_gated_linear_attn_f32(
++    device const float * k,
++    device const float * v,
++    device const float * q,
++    device const float * g,
++    device const float * state_in,
++    device       float * dst,
++    constant int64_t & n_seq_tokens,
++    constant int64_t & T,
++    constant int64_t & C,
++    constant   float & scale,
++    uint3 tgpig[[threadgroup_position_in_grid]],
++    uint3 tpitg[[thread_position_in_threadgroup]]) {
++
++    const uint head_size = HS;
++    const int64_t head_offset = (int64_t) tgpig.x * head_size;
++    const int64_t batch_id = tgpig.y;
++    const uint tid = tpitg.x;
++
++    const int64_t state_offset = (batch_id * C + head_offset) * head_size + tid;
++
++    threadgroup float _k[head_size];
++    threadgroup float _q[head_size];
++    threadgroup float _g[head_size];
++
++    float state[head_size];
++
++    for (uint i = 0; i < head_size; i++) {
++        state[i] = state_in[state_offset + i * head_size];
++    }
++
++    const int64_t start_t = batch_id * n_seq_tokens * C + head_offset + tid;
++    const int64_t end_t = (batch_id + 1) * n_seq_tokens * C;
++
++    for (int64_t t = start_t; t < end_t; t += C) {
++        threadgroup_barrier(mem_flags::mem_threadgroup);
++        _k[tid] = k[t];
++        _q[tid] = q[t];
++        _g[tid] = g[t];
++        threadgroup_barrier(mem_flags::mem_threadgroup);
++
++        const float v_val = v[t];
++        float y = 0.0;
++
++        for (uint j = 0; j < head_size; j += 4) {
++            float4 k_vec = float4(_k[j], _k[j+1], _k[j+2], _k[j+3]);
++            float4 q_vec = float4(_q[j], _q[j+1], _q[j+2], _q[j+3]);
++            float4 g_vec = float4(_g[j], _g[j+1], _g[j+2], _g[j+3]);
++            float4 s_vec = float4(state[j], state[j+1], state[j+2], state[j+3]);
++
++            s_vec = s_vec * g_vec + k_vec * v_val;
++            y += dot(q_vec, s_vec);
++
++            state[j]   = s_vec[0];
++            state[j+1] = s_vec[1];
++            state[j+2] = s_vec[2];
++            state[j+3] = s_vec[3];
++        }
++
++        dst[t] = y * scale;
++    }
++
++    for (uint i = 0; i < head_size; i++) {
++        dst[T * C + state_offset + i * head_size] = state[i];
++    }
++}
++
++typedef decltype(kernel_gated_linear_attn_f32<64>) kernel_gated_linear_attn_t;
++
++template [[host_name("kernel_gated_linear_attn_f32_64")]]  kernel kernel_gated_linear_attn_t kernel_gated_linear_attn_f32<64>;
++template [[host_name("kernel_gated_linear_attn_f32_128")]] kernel kernel_gated_linear_attn_t kernel_gated_linear_attn_f32<128>;
+diff --git a/tests/test-backend-ops/conv.cpp b/tests/test-backend-ops/conv.cpp
+--- a/tests/test-backend-ops/conv.cpp
++++ b/tests/test-backend-ops/conv.cpp
+@@ -642,9 +642,8 @@
+     test_cases.emplace_back(new test_pool2d_fractional_padding({256, 3, 2, 2}, 0.0f, 0.5f));
+     test_cases.emplace_back(new test_pool2d_fractional_padding({255, 3, 2, 2}, 0.5f, 0.5f));
+     test_cases.emplace_back(new test_pool2d(GGML_OP_POOL_MAX, GGML_TYPE_F32, {259, 5, 3, 2}, 128, 1, 128, 1, 0, 0));
+-    test_cases.emplace_back(new test_pool2d(GGML_OP_POOL_AVG, GGML_TYPE_F16, {10, 10, 3, 1}));
+ 
+-    for (ggml_type type_input : {GGML_TYPE_F32}) {
++    for (ggml_type type_input : {GGML_TYPE_F32, GGML_TYPE_F16}) {
+         for (ggml_op_pool pool_type : {GGML_OP_POOL_AVG, GGML_OP_POOL_MAX}) {
+             for (int k0 : {1, 3}) {
+                 for (int k1 : {1, 3}) {
+@@ -1118,16 +1117,18 @@
+ 
+ void add_perf_cases_conv(std::vector<std::unique_ptr<test_case>> & test_cases) {
+ 
+-    // Gemma 4 E2B vision pooler: 16x16 patches from a 768x768 image, 768 channels.
+-    test_cases.emplace_back(new test_pool2d(GGML_OP_POOL_AVG, GGML_TYPE_F32,
+-            {48, 48, 768, 1}, 3, 3, 3, 3, 0, 0));
++    for (ggml_type type_input : {GGML_TYPE_F32, GGML_TYPE_F16}) {
++        // Gemma 4 E2B vision pooler: 16x16 patches from a 768x768 image, 768 channels.
++        test_cases.emplace_back(new test_pool2d(GGML_OP_POOL_AVG, type_input,
++                {48, 48, 768, 1}, 3, 3, 3, 3, 0, 0));
+ 
+-    // POOL_2D max over MiniMax-M3 indexer block scores:
+-    // sc is [n_ps, n_head=4, n_tokens] and gets ggml_pool_2d(.., MAX, blk=128, 1, blk=128, 1, 0, 0).
+-    for (int64_t n_ps : { 8192, 32768 }) {
+-        for (int64_t n_tokens : { 1, 512 }) {
+-            test_cases.emplace_back(new test_pool2d(
+-                GGML_OP_POOL_MAX, GGML_TYPE_F32, {n_ps, 4, n_tokens, 1}, 128, 1, 128, 1, 0, 0));
++        // POOL_2D max over MiniMax-M3 indexer block scores:
++        // sc is [n_ps, n_head=4, n_tokens] and gets ggml_pool_2d(.., MAX, blk=128, 1, blk=128, 1, 0, 0).
++        for (int64_t n_ps : { 8192, 32768 }) {
++            for (int64_t n_tokens : { 1, 512 }) {
++                test_cases.emplace_back(new test_pool2d(
++                    GGML_OP_POOL_MAX, type_input, {n_ps, 4, n_tokens, 1}, 128, 1, 128, 1, 0, 0));
++            }
+         }
+     }
+ 
+diff --git a/tests/test-backend-ops/gemm.cpp b/tests/test-backend-ops/gemm.cpp
+--- a/tests/test-backend-ops/gemm.cpp
++++ b/tests/test-backend-ops/gemm.cpp
+@@ -1309,6 +1309,26 @@
+ 
+     test_cases.emplace_back(new test_mul_mat(GGML_TYPE_F32, GGML_TYPE_F32, 31, 509, 2051, {1, 1}, {1, 1}));
+ 
++    // Large-K small-M shapes exercising split-K on staged/direct/quantized/batched/scaled/precision paths and odd-offset N=16 boundary
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_Q8_0, GGML_TYPE_F32, 260, 128, 2048, {1, 1}, {1, 1}));
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_Q8_0, GGML_TYPE_F32, 128,  17, 2048, {1, 1}, {1, 1}));
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_Q8_0, GGML_TYPE_F32, 128, 128, 2048, {1, 1}, {1, 1}, {0, 1, 2, 3}, 0, 2));
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_Q8_0, GGML_TYPE_F32, 257, 131, 2048, {1, 1}, {1, 1}));
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_Q8_0, GGML_TYPE_F32,  64, 128, 2048, {2, 2}, {2, 2}));
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_Q4_K, GGML_TYPE_F32, 128, 128, 2048, {1, 1}, {1, 1}));
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_Q6_K, GGML_TYPE_F32, 128, 128, 2048, {1, 1}, {1, 1}));
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_Q2_0, GGML_TYPE_F32, 128, 128, 2048, {1, 1}, {1, 1}));
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_F16,  GGML_TYPE_F32, 128, 128, 2048, {1, 1}, {1, 1}));
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_F16,  GGML_TYPE_F32, 128, 128, 2056, {1, 1}, {1, 1}));
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_F16,  GGML_TYPE_F16, 128, 128, 2048, {1, 1}, {1, 1}));
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_F16,  GGML_TYPE_F32,  65, 131, 2051, {1, 1}, {1, 1}));
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_BF16, GGML_TYPE_F32, 128, 128, 2048, {1, 1}, {1, 1}));
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_F32,  GGML_TYPE_F32,  63, 129, 1027, {1, 1}, {1, 1}));
++    test_cases.emplace_back(new test_mul_mat_prec_src1_f32 (GGML_TYPE_F32, 128, 128, 2048, {1, 1}, {1, 1}));
++    test_cases.emplace_back(new test_mul_mat_prec_src1_bf16(GGML_TYPE_F32, 128, 128, 2048, {1, 1}, {1, 1}));
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_F8_E4M3, GGML_TYPE_F32, 128, 128, 2048, {1, 1}, {1, 1}, {0, 1, 2, 3}, 0, 1, false, 0, 0, 0, false, 2));
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_F8_E4M3, GGML_TYPE_F32, 128,  16, 2048, {1, 1}, {1, 1}, {0, 1, 2, 3}, 0, 1, false, 129, 0, 1));
++
+     // a few rows of a few columns against many rows, batched (the weighted sum over the depth states of Inkling 2)
+     for (int64_t m : {1, 3, 8, 33}) {
+         for (int64_t k : {2, 5, 24, 31}) {
+@@ -1351,7 +1371,7 @@
+         test_cases.emplace_back(new test_mul_mat(GGML_TYPE_Q4_0, GGML_TYPE_F32, 64, n, 256, {3, 2}, {2, 1}));
+         for (ggml_type type_a : {GGML_TYPE_F32, GGML_TYPE_F16, GGML_TYPE_BF16, GGML_TYPE_Q4_1, GGML_TYPE_Q5_0, GGML_TYPE_Q5_1,
+                                  GGML_TYPE_Q8_0, GGML_TYPE_Q1_0, GGML_TYPE_Q2_0, GGML_TYPE_MXFP4, GGML_TYPE_Q2_K, GGML_TYPE_Q3_K,
+-                                 GGML_TYPE_Q4_K, GGML_TYPE_Q5_K, GGML_TYPE_Q6_K, GGML_TYPE_TQ2_0,
++                                 GGML_TYPE_Q4_K, GGML_TYPE_Q5_K, GGML_TYPE_Q6_K, GGML_TYPE_TQ1_0, GGML_TYPE_TQ2_0,
+                                  GGML_TYPE_IQ2_XXS, GGML_TYPE_IQ2_XS, GGML_TYPE_IQ2_S, GGML_TYPE_IQ3_XXS, GGML_TYPE_IQ3_S,
+                                  GGML_TYPE_IQ1_S, GGML_TYPE_IQ1_M, GGML_TYPE_IQ4_NL, GGML_TYPE_IQ4_XS}) {
+             test_cases.emplace_back(new test_mul_mat(type_a, GGML_TYPE_F32, 48,  n, 2560, {1, 1}, {1, 1}));
+@@ -1374,6 +1394,9 @@
+             test_cases.emplace_back(new test_mul_mat_pos(type_a, GGML_TYPE_F32, 1000, n, 1024, {1, 1}, {1, 1}));
+         }
+     }
++    for (int64_t n : {1, 8, 64}) {
++        test_cases.emplace_back(new test_mul_mat(GGML_TYPE_TQ1_0, GGML_TYPE_F32, 63, n, 512, {3, 2}, {2, 1}));
++    }
+     // CUDA few-row MMQ: 1-3 column groups, 32-row tiles (6170 rows), K = 18 units (uneven over the warps) and 9 units (one unit per ring stage)
+     for (ggml_type type_a : {GGML_TYPE_Q8_0, GGML_TYPE_Q3_K, GGML_TYPE_Q4_K, GGML_TYPE_Q5_K, GGML_TYPE_Q6_K,
+                              GGML_TYPE_IQ3_S, GGML_TYPE_IQ4_NL, GGML_TYPE_IQ4_XS, GGML_TYPE_MXFP4, GGML_TYPE_NVFP4}) {
+@@ -2214,6 +2237,10 @@
+         }
+     }
+ 
++    for (int n : {9, 13, 16}) {
++        test_cases.emplace_back(new test_mul_mat(GGML_TYPE_TQ1_0, GGML_TYPE_F32, 4096, n, 14336, {1, 1}, {1, 1}));
++    }
++
+     for (int n : {1, 2, 3, 4, 5, 6, 7, 8, 9, 16, 17, 24, 25, 32, 33}) {
+         test_cases.emplace_back(new test_mul_mat(GGML_TYPE_Q4_K, GGML_TYPE_F32, 4096, n, 14336, {1, 1}, {1, 1}));
+         test_cases.emplace_back(new test_mul_mat(GGML_TYPE_Q4_K, GGML_TYPE_F32, 14336, n, 4096, {1, 1}, {1, 1}));
+@@ -2272,6 +2299,16 @@
+         }
+     }
+ 
++    // Large-K small-M prefill shapes (split-K), moderate-K control, and large-M control
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_Q8_0, GGML_TYPE_F32,  260, 512, 8192, {1, 1}, {1, 1}));
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_Q8_0, GGML_TYPE_F32,   64, 512, 2048, {1, 1}, {1, 1}));
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_F32,  GGML_TYPE_F32,  256, 512, 2048, {1, 1}, {1, 1}));
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_F16,  GGML_TYPE_F32,  128, 512, 2048, {1, 1}, {1, 1}));
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_BF16, GGML_TYPE_F32,  128, 512, 2048, {1, 1}, {1, 1}));
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_Q4_K, GGML_TYPE_F32,  256, 512, 4096, {1, 1}, {1, 1}));
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_Q4_K, GGML_TYPE_F32, 1024, 512,  512, {1, 1}, {1, 1}));
++    test_cases.emplace_back(new test_mul_mat(GGML_TYPE_Q8_0, GGML_TYPE_F32, 4096, 512, 2048, {1, 1}, {1, 1}));
++
+     // gpt-oss-20b
+     for (int bs : {1, 4, 8, 512}) {
+         for (ggml_type type_a : {GGML_TYPE_MXFP4}) {
+diff --git a/tests/test-backend-ops/other.cpp b/tests/test-backend-ops/other.cpp
+--- a/tests/test-backend-ops/other.cpp
++++ b/tests/test-backend-ops/other.cpp
+@@ -4958,9 +4958,12 @@
+     test_cases.emplace_back(new test_fill(-152.0f, GGML_TYPE_F16, { 800, 600, 4, 4 }));
+     test_cases.emplace_back(new test_fill(3.5f, GGML_TYPE_F16, { 2048, 512, 2, 2 }));
+     test_cases.emplace_back(new test_fill(2.0f, GGML_TYPE_BF16, { 303, 207, 11, 3 }));
++    test_cases.emplace_back(new test_fill(-152.0f, GGML_TYPE_BF16, { 800, 600, 4, 4 }));
++    test_cases.emplace_back(new test_fill(3.5f, GGML_TYPE_BF16, { 2048, 512, 2, 2 }));
+     test_cases.emplace_back(new test_fill(0.0f, GGML_TYPE_F32, { 303, 7, 1, 1 }, 1));
+     test_cases.emplace_back(new test_fill(2.0f, GGML_TYPE_F32, { 96, 4, 1, 1 }, 37));
+     test_cases.emplace_back(new test_fill(2.0f, GGML_TYPE_F16, { 303, 7, 1, 1 }, 3));
++    test_cases.emplace_back(new test_fill(2.0f, GGML_TYPE_BF16, { 303, 7, 1, 1 }, 3));
+ 
+     test_cases.emplace_back(new test_internal_saxpy());
+     test_cases.emplace_back(new test_internal_saxpy({ 1000, 3, 1, 1 }, -0.5f));
+diff --git a/tests/test-backend-ops/recurrent.cpp b/tests/test-backend-ops/recurrent.cpp
+--- a/tests/test-backend-ops/recurrent.cpp
++++ b/tests/test-backend-ops/recurrent.cpp
+@@ -596,6 +596,8 @@
+     test_cases.emplace_back(new test_gla(GGML_TYPE_F32, 32, 64, 32, 1));
+     test_cases.emplace_back(new test_gla(GGML_TYPE_F32, 32, 64, 32, 4));
+     test_cases.emplace_back(new test_gla(GGML_TYPE_F32, 32, 64, 128, 4));
++    test_cases.emplace_back(new test_gla(GGML_TYPE_F32, 32, 128, 1, 1));
++    test_cases.emplace_back(new test_gla(GGML_TYPE_F32, 32, 128, 32, 4));
+ 
+     test_cases.emplace_back(new test_gated_delta_net(GGML_TYPE_F32, 32, 128, 1, 1));
+     // BF16 q, k, v: one token at a time and the chunked kernel (both with a strided v), KDA, replay (KDA too) with both
+diff --git a/tests/test-metal-graph-optimize.cpp b/tests/test-metal-graph-optimize.cpp
+--- a/tests/test-metal-graph-optimize.cpp
++++ b/tests/test-metal-graph-optimize.cpp
+@@ -1,5 +1,5 @@
+-// checks the MUL_MAT+ADD packs of the Metal graph reorder (devices, pack readers, src1 rows), and that the encoder fuses
+-// no MUL_MAT+ADD the reorder leaves unpacked
++// checks the MUL_MAT+ADD packs of the Metal graph reorder (devices, pack readers, src1 rows), that the encoder fuses
++// no MUL_MAT+ADD the reorder leaves unpacked, and that the fusion alloc deps match the reordered graph
+ #include "ggml.h"
+ #include "ggml-alloc.h"
+ #include "ggml-backend.h"
+@@ -8,6 +8,7 @@
+ #include "ggml-metal-device.h"
+ #include "ggml-metal-fusion.h"
+ 
++#include <cmath>
+ #include <cstdio>
+ #include <vector>
+ 
+@@ -273,6 +274,58 @@
+     return report_reader("reader of a chained MUL_MAT+ADD sum", packed, after);
+ }
+ 
++// v7 and v8 are ADDs in a row that do not fuse, and the reorder runs v8 before v5
++// a dep that keeps v5 until v8 then ends before v5 is computed, and v2 gets the memory of x while v8 still needs x
++static bool check_alloc_deps_after_reorder() {
++    ggml_backend_t gpu = ggml_backend_init_by_type(GGML_BACKEND_DEVICE_TYPE_GPU, nullptr);
++    ggml_backend_t cpu = ggml_backend_init_by_type(GGML_BACKEND_DEVICE_TYPE_CPU, nullptr);
++    ggml_backend_t backends[] = { gpu, cpu };
++    ggml_backend_sched_t sched = ggml_backend_sched_new(backends, nullptr, 2, GGML_DEFAULT_GRAPH_SIZE, false, true);
++
++    ggml_context * ctx = graph_ctx();
++    ggml_tensor * x  = ggml_new_tensor_1d(ctx, GGML_TYPE_F32, n_k);
++    ggml_tensor * v1 = ggml_scale(ctx, x, 0.7f);
++    ggml_tensor * v2 = ggml_add(ctx, v1, x);
++    ggml_tensor * v3 = ggml_sub(ctx, x, v2);
++    ggml_tensor * v4 = ggml_neg(ctx, v1);
++    ggml_tensor * v5 = ggml_add(ctx, v2, v3);
++    ggml_tensor * v6 = ggml_sub(ctx, v2, x);
++    ggml_tensor * v7 = ggml_add(ctx, v5, v6);
++    ggml_tensor * v8 = ggml_add(ctx, v4, x); // 0.3*x
++    ggml_set_input(x);
++    ggml_set_output(v8);
++
++    const std::vector<ggml_tensor *> nodes = { v1, v2, v3, v4, v5, v6, v7, v8 };
++    ggml_cgraph * graph = ggml_new_graph(ctx);
++    expand_all(graph, nodes);
++    for (ggml_tensor * t : nodes) {
++        ggml_backend_sched_set_tensor_backend(sched, t, gpu);
++    }
++    ggml_backend_sched_alloc_graph(sched, graph);
++
++    std::vector<float> data(n_k);
++    for (size_t i = 0; i < data.size(); ++i) {
++        data[i] = (float) i;
++    }
++    ggml_backend_tensor_set(x, data.data(), 0, ggml_nbytes(x));
++    ggml_backend_sched_graph_compute(sched, graph);
++    ggml_backend_tensor_get(v8, data.data(), 0, ggml_nbytes(v8));
++
++    int n_bad = 0;
++    for (size_t i = 0; i < data.size(); ++i) {
++        n_bad += std::fabs(data[i] - 0.3f*(float) i) <= 1e-3f ? 0 : 1;
++    }
++
++    ggml_free(ctx);
++    ggml_backend_sched_free(sched);
++    ggml_backend_free(cpu);
++    ggml_backend_free(gpu);
++
++    const bool ok = n_bad == 0;
++    std::printf("alloc deps of a reordered graph, wrong values %d (expected 0): %s\n", n_bad, ok ? "OK" : "FAIL");
++    return ok;
++}
++
+ int main() {
+     const std::vector<device_case> devices = {
+         { "native simdgroup matrices",       true,  true },
+@@ -279,7 +332,7 @@
+         { "probed or no simdgroup matrices", false, true },
+     };
+     const int failures = run_pack_cases(devices) + (check_chained_pack_reader() ? 0 : 1) + run_row_independent_pack_cases() +
+-        (check_encoder_skips_weight_residual() ? 0 : 1);
++        (check_encoder_skips_weight_residual() ? 0 : 1) + (check_alloc_deps_after_reorder() ? 0 : 1);
+ 
+     return failures == 0 ? 0 : 1;
+ }
