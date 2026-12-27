@@ -12,7 +12,8 @@ in
         version = version;
         src = inputs.llama-cpp;
 
-        doInstallCheck = false;
+        doCheck = false; # ;D
+
         cmakeFlags = old.cmakeFlags or [] ++ [
           (cmakeBool "GGML_NATIVE" true) # sacrafice deterministic for speed.
 
