@@ -135,3 +135,4 @@ url = "gh:topgrade-rs/topgrade"
 type = "fetch"
 group = "apps"
 patches = [ ]
+frozen = "6c8967807a0a27e01b1da238ec645aed864cd548"
