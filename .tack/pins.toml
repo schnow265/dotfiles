@@ -86,7 +86,6 @@ group = "lib"
 url = "gh:neovim/neovim"
 type = "fetch"
 group = "apps"
-#tag = "v{version}"
 patches = [
     "https://github.com/neovim/neovim/pull/43495.patch",
     "https://github.com/neovim/neovim/pull/43494.patch",
@@ -98,13 +97,17 @@ patches = [
     "https://github.com/neovim/neovim/pull/43406.patch"
 ]
 
+[inputs.neovide]
+url = "gh:neovide/neovide"
+type = "fetch"
+group = "apps"
+patches = [ ]
+
 [inputs.llama-cpp]
 url = "gh:ggml-org/llama.cpp"
 type = "fetch"
 group = "apps"
-patches = [
-
-]
+patches = [ ]
 
 [inputs.mise-linux-x64]
 url    = "https://github.com/jdx/mise/releases/download/{tag}/mise-{tag}-linux-x64.tar.gz"
