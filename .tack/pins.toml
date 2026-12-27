@@ -109,6 +109,13 @@ type = "fetch"
 group = "apps"
 patches = [ ]
 
+[inputs.topgrade]
+url = "gh:topgrade-rs/topgrade"
+type = "fetch"
+group = "apps"
+patches = [ ]
+frozen = "6c8967807a0a27e01b1da238ec645aed864cd548"
+
 [inputs.mise-linux-x64]
 url    = "https://github.com/jdx/mise/releases/download/{tag}/mise-{tag}-linux-x64.tar.gz"
 type   = "fixed"
@@ -129,10 +136,3 @@ type   = "fixed"
 unpack = "tarball"
 tag    = "v{version}"
 group  = "mise"
-
-[inputs.topgrade]
-url = "gh:topgrade-rs/topgrade"
-type = "fetch"
-group = "apps"
-patches = [ ]
-frozen = "6c8967807a0a27e01b1da238ec645aed864cd548"
