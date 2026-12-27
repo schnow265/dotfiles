@@ -1,0 +1,649 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 134a32c5a9fa83..27186c09430d86 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -153,9 +153,9 @@ set(NVIM_VERSION_PATCH 0)
+ set(NVIM_VERSION_PRERELEASE "-dev") # for package maintainers
+ 
+ # API level
+-set(NVIM_API_LEVEL 15)        # Bump this after any API/stdlib change.
++set(NVIM_API_LEVEL 16)        # Bump this after any API/stdlib change.
+ set(NVIM_API_LEVEL_COMPAT 0)  # Adjust this after a _breaking_ API change.
+-set(NVIM_API_PRERELEASE false)
++set(NVIM_API_PRERELEASE true)
+ 
+ # We _want_ assertions in RelWithDebInfo build-type.
+ if(CMAKE_C_FLAGS_RELWITHDEBINFO MATCHES DNDEBUG)
+diff --git a/build.zig b/build.zig
+index c28ba5142c865b..a72672ca136b59 100644
+--- a/build.zig
++++ b/build.zig
+@@ -13,9 +13,9 @@ const version = struct {
+     const patch = 0;
+     const prerelease = "-dev";
+ 
+-    const api_level = 15;
++    const api_level = 16;
+     const api_level_compat = 0;
+-    const api_prerelease = false;
++    const api_prerelease = true;
+ };
+ 
+ pub const SystemIntegrationOptions = packed struct {
+diff --git a/runtime/doc/api.txt b/runtime/doc/api.txt
+index c7596b3207da81..e5ea3e8970eda9 100644
+--- a/runtime/doc/api.txt
++++ b/runtime/doc/api.txt
+@@ -55,6 +55,17 @@ More endpoints can be started with |serverstart()|.
+ Note that localhost TCP sockets are generally less secure than named pipes,
+ and can lead to vulnerabilities like remote code execution.
+ 
++                                                        *$NVIM_TCP_TOKEN_FILE*
++To require a token from TCP clients, set $NVIM_TCP_TOKEN_FILE to a file path
++before starting the server: >
++    NVIM_TCP_TOKEN_FILE=~/.nvim-token nvim --listen 127.0.0.1:6666
++Nvim creates the file if it does not exist. The file must not be accessible to
++other users, else the server will not start. Clients must send the contents of
++the file via |nvim_authenticate()| before any other request. Nvim clients
++(|--server|, |sockconnect()|) do this if $NVIM_TCP_TOKEN_FILE is set.
++
++The token is sent as plain text. To connect over a network, use |remote-ssh|.
++
+ Connecting to the socket is the easiest way a programmer can test the API,
+ which can be done through any msgpack-rpc client library or full-featured
+ |api-client|. Here's a Ruby script that prints "hello world!" in the current
+@@ -597,6 +608,21 @@ nvim_ui_term_event({event}, {value})                      *nvim_ui_term_event*
+ ==============================================================================
+ Global Functions                                                  *api-global*
+ 
++nvim_authenticate({token})                               *nvim_authenticate()*
++    Authenticates the current channel, so that it can make other API calls. A
++    client must call this first if it connects via TCP to a server that
++    requires a token. |$NVIM_TCP_TOKEN_FILE|
++
++    Does nothing if the channel is already trusted.
++
++    Attributes: ~
++        |api-fast|
++        |RPC| only
++        Since: 0.14.0
++
++    Parameters: ~
++      • {token}  (`string`) Contents of the token file.
++
+ nvim_chan_send({chan}, {data})                              *nvim_chan_send()*
+     Sends raw data to channel `chan`. |channel-bytes|
+     • For a job, it writes it to the stdin of the process.
+diff --git a/runtime/doc/news.txt b/runtime/doc/news.txt
+index 1f3780ade9e16b..58b502b9d313fb 100644
+--- a/runtime/doc/news.txt
++++ b/runtime/doc/news.txt
+@@ -69,6 +69,8 @@ API
+ 
+ • Scripts can distinguish "user edits" vs "automated edits". |undotree()|
+   entries have `source` and `chan` fields which indicate what caused the change.
++• |$NVIM_TCP_TOKEN_FILE| requires TCP clients to send a token.
++  |nvim_authenticate()|
+ 
+ BUILD
+ 
+diff --git a/src/gen/util.lua b/src/gen/util.lua
+index 7c2a14a0dc3405..f1b72058c83d87 100644
+--- a/src/gen/util.lua
++++ b/src/gen/util.lua
+@@ -20,6 +20,7 @@ end
+ -- Map of api_level:version, by inspection of:
+ --    :lua= vim.mpack.decode(vim.fn.readfile('test/functional/fixtures/api_level_9.mpack','B')).version
+ M.version_level = {
++  [16] = '0.14.0',
+   [15] = '0.13.0',
+   [14] = '0.12.0',
+   [13] = '0.11.0',
+diff --git a/src/nvim/api/vim.c b/src/nvim/api/vim.c
+index ebc6510bc8004a..5029d3133a2b2c 100644
+--- a/src/nvim/api/vim.c
++++ b/src/nvim/api/vim.c
+@@ -67,6 +67,7 @@
+ #include "nvim/move.h"
+ #include "nvim/msgpack_rpc/channel.h"
+ #include "nvim/msgpack_rpc/channel_defs.h"
++#include "nvim/msgpack_rpc/server.h"
+ #include "nvim/msgpack_rpc/unpacker.h"
+ #include "nvim/normal.h"
+ #include "nvim/option.h"
+@@ -1803,6 +1804,28 @@ void nvim_chan_set(uint64_t channel_id, Integer chan, Dict(chan_set) *config, Er
+   }
+ }
+ 
++/// Authenticates the current channel, so that it can make other API calls. A client must call this
++/// first if it connects via TCP to a server that requires a token. |$NVIM_TCP_TOKEN_FILE|
++///
++/// Does nothing if the channel is already trusted.
++///
++/// @param token Contents of the token file.
++/// @param[out] err Error details, if any
++void nvim_authenticate(uint64_t channel_id, String token, Error *err)
++  FUNC_API_SINCE(16) FUNC_API_REMOTE_ONLY FUNC_API_FAST
++{
++  Channel *channel = find_channel(channel_id);
++  if (!channel || !channel->needs_auth) {
++    return;
++  }
++  VALIDATE(server_tcp_token_matches(token), "%s", "Invalid token", {
++    return;
++  });
++  channel->needs_auth = false;
++  channel->trust = true;
++  channel_event(channel, EVENT_CHANINFO);
++}
++
+ /// Records the cmdwin scratchbuf and type, or clears both when type="" / buf=0. Internal use only.
+ ///
+ /// @param type  ':', '/', '?' (first char only); empty to clear.
+diff --git a/src/nvim/channel.c b/src/nvim/channel.c
+index c57fa6763e50c5..3d9b023f97e8a5 100644
+--- a/src/nvim/channel.c
++++ b/src/nvim/channel.c
+@@ -514,6 +514,9 @@ uint64_t channel_connect(bool tcp, const char *address, bool rpc, bool trust,
+ 
+   if (rpc) {
+     rpc_start(channel);
++    if (tcp) {
++      server_tcp_token_send(channel->id);
++    }
+   } else {
+     channel->on_data = on_output;
+     callback_reader_start(&channel->on_data, "data");
+@@ -542,6 +545,10 @@ void channel_from_connection(SocketWatcher *watcher)
+   channel->stream.socket.s.internal_data = channel;
+   wstream_init(&channel->stream.socket.s, 0);
+   rstream_init(&channel->stream.socket);
++  if (watcher->stream->type == UV_TCP && server_tcp_token_required()) {
++    channel->trust = false;
++    channel->needs_auth = true;
++  }
+   rpc_start(channel);
+   channel_create_event(channel, watcher->addr);
+ }
+diff --git a/src/nvim/channel.h b/src/nvim/channel.h
+index f5d8968b02e173..3b5d9e3408f62b 100644
+--- a/src/nvim/channel.h
++++ b/src/nvim/channel.h
+@@ -38,6 +38,7 @@ struct Channel {
+   /// Trust the peer: accept its incoming RPC API calls. Should be false for an untrusted peer.
+   /// If false, only responses (and UI events) are accepted.
+   bool trust;
++  bool needs_auth;  ///< TCP client that has not sent the token. |nvim_authenticate()|
+   RpcState rpc;
+   Terminal *term;
+ 
+diff --git a/src/nvim/main.c b/src/nvim/main.c
+index 06c3842299673f..c3adec05488a0d 100644
+--- a/src/nvim/main.c
++++ b/src/nvim/main.c
+@@ -1024,6 +1024,15 @@ static void remote_request(mparm_T *params, int remote_args, char *server_addr,
+       fprintf(stderr, "%s\n", "(Unset $NVIM to skip this check)");
+       os_exit(1);
+     }
++    Error auth_err = ERROR_INIT;
++    ui_client_check_auth(chan, server_addr, &auth_err);
++    if (ERROR_SET(&auth_err)) {
++#ifdef MSWIN
++      dup2(STDOUT_FILENO, STDERR_FILENO);  // See above.
++#endif
++      fprintf(stderr, "Remote ui failed to start: %s\n", auth_err.msg);
++      os_exit(1);
++    }
+     ui_client_channel_id = chan;
+     return;
+   }
+diff --git a/src/nvim/msgpack_rpc/channel.c b/src/nvim/msgpack_rpc/channel.c
+index 598af33c4edb0d..1caffefa892f91 100644
+--- a/src/nvim/msgpack_rpc/channel.c
++++ b/src/nvim/msgpack_rpc/channel.c
+@@ -335,7 +335,9 @@ static void handle_request(Channel *channel, Unpacker *p, Array args)
+ 
+   // SECURITY: reject API calls from an untrusted peer. Else a malicious (remote) server could run
+   // arbitrary code in the local process.
+-  if (!channel->trust && p->handler.fn && p->handler.fn != handle_nvim_error_event) {
++  // Only a client we accepted may authenticate. Else a server could echo our own token back to us.
++  if (!channel->trust && p->handler.fn && p->handler.fn != handle_nvim_error_event
++      && !(channel->needs_auth && p->handler.fn == handle_nvim_authenticate)) {
+     api_set_error(&p->unpack_error, kErrorTypeException,
+                   "Rejected API call from untrusted peer: %s", p->handler.name);
+     p->handler.fn = NULL;
+@@ -505,7 +507,7 @@ static void broadcast_event(const char *name, Array args)
+   Channel *channel;
+ 
+   map_foreach_value(&channels, channel, {
+-    if (channel->is_rpc) {
++    if (channel->is_rpc && (channel->trust || !channel->needs_auth)) {
+       kv_push(chans, channel);
+     }
+   });
+diff --git a/src/nvim/msgpack_rpc/server.c b/src/nvim/msgpack_rpc/server.c
+index 5f1e96873bf11e..ba1046b288f91d 100644
+--- a/src/nvim/msgpack_rpc/server.c
++++ b/src/nvim/msgpack_rpc/server.c
+@@ -1,9 +1,12 @@
++#include <fcntl.h>
+ #include <inttypes.h>
+ #include <stdbool.h>
+ #include <stdio.h>
+ #include <string.h>
+ #include <uv.h>
+ 
++#include "nvim/api/private/defs.h"
++#include "nvim/api/private/helpers.h"
+ #include "nvim/ascii_defs.h"
+ #include "nvim/channel.h"
+ #include "nvim/eval/vars.h"
+@@ -15,7 +18,10 @@
+ #include "nvim/log.h"
+ #include "nvim/main.h"
+ #include "nvim/memory.h"
++#include "nvim/msgpack_rpc/channel.h"
+ #include "nvim/msgpack_rpc/server.h"
++#include "nvim/os/fs.h"
++#include "nvim/os/fs_defs.h"
+ #include "nvim/os/os.h"
+ #include "nvim/os/os_defs.h"
+ #include "nvim/os/stdpaths_defs.h"
+@@ -25,7 +31,13 @@
+ #define MAX_CONNECTIONS 32
+ #define ENV_LISTEN "NVIM_LISTEN_ADDRESS"  // deprecated
+ 
++#define ENV_TCP_TOKEN_FILE "NVIM_TCP_TOKEN_FILE"
++#define TOKEN_BYTES 32
++#define TOKEN_LEN (2 * TOKEN_BYTES)  // Hex-encoded.
++
+ static garray_T watchers = GA_EMPTY_INIT_VALUE;
++/// Token that TCP clients must send, or empty if not required.
++static char tcp_token[TOKEN_LEN + 1];
+ 
+ #include "msgpack_rpc/server.c.generated.h"
+ 
+@@ -152,6 +164,114 @@ bool server_owns_pipe_address(const char *address)
+   return result;
+ }
+ 
++/// Creates a token file that only the current user can access.
++static int token_create(const char *path, char *token)
++{
++  uint8_t bytes[TOKEN_BYTES];
++  int rv = uv_random(NULL, NULL, bytes, sizeof(bytes), 0, NULL);
++  if (rv != 0) {
++    return rv;
++  }
++  int fd = os_open(path, O_CREAT | O_EXCL | O_WRONLY, 0600);
++  if (fd < 0) {
++    return fd;
++  }
++  for (size_t i = 0; i < TOKEN_BYTES; i++) {
++    snprintf(token + 2 * i, TOKEN_LEN + 1 - 2 * i, "%02x", bytes[i]);
++  }
++  ptrdiff_t written = os_write(fd, token, TOKEN_LEN, false);
++  rv = os_close(fd);
++  if (written != TOKEN_LEN || rv != 0) {
++    os_remove(path);
++    token[0] = NUL;
++    return written < 0 ? (int)written : (rv != 0 ? rv : UV_EIO);
++  }
++  return 0;
++}
++
++/// Reads the token from $NVIM_TCP_TOKEN_FILE.
++///
++/// @param[out] token Buffer of size TOKEN_LEN + 1. Empty on failure, or if the env var is not set.
++/// @param create Create the file if it does not exist.
++/// @returns 0 on success (or env var is not set), or negative error code.
++static int token_read(char *token, bool create)
++{
++  token[0] = NUL;
++  char *path = os_getenv(ENV_TCP_TOKEN_FILE);
++  if (path == NULL) {
++    return 0;
++  }
++
++  int rv = 0;
++  int fd = os_open(path, O_RDONLY, 0);
++  if (fd == UV_ENOENT && create) {
++    rv = token_create(path, token);
++    goto end;
++  } else if (fd < 0) {
++    rv = fd;
++    goto end;
++  }
++
++  FileInfo info;
++  char buf[TOKEN_LEN + 2];
++  bool eof;
++  if (!os_fileinfo_fd(fd, &info)) {
++    rv = UV_EIO;
++#ifdef UNIX
++  } else if (info.stat.st_uid != getuid() || (info.stat.st_mode & 077)) {
++    rv = UV_EACCES;  // Other users can access it.
++#endif
++  } else {
++    ptrdiff_t len = os_read(fd, &eof, buf, sizeof(buf), false);
++    if (len == TOKEN_LEN + 1 && buf[TOKEN_LEN] == '\n') {
++      len--;
++    }
++    if (len == TOKEN_LEN) {
++      xmemcpyz(token, buf, TOKEN_LEN);
++    } else {
++      rv = len < 0 ? (int)len : UV_EINVAL;
++    }
++  }
++  os_close(fd);
++
++end:
++  if (rv != 0) {
++    ELOG("$" ENV_TCP_TOKEN_FILE ": %s: %s", os_strerror(rv), path);
++  }
++  xfree(path);
++  return rv;
++}
++
++/// True if TCP clients must call nvim_authenticate().
++bool server_tcp_token_required(void)
++{
++  return tcp_token[0] != NUL;
++}
++
++/// Compares `token` in constant time.
++bool server_tcp_token_matches(String token)
++{
++  if (!server_tcp_token_required() || token.size != TOKEN_LEN) {
++    return false;
++  }
++  uint8_t diff = 0;
++  for (size_t i = 0; i < TOKEN_LEN; i++) {
++    diff |= (uint8_t)(token.data[i] ^ tcp_token[i]);
++  }
++  return diff == 0;
++}
++
++/// Client: sends the token (if any) to the server at channel `id`.
++void server_tcp_token_send(uint64_t id)
++{
++  char token[TOKEN_LEN + 1];
++  if (token_read(token, false) == 0 && token[0] != NUL) {
++    MAXSIZE_TEMP_ARRAY(args, 1);
++    ADD_C(args, CSTR_AS_OBJ(token));
++    rpc_send_event(id, "nvim_authenticate", args);
++  }
++}
++
+ /// Starts listening for RPC calls.
+ ///
+ /// Socket type is decided by the format of `addr`:
+@@ -170,6 +290,13 @@ int server_start(const char *addr)
+     return 1;
+   }
+ 
++  if (!server_tcp_token_required() && socket_address_tcp_host_end(addr)) {
++    int rv = token_read(tcp_token, true);
++    if (rv < 0) {
++      return rv;
++    }
++  }
++
+   bool isname = !strstr(addr, ":") && !strstr(addr, "/") && !strstr(addr, "\\");
+   char *addr_gen = isname ? server_address_new(addr) : NULL;
+   SocketWatcher *watcher = xmalloc(sizeof(SocketWatcher));
+diff --git a/src/nvim/msgpack_rpc/server.h b/src/nvim/msgpack_rpc/server.h
+index b799619e5dbcdb..1e7c4d6d1e3295 100644
+--- a/src/nvim/msgpack_rpc/server.h
++++ b/src/nvim/msgpack_rpc/server.h
+@@ -2,5 +2,8 @@
+ 
+ #include <stdbool.h>
+ #include <stddef.h>  // IWYU pragma: keep
++#include <stdint.h>  // IWYU pragma: keep
++
++#include "nvim/api/private/defs.h"  // IWYU pragma: keep
+ 
+ #include "msgpack_rpc/server.h.generated.h"
+diff --git a/src/nvim/ui_client.c b/src/nvim/ui_client.c
+index 00db8a5b8397cc..e142788ba4d4b6 100644
+--- a/src/nvim/ui_client.c
++++ b/src/nvim/ui_client.c
+@@ -170,6 +170,20 @@ static void set_chan_addr(const char *addr)
+   rpc_send_event(ui_client_channel_id, "nvim_chan_set", args);
+ }
+ 
++/// Checks that the server at channel `id` accepts our API calls, i.e. that we are authenticated.
++/// Needed because the UI only sends notifications, so the user would not see the error.
++///
++/// @param[out] err Error from the server, if any.
++void ui_client_check_auth(uint64_t id, const char *server_addr, Error *err)
++{
++  if (socket_address_tcp_host_end(server_addr) == NULL) {
++    return;  // Only TCP servers require authentication.
++  }
++  ArenaMem res_mem = NULL;
++  rpc_send_call(id, "nvim_get_mode", (Array)ARRAY_DICT_INIT, -1, &res_mem, err);
++  arena_mem_free(res_mem);
++}
++
+ /// @param server_addr Address of the server (`--server`), or NULL if the client started it (stdio).
+ void ui_client_run(const char *server_addr)
+   FUNC_ATTR_NORETURN
+@@ -371,6 +385,11 @@ static void channel_connect_event(void **argv)
+   bool is_tcp = socket_address_tcp_host_end(server_addr) != NULL;
+   CallbackReader on_data = CALLBACK_READER_INIT;
+   uint64_t chan = channel_connect(is_tcp, server_addr, true, false, on_data, 500, &err);
++  Error auth_err = ERROR_INIT;
++  if (strequal(err, "")) {
++    ui_client_check_auth(chan, server_addr, &auth_err);
++    err = ERROR_SET(&auth_err) ? auth_err.msg : err;
++  }
+ 
+   if (!strequal(err, "")) {
+     ELOG("Cannot connect to server %.100s: %s", server_addr, err);
+diff --git a/test/client/uv_stream.lua b/test/client/uv_stream.lua
+index 5e9b405031be46..71d010ba123057 100644
+--- a/test/client/uv_stream.lua
++++ b/test/client/uv_stream.lua
+@@ -99,8 +99,15 @@ function SocketStream.connect(host, port)
+     _stream_error = nil,
+   }, SocketStream)
+   uv.tcp_connect(socket, host, port, function(err)
++    uv.stop()
+     self._stream_error = self._stream_error or err
+   end)
++  -- Wait for the connect callback, see SocketStream.open().
++  uv.run()
++  if self._stream_error then
++    close_handle(socket)
++    error(self._stream_error)
++  end
+   return self
+ end
+ 
+diff --git a/test/functional/core/server_spec.lua b/test/functional/core/server_spec.lua
+index c84bf26a55c7c2..ef17c44119f31c 100644
+--- a/test/functional/core/server_spec.lua
++++ b/test/functional/core/server_spec.lua
+@@ -1,6 +1,7 @@
+ local t = require('test.testutil')
+ local n = require('test.functional.testnvim')()
+ local Screen = require('test.functional.ui.screen')
++local tt = require('test.functional.testterm')
+ 
+ local describe, it, before_each, after_each, finally =
+   t.describe, t.it, t.before_each, t.after_each, t.finally
+@@ -164,6 +165,172 @@ describe('server', function()
+     eq({}, fn.serverlist())
+   end)
+ 
++  describe('$NVIM_TCP_TOKEN_FILE #4443', function()
++    local token_file --- @type string
++    local token --- @type string
++    local tcp_addr --- @type string
++
++    local function connect(address)
++      local session = n.connect(address)
++      finally(function()
++        session:close()
++      end)
++      return session
++    end
++
++    local function rejected(method, status, err)
++      eq(false, status)
++      matches('Rejected API call from untrusted peer: ' .. method, err[2])
++    end
++
++    before_each(function()
++      token_file = t.tmpname(false)
++      clear({ env = { NVIM_TCP_TOKEN_FILE = token_file, NVIM_LOG_FILE = testlog } })
++      tcp_addr = fn.serverstart('127.0.0.1:')
++      token = t.read_file(token_file)
++    end)
++
++    after_each(function()
++      os.remove(token_file)
++    end)
++
++    it('is created, and only accessible to the user', function()
++      matches('^' .. ('%x'):rep(64) .. '$', token)
++      if not is_os('win') then
++        eq('rw-------', fn.getfperm(token_file))
++      end
++      -- Another server uses the existing token.
++      clear({ env = { NVIM_TCP_TOKEN_FILE = token_file } })
++      fn.serverstart('127.0.0.1:')
++      eq(token, t.read_file(token_file))
++    end)
++
++    it('TCP client must authenticate', function()
++      local client = connect(tcp_addr)
++      rejected('nvim_command', client:request('nvim_command', 'let g:pwned = 1'))
++      eq(0, fn.exists('g:pwned'))
++      -- Client cannot make itself trusted.
++      rejected('nvim_chan_set', client:request('nvim_chan_set', 0, { trust = true }))
++
++      for _, bad in ipairs({ '', token:sub(2), ('0'):rep(64), token .. '0' }) do
++        local status, err = client:request('nvim_authenticate', bad)
++        eq({ false, 'Invalid token' }, { status, err[2] })
++      end
++      rejected('nvim_eval', client:request('nvim_eval', '1'))
++
++      eq(true, (client:request('nvim_authenticate', token)))
++      eq({ true, 2 }, { client:request('nvim_eval', '1 + 1') })
++
++      -- Client cannot undo an explicit trust=false.
++      local _, info = client:request('nvim_get_chan_info', 0)
++      api.nvim_chan_set(info.id, { trust = false })
++      rejected('nvim_authenticate', client:request('nvim_authenticate', token))
++    end)
++
++    it('unauthenticated client does not get broadcast events', function()
++      local client = connect(tcp_addr)
++      rejected('nvim_eval', client:request('nvim_eval', '1')) -- Wait for connection.
++      fn.rpcnotify(0, 'secret')
++      eq(true, (client:request('nvim_authenticate', token)))
++      fn.rpcnotify(0, 'public')
++      eq({ 'notification', 'public', {} }, client:next_message(1000))
++    end)
++
++    it('is not required for named pipe', function()
++      eq({ true, 2 }, { connect(fn.serverlist()[1]):request('nvim_eval', '1 + 1') })
++    end)
++
++    it('is sent by Nvim clients', function()
++      local function remote_expr(env)
++        local p = n.spawn_wait({
++          args = { '--server', tcp_addr, '--remote-expr', '1 + 1' },
++          env = env,
++        })
++        return (p:output())
++      end
++      matches('2', remote_expr({ NVIM_TCP_TOKEN_FILE = token_file }))
++      matches('Rejected API call from untrusted peer', remote_expr())
++
++      local server = n.get_session()
++      local client = n.new_session(true, { env = { NVIM_TCP_TOKEN_FILE = token_file } })
++      finally(function()
++        client:close()
++      end)
++      n.set_session(client)
++      local id = fn.sockconnect('tcp', tcp_addr, { rpc = true, trust = false })
++      local client_id = fn.rpcrequest(id, 'nvim_get_chan_info', 0).id
++      -- Server cannot use the token to control the client.
++      n.set_session(server)
++      matches(
++        'Rejected API call from untrusted peer: nvim_authenticate',
++        pcall_err(fn.rpcrequest, client_id, 'nvim_authenticate', token)
++      )
++    end)
++
++    it('works with remote UI and :restart!', function()
++      local env = { NVIM_TCP_TOKEN_FILE = token_file, NVIM_LOG_FILE = testlog }
++      local server = n.new_session(true, {
++        args_rm = { '--listen' },
++        args = { '--listen', '127.0.0.1:0', '--headless' },
++        env = env,
++      })
++      finally(function()
++        server:close()
++      end)
++      local _, addr = server:request('nvim_get_vvar', 'servername')
++      matches('^127.0.0.1:%d+$', addr)
++
++      local screen = tt.setup_child_nvim({ '--remote-ui', '--server', addr }, { env = env })
++      t.retry(nil, nil, function()
++        eq(1, #select(2, server:request('nvim_list_uis')))
++      end)
++      tt.feed_data(':echo "pid" getpid()\r')
++      screen:expect({
++        any = 'pid ' .. select(2, server:request('nvim_call_function', 'getpid', {})),
++      })
++      tt.feed_data(':restart! echo "restarted" v:servername\r')
++      -- On Windows, v:servername is a temporary address at this point.
++      local new_addr = is_os('win') and '//%./pipe/' or '127.0.0.1:%d+'
++      screen:expect({ any = 'restarted ' .. new_addr, none = vim.pesc(addr) })
++      tt.feed_data(':qall!\r')
++      tt.expect_exitcode(0)
++    end)
++
++    it('remote UI without the token shows an error', function()
++      local env = { NVIM_TCP_TOKEN_FILE = '' } -- Don't inherit it.
++      local screen = tt.setup_child_nvim(
++        { '--remote-ui', '--server', tcp_addr },
++        { env = env, cols = 100 }
++      )
++      screen:expect({ any = 'Remote ui failed to start: Rejected API call from untrusted peer' })
++      tt.expect_exitcode(1)
++    end)
++
++    it(':connect without the token shows an error', function()
++      local env = { NVIM_TCP_TOKEN_FILE = '' } -- Don't inherit it.
++      local screen = tt.setup_child_nvim({ '--clean' }, { env = env, cols = 100 })
++      screen:expect({ any = '%[No Name%]' })
++      tt.feed_data((':connect %s\r'):format(tcp_addr))
++      tt.expect_exitcode(1)
++      if not is_os('win') then -- ConPTY does not capture stderr.
++        screen:expect({ any = 'Rejected API call from untrusted peer' })
++      end
++    end)
++
++    it('server does not start if the file is unusable', function()
++      local function start(content, perm)
++        t.write_file(token_file, content)
++        assert(vim.uv.fs_chmod(token_file, perm))
++        clear({ env = { NVIM_TCP_TOKEN_FILE = token_file, NVIM_LOG_FILE = testlog } })
++        return pcall_err(fn.serverstart, '127.0.0.1:')
++      end
++      eq('Vim:Failed to start server: invalid argument', start('short', 384)) -- 0600
++      if not is_os('win') then
++        eq('Vim:Failed to start server: permission denied', start(token, 420)) -- 0644
++      end
++    end)
++  end)
++
+   it('serverlist() returns the list of servers', function()
+     clear()
+     -- There should already be at least one server.

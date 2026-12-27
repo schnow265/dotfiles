@@ -1,0 +1,1798 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -153,9 +153,9 @@
+ set(NVIM_VERSION_PRERELEASE "-dev") # for package maintainers
+ 
+ # API level
+-set(NVIM_API_LEVEL 15)        # Bump this after any API/stdlib change.
++set(NVIM_API_LEVEL 16)        # Bump this after any API/stdlib change.
+ set(NVIM_API_LEVEL_COMPAT 0)  # Adjust this after a _breaking_ API change.
+-set(NVIM_API_PRERELEASE false)
++set(NVIM_API_PRERELEASE true)
+ 
+ # We _want_ assertions in RelWithDebInfo build-type.
+ if(CMAKE_C_FLAGS_RELWITHDEBINFO MATCHES DNDEBUG)
+diff --git a/build.zig b/build.zig
+--- a/build.zig
++++ b/build.zig
+@@ -13,9 +13,9 @@
+     const patch = 0;
+     const prerelease = "-dev";
+ 
+-    const api_level = 15;
++    const api_level = 16;
+     const api_level_compat = 0;
+-    const api_prerelease = false;
++    const api_prerelease = true;
+ };
+ 
+ pub const SystemIntegrationOptions = packed struct {
+diff --git a/runtime/doc/api.txt b/runtime/doc/api.txt
+--- a/runtime/doc/api.txt
++++ b/runtime/doc/api.txt
+@@ -55,6 +55,17 @@
+ Note that localhost TCP sockets are generally less secure than named pipes,
+ and can lead to vulnerabilities like remote code execution.
+ 
++                                                        *$NVIM_TCP_TOKEN_FILE*
++To require a token from TCP clients, set $NVIM_TCP_TOKEN_FILE to a file path
++before starting the server: >
++    NVIM_TCP_TOKEN_FILE=~/.nvim-token nvim --listen 127.0.0.1:6666
++Nvim creates the file if it does not exist. The file must not be accessible to
++other users, else the server will not start. Clients must send the contents of
++the file via |nvim_authenticate()| before any other request. Nvim clients
++(|--server|, |sockconnect()|) do this if $NVIM_TCP_TOKEN_FILE is set.
++
++The token is sent as plain text. To connect over a network, use |remote-ssh|.
++
+ Connecting to the socket is the easiest way a programmer can test the API,
+ which can be done through any msgpack-rpc client library or full-featured
+ |api-client|. Here's a Ruby script that prints "hello world!" in the current
+@@ -597,6 +608,21 @@
+ ==============================================================================
+ Global Functions                                                  *api-global*
+ 
++nvim_authenticate({token})                               *nvim_authenticate()*
++    Authenticates the current channel, so that it can make other API calls. A
++    client must call this first if it connects via TCP to a server that
++    requires a token. |$NVIM_TCP_TOKEN_FILE|
++
++    Does nothing if the channel is already trusted.
++
++    Attributes: ~
++        |api-fast|
++        |RPC| only
++        Since: 0.14.0
++
++    Parameters: ~
++      • {token}  (`string`) Contents of the token file.
++
+ nvim_chan_send({chan}, {data})                              *nvim_chan_send()*
+     Sends raw data to channel `chan`. |channel-bytes|
+     • For a job, it writes it to the stdin of the process.
+diff --git a/runtime/doc/news.txt b/runtime/doc/news.txt
+--- a/runtime/doc/news.txt
++++ b/runtime/doc/news.txt
+@@ -69,6 +69,8 @@
+ 
+ • Scripts can distinguish "user edits" vs "automated edits". |undotree()|
+   entries have `source` and `chan` fields which indicate what caused the change.
++• |$NVIM_TCP_TOKEN_FILE| requires TCP clients to send a token.
++  |nvim_authenticate()|
+ 
+ BUILD
+ 
+@@ -117,6 +119,7 @@
+ • |vim.hl.range()| is faster when called many times, as it no longer switches
+   context.
+ • Diagnostic highlights update faster when editing with multiple cursors.
++• |matchparen| is faster with |treesitter-highlight| if there are many brackets.
+ 
+ PLUGINS
+ 
+diff --git a/runtime/doc/pi_paren.txt b/runtime/doc/pi_paren.txt
+--- a/runtime/doc/pi_paren.txt
++++ b/runtime/doc/pi_paren.txt
+@@ -50,6 +50,7 @@
+ in a string or comment syntax item, then matches inside string and comment
+ syntax items are ignored.  Any syntax items with "string" or "comment"
+ somewhere in their name are considered string or comment items.
++With |treesitter-highlight|, matches are found in the syntax tree if possible.
+ 
+ The search is limited to avoid a delay when moving the cursor.  The limits
+ are:
+diff --git a/runtime/lua/nvim/match.lua b/runtime/lua/nvim/match.lua
+new file mode 100644
+--- /dev/null
++++ b/runtime/lua/nvim/match.lua
+@@ -0,0 +1,116 @@
++--- Finds the other bracket of a pair. Shared by |matchparen| and |matchit|.
++
++local api, fn = vim.api, vim.fn
++
++local M = {}
++
++-- "escape" is for special items such as lispEscapeSpecial, "symbol" for lispBarSymbol.
++local skip_names = vim.regex([[\cstring\|character\|singlequote\|escape\|symbol\|comment]])
++
++--- Gets the names of the treesitter captures or syntax items at the cursor.
++---@return string
++local function names_at_cursor()
++  if vim.b.ts_highlight and vim.bo.syntax ~= 'on' then
++    return table.concat(vim.treesitter.get_captures_at_cursor(), ' ')
++  end
++  local names = vim.tbl_map(function(id)
++    return fn.synIDattr(id, 'name')
++  end, fn.synstack(fn.line('.'), fn.col('.')))
++  return table.concat(names, ' ')
++end
++
++--- Finds the other bracket in the syntax tree, where both have the same parent.
++---@param pos [integer, integer]
++---@param open string
++---@param close string
++---@return [integer, integer]?
++local function find_in_tree(pos, open, close)
++  local row, col = pos[1] - 1, pos[2]
++  local highlighter = vim.treesitter.highlighter.active[api.nvim_get_current_buf()]
++  -- Do not wait for the parser.
++  if not highlighter or not highlighter.tree:is_valid(false, { row, row + 1 }) then
++    return
++  end
++  local node = highlighter.tree:node_for_range(
++    { row, col, row, col },
++    { ignore_injections = false }
++  )
++  local parent = node and (node:type() == open or node:type() == close) and node:parent()
++  -- With syntax errors, the parser can pair the wrong brackets.
++  if not parent or parent:has_error() then
++    return
++  end
++
++  local stack = {} ---@type TSNode[]
++  for child in parent:iter_children() do
++    if child:type() == open then
++      stack[#stack + 1] = child
++    elseif child:type() == close then
++      local first = table.remove(stack)
++      local other = child == node and first or first == node and child
++      if other then
++        row, col = other:start()
++        return { row + 1, col }
++      end
++    end
++  end
++end
++
++---@class nvim.match.Opts
++---@field visible? boolean Ignore brackets that are not visible in the window.
++---@field timeout? integer Limit for the search in milliseconds.
++
++--- Gets the other bracket if there is one of 'matchpairs' at a position in the current window.
++---@param pos [integer, integer] (1,0)-indexed position
++---@param opts? nvim.match.Opts
++---@return [integer, integer]|false|nil other (1,0)-indexed position, false if there is none, or
++---nil if there is no bracket at {pos}
++function M.get(pos, opts)
++  opts = opts or {}
++  local line = fn.getline(pos[1])
++  local col = pos[2] + 1
++  if col > #line then
++    return
++  end
++  -- 'matchpairs' can have multibyte characters.
++  local char = line:sub(col, col + vim.str_utf_end(line, col))
++  for open, close in vim.bo.matchpairs:gmatch('([^:,]+):([^:,]+)') do
++    if char == open or char == close then
++      local top = opts.visible and fn.line('w0') or 1
++      local bot = opts.visible and fn.line('w$') or fn.line('$')
++      local other = find_in_tree(pos, open, close)
++      if other then
++        return other[1] >= top and other[1] <= bot and other
++      end
++
++      local view = fn.winsaveview()
++      fn.cursor(pos[1], col)
++      local names = names_at_cursor()
++      local skip = '' ---@type string|fun(): boolean
++      -- Allow matching within a string or comment when the cursor starts there.
++      if vim.g.syntax_on and not skip_names:match_str(names) then
++        skip = function()
++          return skip_names:match_str(names_at_cursor()) ~= nil
++        end
++      end
++      local ok, found = pcall(
++        fn.searchpairpos,
++        '\\V' .. open,
++        '',
++        '\\V' .. close,
++        char == open and 'W' or 'bW',
++        skip,
++        char == open and bot or top,
++        opts.timeout or 0
++      )
++      fn.winrestview(view)
++      if not ok then
++        error(found, 0)
++      end
++      -- There is no partner in a shell case statement: "case $var in foobar)".
++      return found[1] > 0 and not names:find('shSnglCase') and { found[1], found[2] - 1 }
++    end
++  end
++end
++
++return M
+diff --git a/runtime/lua/nvim/matchit.lua b/runtime/lua/nvim/matchit.lua
+new file mode 100644
+--- /dev/null
++++ b/runtime/lua/nvim/matchit.lua
+@@ -0,0 +1,207 @@
++--- Extends |%| to the words in |b:match_words|, such as `if`, `else` and `end`.
++---
++--- Not enabled by default. To use it instead of |matchit|:
++--- ```lua
++--- require('nvim.matchit').enable()
++--- ```
++
++local api, fn = vim.api, vim.fn
++local match = require('nvim.match')
++
++local M = {}
++
++--- Delimiters that are always matched, in the format of |b:match_words|.
++local default_words = [[/\*:\*/,#\s*if\%(n\=def\)\=:#\s*else\>:#\s*elif\%(n\=def\)\=\>:#\s*endif\>]]
++
++---@class (private) nvim.matchit.Group
++---@field [integer] string Patterns, the first one opens and the last one closes.
++---@field ref string Pattern for the text that "\1" in the patterns stands for.
++
++--- Replaces "\1" in a pattern, and all capture groups because their number is limited.
++---@param pattern string
++---@param value? string
++---@return string
++local function expand(pattern, value)
++  return (pattern:gsub('\\(.)', { ['('] = '\\%(', ['1'] = value }))
++end
++
++---@param patterns string[]
++---@return string
++local function any(patterns)
++  return '\\%(' .. table.concat(patterns, '\\|') .. '\\)'
++end
++
++--- Parses |b:match_words|.
++---@return nvim.matchit.Group[] groups
++---@return string all pattern for all words and brackets
++local function get_groups()
++  local words = vim.b.match_words or '' ---@type string
++  if words ~= '' and not words:find(':') then
++    words = api.nvim_eval(words)
++  end
++  local separator = [[\\\@1<!\%%(\\\\\)*\zs%s]]
++  local groups, all = {}, {} ---@type nvim.matchit.Group[], string[]
++  for _, item in ipairs(fn.split(words .. ',' .. default_words, separator:format(','))) do
++    local group = { ref = '' } ---@type nvim.matchit.Group
++    for i, pattern in ipairs(fn.split(item, separator:format(':'))) do
++      -- A single "[" is not special until patterns are combined.
++      group[i] = pattern == '[' and '\\[' or pattern:gsub('\\([,:])', '%1')
++    end
++    if #group > 1 then
++      if item:find('\\1', 1, true) then
++        -- Find the first capture group. Only escaped parentheses are special.
++        local first = group[1]
++        local marked = first:gsub('(\\%%?)%(', '%1\1'):gsub('\\%)', '\\\2')
++        local from, to = marked:find('\\%b\1\2')
++        if from and to then
++          group.ref = expand(first:sub(from, to))
++          group[1] = first:sub(1, from - 1) .. '\\1' .. first:sub(to + 1)
++        end
++      end
++      groups[#groups + 1] = group
++      for _, pattern in ipairs(group) do
++        all[#all + 1] = expand(pattern, group.ref)
++      end
++    end
++  end
++  for bracket in vim.bo.matchpairs:gmatch('[^:,]+') do
++    all[#all + 1] = '\\V' .. bracket .. '\\m'
++  end
++  return groups, any(all)
++end
++
++--- Gets the expression to ignore a match at the cursor, see |b:match_skip|.
++---@return string
++local function get_skip()
++  local spec = vim.b.match_skip or [[s:comment\|string]] ---@type string
++  local kind, pattern = spec:match('^([sStTrR]):(.*)')
++  if not kind then
++    return spec
++  end
++  local text = "synIDattr(synID(line('.'), col('.'), 1), 'name')"
++  if kind:lower() == 'r' then
++    text = "strpart(getline('.'), 0, col('.'))"
++  elseif kind:lower() == 't' or vim.b.ts_highlight and vim.bo.syntax ~= 'on' then
++    text = 'join(v:lua.vim.treesitter.get_captures_at_cursor())'
++  end
++  return ("%s %s '%s'"):format(text, kind == kind:lower() and '=~?' or '!~?', pattern)
++end
++
++--- Finds the next or previous delimiter of the group. Goes from the last one to the first one.
++---@param pos [integer, integer] (1,0)-indexed position of a delimiter
++---@param index integer
++---@param patterns string[]
++---@param dir 1|-1
++---@return [integer, integer]? target (1,0)-indexed position
++---@return integer? end_col last column of the target
++local function find_word(pos, index, patterns, dir)
++  local open, close = assert(patterns[1]), patterns[#patterns]
++  local wrap = index == (dir == 1 and #patterns or 1)
++  local middle = wrap and '' or table.concat(patterns, '\\|', 2, #patterns - 1)
++  local flags = wrap == (dir == 1) and 'bW' or 'W'
++
++  local view = fn.winsaveview()
++  api.nvim_win_set_cursor(0, pos)
++  local skip = get_skip()
++  -- Allow matching within a string or comment when the cursor starts there.
++  if skip ~= '' and fn.eval(skip) == 1 then
++    skip = ''
++  end
++  local found = fn.searchpairpos(open, middle, close, flags, skip)
++  local at = ([[\%%%dc]]):format(found[2])
++  local end_col = fn.matchend(api.nvim_get_current_line(), at .. any(patterns))
++  fn.winrestview(view)
++  if found[1] > 0 then
++    return { found[1], found[2] - 1 }, end_col - 1
++  end
++end
++
++--- Finds the delimiter that `%` or `g%` goes to.
++---@param dir 1|-1
++---@return [integer, integer]? target (1,0)-indexed position
++---@return integer? end_col last column of the target
++local function find(dir)
++  local groups, all = get_groups()
++  local case = api.nvim_eval([[get(b:, 'match_ignorecase', &ignorecase) ? '\c' : '\C']])
++  all = all .. case
++
++  -- Get the delimiter that ends after the cursor and starts closest to it, or the next one.
++  local line = api.nvim_get_current_line()
++  local lnum, col = unpack(api.nvim_win_get_cursor(0)) ---@type integer, integer
++  local around = ([[^.*\%%<%dc\zs%s\%%>%dc]]):format(col + 2, all, col + 1)
++  local found = fn.matchstrpos(line, around)
++  if found[2] < 0 then
++    found = fn.matchstrpos(line, all, col, 1)
++  end
++  local from, to = found[2], found[3] ---@type integer, integer
++  if from < 0 then
++    return
++  end
++
++  for _, group in ipairs(groups) do
++    for i, pattern in ipairs(group) do
++      local exact = expand(pattern, '\\(' .. group.ref .. '\\)')
++      local captures =
++        fn.matchlist(line, ([[\%%%dc\%%(%s\)\%%%dc]]):format(from + 1, exact, to + 1) .. case)
++      if #captures > 0 then
++        local value = group.ref
++        if pattern:find('\\1', 1, true) then
++          value = fn.escape(captures[2] or '', [=[\.*[^$~]=])
++        end
++        local patterns = {} ---@type string[]
++        for k = 1, #group do
++          patterns[k] = expand(group[k], value) .. case
++        end
++        return find_word({ lnum, from }, i, patterns, dir)
++      end
++    end
++  end
++
++  local other = match.get({ lnum, from })
++  if other then
++    return other, other[2]
++  end
++end
++
++--- Jumps to another delimiter of the first group at or after the cursor.
++---@param dir 1|-1 next or previous one
++function M.jump(dir)
++  if vim.v.count > 0 then
++    vim.cmd.normal({ vim.v.count .. '%', bang = true })
++    return
++  end
++  local target, end_col = find(dir)
++  if not target then
++    return
++  end
++
++  local cursor = api.nvim_win_get_cursor(0)
++  if api.nvim_get_mode().mode:find('^no') then
++    -- Include the whole delimiter.
++    vim.cmd.normal({ 'v', bang = true })
++    if target[1] > cursor[1] or target[1] == cursor[1] and target[2] > cursor[2] then
++      target[2] = end_col
++    end
++    api.nvim_win_set_cursor(0, target)
++  else
++    vim.cmd.normal({ "m'", bang = true })
++    api.nvim_win_set_cursor(0, target)
++    if vim.o.foldopen:find('percent') then
++      vim.cmd.normal({ 'zv', bang = true })
++    end
++  end
++end
++
++--- Maps |%| and |g%|.
++function M.enable()
++  -- Do not load the Vimscript plugin. Filetype plugins also check this.
++  vim.g.loaded_matchit = 1
++  vim.keymap.set({ 'n', 'x', 'o' }, '%', function()
++    M.jump(1)
++  end, { desc = 'Go to the next matching delimiter' })
++  vim.keymap.set({ 'n', 'x', 'o' }, 'g%', function()
++    M.jump(-1)
++  end, { desc = 'Go to the previous matching delimiter' })
++end
++
++return M
+diff --git a/runtime/lua/nvim/matchparen.lua b/runtime/lua/nvim/matchparen.lua
+--- a/runtime/lua/nvim/matchparen.lua
++++ b/runtime/lua/nvim/matchparen.lua
+@@ -1,32 +1,10 @@
+ local api = vim.api
+ local fn = vim.fn
++local match = require('nvim.match')
+ local nvim_on = require('vim._core.util').nvim_on
+ 
+ local M = {}
+ 
+-local skip_names = { 'string', 'character', 'singlequote', 'escape', 'symbol', 'comment' }
+-
+----@param text string
+----@param byte_col integer
+----@return string
+-local function char_at(text, byte_col)
+-  if byte_col > #text then
+-    return ''
+-  end
+-  return text:sub(byte_col, byte_col + vim.str_utf_end(text, byte_col))
+-end
+-
+----@param text string
+----@param byte_col integer
+----@return string
+-local function char_before(text, byte_col)
+-  local end_col = math.min(byte_col - 1, #text)
+-  if end_col < 1 then
+-    return ''
+-  end
+-  return text:sub(end_col + vim.str_utf_start(text, end_col), end_col)
+-end
+-
+ function M.enable()
+   vim.g.loaded_matchparen = 1
+ 
+@@ -73,7 +51,6 @@
+ ---@param win? integer
+ function M.highlight_matching_pair(win)
+   win = win or api.nvim_get_current_win()
+-  local buf = api.nvim_win_get_buf(win)
+ 
+   if vim.w[win].matchparen_ids == nil then
+     vim.w[win].matchparen_ids = {}
+@@ -86,194 +63,31 @@
+     return
+   end
+ 
+-  -- Get the character under the cursor and check if it's in 'matchpairs'.
+-  local cursor = api.nvim_win_get_cursor(win)
+-  local c_lnum = cursor[1]
+-  local c_col = cursor[2] + 1
+-  local before = 0
+-
+-  local text = api.nvim_buf_get_lines(buf, c_lnum - 1, c_lnum, false)[1] or ''
+-  -- Cursor columns are byte indexes,
+-  -- while 'matchpairs' entries may be multibyte characters.
+-  -- Use UTF-8 boundaries to extract the whole character around the byte column.
+-  local c_before = char_before(text, c_col)
+-  local c = char_at(text, c_col)
+-  ---@type string[]
+-  local plist = vim.split(vim.bo[buf].matchpairs, '[:,]', { trimempty = true })
+-  ---@type integer?
+-  local i = vim.iter(ipairs(plist)):find(function(_, item)
+-    return item == c
+-  end)
+-  if i == nil then
+-    -- not found, in Insert mode try character before the cursor
++  api.nvim_win_call(win, function()
+     local mode = api.nvim_get_mode().mode
+-    if c_col > 1 and (mode == 'i' or mode == 'R') then
+-      before = #c_before
+-      c = c_before
+-      i = vim.iter(ipairs(plist)):find(function(_, item)
+-        return item == c
+-      end)
+-    end
+-    if i == nil then
+-      -- not found, nothing to do
+-      return
+-    end
+-  end
++    local insert = mode == 'i' or mode == 'R'
++    -- Limit the search time to 300 msec to avoid a hang on very long lines.
++    local timeout = insert and 'matchparen_insert_timeout' or 'matchparen_timeout'
++    local opts = { visible = true, timeout = vim.b[timeout] or vim.g[timeout] }
+ 
+-  -- Figure out the arguments for searchpairpos().
+-  local flags ---@type string
+-  local c2 ---@type string
+-  if i % 2 == 1 then
+-    flags = 'nW'
+-    c2 = assert(plist[i + 1])
+-  else
+-    flags = 'nbW'
+-    c2 = c
+-    c = assert(plist[i - 1])
+-  end
+-  if c == '[' then
+-    c = [=[\[]=]
+-    c2 = [=[\]]=]
+-  end
++    local cursor = api.nvim_win_get_cursor(win)
++    local other = match.get(cursor, opts)
++    if other == nil and insert and cursor[2] > 0 then
++      -- not found, in Insert mode try character before the cursor
++      cursor[2] = cursor[2] - 1 + vim.str_utf_start(api.nvim_get_current_line(), cursor[2])
++      other = match.get(cursor, opts)
++    end
+ 
+-  -- Find the match.  When it was just before the cursor move it there for a
+-  -- moment.
+-  local save_cursor ---@type [integer, integer, integer, integer, integer]?
+-  if before > 0 then
+-    save_cursor = fn.getcurpos(win)
+-    api.nvim_win_set_cursor(win, { c_lnum, c_col - before - 1 })
+-  end
+-
+-  local skip ---@type fun(): boolean
+-  if vim.g.syntax_on == nil then
+-    skip = function()
+-      return false
+-    end
+-  elseif vim.b[buf].ts_highlight ~= nil and vim.bo[buf].syntax ~= 'on' then
+-    skip = function()
+-      for _, capture in ipairs(vim.treesitter.get_captures_at_cursor(win)) do
+-        for _, skip_name in ipairs(skip_names) do
+-          if capture:find(skip_name, 1, true) ~= nil then
+-            return true
+-          end
+-        end
++    -- If a match is found setup match highlighting.
++    if other then
++      local positions = { { other[1], other[2] + 1 } }
++      if tonumber(vim.g.matchparen_disable_cursor_hl) == 0 then
++        table.insert(positions, 1, { cursor[1], cursor[2] + 1 })
+       end
+-      return false
++      vim.w.matchparen_ids = { fn.matchaddpos('MatchParen', positions) }
++      vim.w.paren_hl_on = 1
+     end
+-  else
+-    -- do not attempt to match when the syntax item where the cursor is
+-    -- indicates there does not exist a matching parenthesis, e.g. for shells
+-    -- case statement: "case $var in foobar)"
+-    --
+-    -- add the check behind a filetype check, so it only needs to be
+-    -- evaluated for certain filetypes
+-    if vim.bo[buf].filetype == 'sh' then
+-      local pos = api.nvim_win_get_cursor(win)
+-      ---@type integer[]
+-      local stack = api.nvim_win_call(win, function()
+-        return fn.synstack(pos[1], pos[2] + 1)
+-      end)
+-      for _, id in ipairs(stack) do
+-        if fn.synIDattr(id, 'name'):lower():find('shsnglcase') ~= nil then
+-          if save_cursor ~= nil then
+-            api.nvim_win_call(win, function()
+-              fn.setpos('.', save_cursor)
+-            end)
+-          end
+-          return
+-        end
+-      end
+-    end
+-    -- Build an expression that detects whether the current cursor position is
+-    -- in certain syntax types (string, comment, etc.), for use as
+-    -- searchpairpos()'s skip argument.
+-    -- We match "escape" for special items, such as lispEscapeSpecial, and
+-    -- match "symbol" for lispBarSymbol.
+-    skip = function()
+-      local pos = api.nvim_win_get_cursor(win)
+-      for _, id in ipairs(fn.synstack(pos[1], pos[2] + 1)) do
+-        local name = fn.synIDattr(id, 'name'):lower()
+-        for _, skip_name in ipairs(skip_names) do
+-          if name:find(skip_name, 1, true) ~= nil then
+-            return true
+-          end
+-        end
+-      end
+-      return false
+-    end
+-  end
+-  -- Allow matching within a string or comment when the cursor starts there.
+-  if vim.g.syntax_on ~= nil and api.nvim_win_call(win, skip) then
+-    skip = function()
+-      return false
+-    end
+-  end
+-
+-  -- Limit the search to lines visible in the window.
+-  ---@type integer, integer
+-  local stoplinetop, stoplinebottom = unpack(api.nvim_win_call(win, function()
+-    return { fn.line('w0'), fn.line('w$') }
+-  end))
+-  local stopline ---@type integer
+-  if i % 2 == 1 then
+-    stopline = stoplinebottom
+-  else
+-    stopline = stoplinetop
+-  end
+-
+-  -- Limit the search time to 300 msec to avoid a hang on very long lines.
+-  local timeout ---@type integer
+-  local mode = api.nvim_get_mode().mode
+-  if mode == 'i' or mode == 'R' then
+-    timeout = vim.b[buf].matchparen_insert_timeout or vim.g.matchparen_insert_timeout
+-  else
+-    timeout = vim.b[buf].matchparen_timeout or vim.g.matchparen_timeout
+-  end
+-
+-  ---@type boolean, [integer, integer]|string
+-  local ok, match = pcall(api.nvim_win_call, win, function()
+-    return fn.searchpairpos(c, '', c2, flags, skip, stopline, timeout)
+   end)
+-  if not ok then ---@cast match string
+-    if save_cursor ~= nil then
+-      api.nvim_win_call(win, function()
+-        fn.setpos('.', save_cursor)
+-      end)
+-    end
+-    error(match)
+-  end ---@cast match [integer, integer]
+-  if save_cursor ~= nil then
+-    api.nvim_win_call(win, function()
+-      fn.setpos('.', save_cursor)
+-    end)
+-  end
+-
+-  local m_lnum = match[1]
+-  local m_col = match[2]
+-
+-  -- If a match is found setup match highlighting.
+-  if m_lnum > 0 and m_lnum >= stoplinetop and m_lnum <= stoplinebottom then
+-    local ids = vim.w[win].matchparen_ids
+-    if tonumber(vim.g.matchparen_disable_cursor_hl) == 0 then
+-      table.insert(
+-        ids,
+-        fn.matchaddpos(
+-          'MatchParen',
+-          { { c_lnum, c_col - before }, { m_lnum, m_col } },
+-          10,
+-          -1,
+-          { window = win }
+-        )
+-      )
+-    else
+-      table.insert(
+-        ids,
+-        fn.matchaddpos('MatchParen', { { m_lnum, m_col } }, 10, -1, { window = win })
+-      )
+-    end
+-    vim.w[win].matchparen_ids = ids
+-    vim.w[win].paren_hl_on = 1
+-  end
+ end
+ 
+ ---@param win? integer
+diff --git a/runtime/lua/vim/_core/ui2.lua b/runtime/lua/vim/_core/ui2.lua
+--- a/runtime/lua/vim/_core/ui2.lua
++++ b/runtime/lua/vim/_core/ui2.lua
+@@ -144,7 +144,7 @@
+ 
+       if type == 'pager' then
+         -- Close pager with `q`, same as `checkhealth`
+-        api.nvim_buf_set_keymap(M.bufs.pager, 'n', 'q', '<Cmd>wincmd c<CR>')
++        api.nvim_buf_set_keymap(M.bufs.pager, 'n', 'q', '<Cmd>wincmd c<CR>', { nowait = true })
+       elseif M.msg[type] then
+         M.msg[type].prev_msg = '' -- Will no longer be visible.
+       end
+diff --git a/runtime/lua/vim/filetype.lua b/runtime/lua/vim/filetype.lua
+--- a/runtime/lua/vim/filetype.lua
++++ b/runtime/lua/vim/filetype.lua
+@@ -2906,7 +2906,7 @@
+     -- Ignored extension
+     ['~$'] = function(path, bufnr)
+       local short = path:gsub('~+$', '', 1)
+-      if path ~= short and short ~= '' then
++      if path ~= short and short ~= '' and short:sub(-1) ~= '/' then
+         return M.match({ buf = bufnr, filename = fn.fnameescape(short) })
+       end
+     end,
+diff --git a/runtime/lua/vim/lsp/completion.lua b/runtime/lua/vim/lsp/completion.lua
+--- a/runtime/lua/vim/lsp/completion.lua
++++ b/runtime/lua/vim/lsp/completion.lua
+@@ -74,6 +74,8 @@
+ --- @class vim.lsp.completion.Context
+ local Context = {
+   cursor = nil, --- @type [integer, integer]?
++  line = '', -- cursor line when the menu was shown
++  word_col = 0, -- where items without an edit range start
+   last_request_time = nil, --- @type integer?
+   pending_requests = {}, --- @type function[]
+   isIncomplete = false,
+@@ -997,24 +999,21 @@
+   local position_encoding = client.offset_encoding or 'utf-16'
+   local resolve_provider = completion_options(client, bufnr).resolveProvider
+ 
+-  -- Keep reference to avoid race where completion/resolve response arrives after on_insert_leave
+-  -- and Context.cursor got cleared before clear_word() gets called
+-  local context_cursor = assert(Context.cursor)
+-
+   local function clear_word()
+     if not expand_snippet then
+       return nil
+     end
+ 
+-    -- Remove the already inserted word.
+-    api.nvim_buf_set_text(
+-      bufnr,
+-      context_cursor[1] - 1,
+-      context_cursor[2] - 1,
+-      cursor_row,
+-      cursor_col,
+-      { '' }
+-    )
++    -- The snippet replaces the item's own range, which may not start at the menu column.
++    local cursor = assert(Context.cursor)
++    local line, lnum, col = Context.line, cursor[1] - 1, cursor[2] - 1
++    local char = edit_start_char(completion_item, lnum)
++    local start = char and vim.str_byteindex(line, position_encoding, char, false)
++      or Context.word_col
++    -- Remove the inserted word, keeping the text in front of the range.
++    local keep = { line:sub(col + 1, start) }
++    api.nvim_buf_set_text(bufnr, lnum, math.min(col, start), cursor_row, cursor_col, keep)
++    api.nvim_win_set_cursor(0, { cursor[1], start })
+   end
+ 
+   local function exec_command()
+@@ -1191,6 +1190,7 @@
+ 
+     local start_col = (server_start_boundary or word_boundary) + 1
+     Context.cursor = { cursor_row, start_col }
++    Context.line, Context.word_col = line, word_boundary
+     if #matches > 0 and has_completeopt('popup') then
+       local group = get_augroup(bufnr)
+       if #api.nvim_get_autocmds({ buf = bufnr, event = 'CompleteChanged', group = group }) == 0 then
+diff --git a/src/gen/util.lua b/src/gen/util.lua
+--- a/src/gen/util.lua
++++ b/src/gen/util.lua
+@@ -20,6 +20,7 @@
+ -- Map of api_level:version, by inspection of:
+ --    :lua= vim.mpack.decode(vim.fn.readfile('test/functional/fixtures/api_level_9.mpack','B')).version
+ M.version_level = {
++  [16] = '0.14.0',
+   [15] = '0.13.0',
+   [14] = '0.12.0',
+   [13] = '0.11.0',
+diff --git a/src/nvim/api/vim.c b/src/nvim/api/vim.c
+--- a/src/nvim/api/vim.c
++++ b/src/nvim/api/vim.c
+@@ -67,6 +67,7 @@
+ #include "nvim/move.h"
+ #include "nvim/msgpack_rpc/channel.h"
+ #include "nvim/msgpack_rpc/channel_defs.h"
++#include "nvim/msgpack_rpc/server.h"
+ #include "nvim/msgpack_rpc/unpacker.h"
+ #include "nvim/normal.h"
+ #include "nvim/option.h"
+@@ -1803,6 +1804,28 @@
+   }
+ }
+ 
++/// Authenticates the current channel, so that it can make other API calls. A client must call this
++/// first if it connects via TCP to a server that requires a token. |$NVIM_TCP_TOKEN_FILE|
++///
++/// Does nothing if the channel is already trusted.
++///
++/// @param token Contents of the token file.
++/// @param[out] err Error details, if any
++void nvim_authenticate(uint64_t channel_id, String token, Error *err)
++  FUNC_API_SINCE(16) FUNC_API_REMOTE_ONLY FUNC_API_FAST
++{
++  Channel *channel = find_channel(channel_id);
++  if (!channel || !channel->needs_auth) {
++    return;
++  }
++  VALIDATE(server_tcp_token_matches(token), "%s", "Invalid token", {
++    return;
++  });
++  channel->needs_auth = false;
++  channel->trust = true;
++  channel_event(channel, EVENT_CHANINFO);
++}
++
+ /// Records the cmdwin scratchbuf and type, or clears both when type="" / buf=0. Internal use only.
+ ///
+ /// @param type  ':', '/', '?' (first char only); empty to clear.
+diff --git a/src/nvim/channel.c b/src/nvim/channel.c
+--- a/src/nvim/channel.c
++++ b/src/nvim/channel.c
+@@ -514,6 +514,9 @@
+ 
+   if (rpc) {
+     rpc_start(channel);
++    if (tcp) {
++      server_tcp_token_send(channel->id);
++    }
+   } else {
+     channel->on_data = on_output;
+     callback_reader_start(&channel->on_data, "data");
+@@ -542,6 +545,10 @@
+   channel->stream.socket.s.internal_data = channel;
+   wstream_init(&channel->stream.socket.s, 0);
+   rstream_init(&channel->stream.socket);
++  if (watcher->stream->type == UV_TCP && server_tcp_token_required()) {
++    channel->trust = false;
++    channel->needs_auth = true;
++  }
+   rpc_start(channel);
+   channel_create_event(channel, watcher->addr);
+ }
+diff --git a/src/nvim/channel.h b/src/nvim/channel.h
+--- a/src/nvim/channel.h
++++ b/src/nvim/channel.h
+@@ -38,6 +38,7 @@
+   /// Trust the peer: accept its incoming RPC API calls. Should be false for an untrusted peer.
+   /// If false, only responses (and UI events) are accepted.
+   bool trust;
++  bool needs_auth;  ///< TCP client that has not sent the token. |nvim_authenticate()|
+   RpcState rpc;
+   Terminal *term;
+ 
+diff --git a/src/nvim/ex_docmd.c b/src/nvim/ex_docmd.c
+--- a/src/nvim/ex_docmd.c
++++ b/src/nvim/ex_docmd.c
+@@ -7517,9 +7517,10 @@
+ static void back_to_current_window(win_T *curwin_save)
+ {
+   if (curwin != curwin_save && win_valid(curwin_save)) {
+-    // Return cursor to where we were
++    // Return cursor to where we were without letting 'splitkeep' move it.
+     validate_cursor(curwin);
+     redraw_later(curwin, UPD_VALID);
++    curwin_save->w_do_win_fix_cursor = false;
+     win_enter(curwin_save, true);
+   }
+   g_do_tagpreview = 0;
+diff --git a/src/nvim/main.c b/src/nvim/main.c
+--- a/src/nvim/main.c
++++ b/src/nvim/main.c
+@@ -1024,6 +1024,15 @@
+       fprintf(stderr, "%s\n", "(Unset $NVIM to skip this check)");
+       os_exit(1);
+     }
++    Error auth_err = ERROR_INIT;
++    ui_client_check_auth(chan, server_addr, &auth_err);
++    if (ERROR_SET(&auth_err)) {
++#ifdef MSWIN
++      dup2(STDOUT_FILENO, STDERR_FILENO);  // See above.
++#endif
++      fprintf(stderr, "Remote ui failed to start: %s\n", auth_err.msg);
++      os_exit(1);
++    }
+     ui_client_channel_id = chan;
+     return;
+   }
+diff --git a/src/nvim/msgpack_rpc/channel.c b/src/nvim/msgpack_rpc/channel.c
+--- a/src/nvim/msgpack_rpc/channel.c
++++ b/src/nvim/msgpack_rpc/channel.c
+@@ -335,7 +335,9 @@
+ 
+   // SECURITY: reject API calls from an untrusted peer. Else a malicious (remote) server could run
+   // arbitrary code in the local process.
+-  if (!channel->trust && p->handler.fn && p->handler.fn != handle_nvim_error_event) {
++  // Only a client we accepted may authenticate. Else a server could echo our own token back to us.
++  if (!channel->trust && p->handler.fn && p->handler.fn != handle_nvim_error_event
++      && !(channel->needs_auth && p->handler.fn == handle_nvim_authenticate)) {
+     api_set_error(&p->unpack_error, kErrorTypeException,
+                   "Rejected API call from untrusted peer: %s", p->handler.name);
+     p->handler.fn = NULL;
+@@ -505,7 +507,7 @@
+   Channel *channel;
+ 
+   map_foreach_value(&channels, channel, {
+-    if (channel->is_rpc) {
++    if (channel->is_rpc && (channel->trust || !channel->needs_auth)) {
+       kv_push(chans, channel);
+     }
+   });
+diff --git a/src/nvim/msgpack_rpc/server.c b/src/nvim/msgpack_rpc/server.c
+--- a/src/nvim/msgpack_rpc/server.c
++++ b/src/nvim/msgpack_rpc/server.c
+@@ -1,3 +1,4 @@
++#include <fcntl.h>
+ #include <inttypes.h>
+ #include <stdbool.h>
+ #include <stdio.h>
+@@ -4,6 +5,8 @@
+ #include <string.h>
+ #include <uv.h>
+ 
++#include "nvim/api/private/defs.h"
++#include "nvim/api/private/helpers.h"
+ #include "nvim/ascii_defs.h"
+ #include "nvim/channel.h"
+ #include "nvim/eval/vars.h"
+@@ -15,7 +18,10 @@
+ #include "nvim/log.h"
+ #include "nvim/main.h"
+ #include "nvim/memory.h"
++#include "nvim/msgpack_rpc/channel.h"
+ #include "nvim/msgpack_rpc/server.h"
++#include "nvim/os/fs.h"
++#include "nvim/os/fs_defs.h"
+ #include "nvim/os/os.h"
+ #include "nvim/os/os_defs.h"
+ #include "nvim/os/stdpaths_defs.h"
+@@ -25,7 +31,13 @@
+ #define MAX_CONNECTIONS 32
+ #define ENV_LISTEN "NVIM_LISTEN_ADDRESS"  // deprecated
+ 
++#define ENV_TCP_TOKEN_FILE "NVIM_TCP_TOKEN_FILE"
++#define TOKEN_BYTES 32
++#define TOKEN_LEN (2 * TOKEN_BYTES)  // Hex-encoded.
++
+ static garray_T watchers = GA_EMPTY_INIT_VALUE;
++/// Token that TCP clients must send, or empty if not required.
++static char tcp_token[TOKEN_LEN + 1];
+ 
+ #include "msgpack_rpc/server.c.generated.h"
+ 
+@@ -152,6 +164,114 @@
+   return result;
+ }
+ 
++/// Creates a token file that only the current user can access.
++static int token_create(const char *path, char *token)
++{
++  uint8_t bytes[TOKEN_BYTES];
++  int rv = uv_random(NULL, NULL, bytes, sizeof(bytes), 0, NULL);
++  if (rv != 0) {
++    return rv;
++  }
++  int fd = os_open(path, O_CREAT | O_EXCL | O_WRONLY, 0600);
++  if (fd < 0) {
++    return fd;
++  }
++  for (size_t i = 0; i < TOKEN_BYTES; i++) {
++    snprintf(token + 2 * i, TOKEN_LEN + 1 - 2 * i, "%02x", bytes[i]);
++  }
++  ptrdiff_t written = os_write(fd, token, TOKEN_LEN, false);
++  rv = os_close(fd);
++  if (written != TOKEN_LEN || rv != 0) {
++    os_remove(path);
++    token[0] = NUL;
++    return written < 0 ? (int)written : (rv != 0 ? rv : UV_EIO);
++  }
++  return 0;
++}
++
++/// Reads the token from $NVIM_TCP_TOKEN_FILE.
++///
++/// @param[out] token Buffer of size TOKEN_LEN + 1. Empty on failure, or if the env var is not set.
++/// @param create Create the file if it does not exist.
++/// @returns 0 on success (or env var is not set), or negative error code.
++static int token_read(char *token, bool create)
++{
++  token[0] = NUL;
++  char *path = os_getenv(ENV_TCP_TOKEN_FILE);
++  if (path == NULL) {
++    return 0;
++  }
++
++  int rv = 0;
++  int fd = os_open(path, O_RDONLY, 0);
++  if (fd == UV_ENOENT && create) {
++    rv = token_create(path, token);
++    goto end;
++  } else if (fd < 0) {
++    rv = fd;
++    goto end;
++  }
++
++  FileInfo info;
++  char buf[TOKEN_LEN + 2];
++  bool eof;
++  if (!os_fileinfo_fd(fd, &info)) {
++    rv = UV_EIO;
++#ifdef UNIX
++  } else if (info.stat.st_uid != getuid() || (info.stat.st_mode & 077)) {
++    rv = UV_EACCES;  // Other users can access it.
++#endif
++  } else {
++    ptrdiff_t len = os_read(fd, &eof, buf, sizeof(buf), false);
++    if (len == TOKEN_LEN + 1 && buf[TOKEN_LEN] == '\n') {
++      len--;
++    }
++    if (len == TOKEN_LEN) {
++      xmemcpyz(token, buf, TOKEN_LEN);
++    } else {
++      rv = len < 0 ? (int)len : UV_EINVAL;
++    }
++  }
++  os_close(fd);
++
++end:
++  if (rv != 0) {
++    ELOG("$" ENV_TCP_TOKEN_FILE ": %s: %s", os_strerror(rv), path);
++  }
++  xfree(path);
++  return rv;
++}
++
++/// True if TCP clients must call nvim_authenticate().
++bool server_tcp_token_required(void)
++{
++  return tcp_token[0] != NUL;
++}
++
++/// Compares `token` in constant time.
++bool server_tcp_token_matches(String token)
++{
++  if (!server_tcp_token_required() || token.size != TOKEN_LEN) {
++    return false;
++  }
++  uint8_t diff = 0;
++  for (size_t i = 0; i < TOKEN_LEN; i++) {
++    diff |= (uint8_t)(token.data[i] ^ tcp_token[i]);
++  }
++  return diff == 0;
++}
++
++/// Client: sends the token (if any) to the server at channel `id`.
++void server_tcp_token_send(uint64_t id)
++{
++  char token[TOKEN_LEN + 1];
++  if (token_read(token, false) == 0 && token[0] != NUL) {
++    MAXSIZE_TEMP_ARRAY(args, 1);
++    ADD_C(args, CSTR_AS_OBJ(token));
++    rpc_send_event(id, "nvim_authenticate", args);
++  }
++}
++
+ /// Starts listening for RPC calls.
+ ///
+ /// Socket type is decided by the format of `addr`:
+@@ -170,6 +290,13 @@
+     return 1;
+   }
+ 
++  if (!server_tcp_token_required() && socket_address_tcp_host_end(addr)) {
++    int rv = token_read(tcp_token, true);
++    if (rv < 0) {
++      return rv;
++    }
++  }
++
+   bool isname = !strstr(addr, ":") && !strstr(addr, "/") && !strstr(addr, "\\");
+   char *addr_gen = isname ? server_address_new(addr) : NULL;
+   SocketWatcher *watcher = xmalloc(sizeof(SocketWatcher));
+diff --git a/src/nvim/msgpack_rpc/server.h b/src/nvim/msgpack_rpc/server.h
+--- a/src/nvim/msgpack_rpc/server.h
++++ b/src/nvim/msgpack_rpc/server.h
+@@ -2,5 +2,8 @@
+ 
+ #include <stdbool.h>
+ #include <stddef.h>  // IWYU pragma: keep
++#include <stdint.h>  // IWYU pragma: keep
++
++#include "nvim/api/private/defs.h"  // IWYU pragma: keep
+ 
+ #include "msgpack_rpc/server.h.generated.h"
+diff --git a/src/nvim/quickfix.c b/src/nvim/quickfix.c
+--- a/src/nvim/quickfix.c
++++ b/src/nvim/quickfix.c
+@@ -3366,7 +3366,15 @@
+ 
+   if (retval != OK) {
+     if (opened_window) {
++      const unsigned save_qfid = qi != NULL ? qf_get_curlist(qi)->qf_id : 0;
++      const int save_changedtick = qi != NULL ? qf_get_curlist(qi)->qf_changedtick : 0;
+       win_close(curwin, true, false);          // Close opened window
++      // Autocommands may have changed or freed the list, then don't use the entries.
++      if (qi != NULL && (qf_get_curlist(qi)->qf_id != save_qfid
++                         || qf_get_curlist(qi)->qf_changedtick != save_changedtick)) {
++        qi = NULL;
++        qf_ptr = NULL;
++      }
+     }
+     if (qf_ptr != NULL && qf_ptr->qf_fnum != 0) {
+       // Couldn't open file, so put index back where it was.  This could
+diff --git a/src/nvim/search.c b/src/nvim/search.c
+--- a/src/nvim/search.c
++++ b/src/nvim/search.c
+@@ -3436,9 +3436,10 @@
+ 
+         if (l_g_do_tagpreview != 0
+             && curwin != curwin_save && win_valid(curwin_save)) {
+-          // Return cursor to where we were
++          // Return cursor to where we were without letting 'splitkeep' move it.
+           validate_cursor(curwin);
+           redraw_later(curwin, UPD_VALID);
++          curwin_save->w_do_win_fix_cursor = false;
+           win_enter(curwin_save, true);
+         }
+         break;
+diff --git a/src/nvim/tag.c b/src/nvim/tag.c
+--- a/src/nvim/tag.c
++++ b/src/nvim/tag.c
+@@ -2907,9 +2907,10 @@
+ 
+     if (l_g_do_tagpreview != 0
+         && curwin != curwin_save && win_valid(curwin_save)) {
+-      // Return cursor to where we were
++      // Return cursor to where we were without letting 'splitkeep' move it.
+       validate_cursor(curwin);
+       redraw_later(curwin, UPD_VALID);
++      curwin_save->w_do_win_fix_cursor = false;
+       win_enter(curwin_save, true);
+     }
+ 
+diff --git a/src/nvim/terminal.c b/src/nvim/terminal.c
+--- a/src/nvim/terminal.c
++++ b/src/nvim/terminal.c
+@@ -1237,9 +1237,17 @@
+     break;
+ 
+   case K_EVENT:
+-    // We cannot let an event free the terminal yet. It is still needed.
++  case K_COMMAND:
++  case K_LUA:
++    // We cannot let an event or mapping free the terminal yet. It is still needed.
+     s->term->refcount++;
+-    state_handle_k_event(false);
++    if (mod_key == K_EVENT) {
++      state_handle_k_event(false);
++    } else if (mod_key == K_COMMAND) {
++      do_cmdline(NULL, getcmdkeycmd, NULL, 0);
++    } else {
++      map_execute_lua(false, false);
++    }
+     s->term->refcount--;
+     if (s->term->buf_handle == 0) {
+       s->close = true;
+@@ -1246,14 +1254,6 @@
+     }
+     break;
+ 
+-  case K_COMMAND:
+-    do_cmdline(NULL, getcmdkeycmd, NULL, 0);
+-    break;
+-
+-  case K_LUA:
+-    map_execute_lua(false, false);
+-    break;
+-
+   case K_IGNORE:
+   case K_NOP:
+     // Do not interrupt a Ctrl-\ sequence or close a finished terminal.
+diff --git a/src/nvim/ui_client.c b/src/nvim/ui_client.c
+--- a/src/nvim/ui_client.c
++++ b/src/nvim/ui_client.c
+@@ -170,6 +170,20 @@
+   rpc_send_event(ui_client_channel_id, "nvim_chan_set", args);
+ }
+ 
++/// Checks that the server at channel `id` accepts our API calls, i.e. that we are authenticated.
++/// Needed because the UI only sends notifications, so the user would not see the error.
++///
++/// @param[out] err Error from the server, if any.
++void ui_client_check_auth(uint64_t id, const char *server_addr, Error *err)
++{
++  if (socket_address_tcp_host_end(server_addr) == NULL) {
++    return;  // Only TCP servers require authentication.
++  }
++  ArenaMem res_mem = NULL;
++  rpc_send_call(id, "nvim_get_mode", (Array)ARRAY_DICT_INIT, -1, &res_mem, err);
++  arena_mem_free(res_mem);
++}
++
+ /// @param server_addr Address of the server (`--server`), or NULL if the client started it (stdio).
+ void ui_client_run(const char *server_addr)
+   FUNC_ATTR_NORETURN
+@@ -371,6 +385,11 @@
+   bool is_tcp = socket_address_tcp_host_end(server_addr) != NULL;
+   CallbackReader on_data = CALLBACK_READER_INIT;
+   uint64_t chan = channel_connect(is_tcp, server_addr, true, false, on_data, 500, &err);
++  Error auth_err = ERROR_INIT;
++  if (strequal(err, "")) {
++    ui_client_check_auth(chan, server_addr, &auth_err);
++    err = ERROR_SET(&auth_err) ? auth_err.msg : err;
++  }
+ 
+   if (!strequal(err, "")) {
+     ELOG("Cannot connect to server %.100s: %s", server_addr, err);
+diff --git a/test/client/uv_stream.lua b/test/client/uv_stream.lua
+--- a/test/client/uv_stream.lua
++++ b/test/client/uv_stream.lua
+@@ -99,8 +99,15 @@
+     _stream_error = nil,
+   }, SocketStream)
+   uv.tcp_connect(socket, host, port, function(err)
++    uv.stop()
+     self._stream_error = self._stream_error or err
+   end)
++  -- Wait for the connect callback, see SocketStream.open().
++  uv.run()
++  if self._stream_error then
++    close_handle(socket)
++    error(self._stream_error)
++  end
+   return self
+ end
+ 
+diff --git a/test/functional/core/server_spec.lua b/test/functional/core/server_spec.lua
+--- a/test/functional/core/server_spec.lua
++++ b/test/functional/core/server_spec.lua
+@@ -1,6 +1,7 @@
+ local t = require('test.testutil')
+ local n = require('test.functional.testnvim')()
+ local Screen = require('test.functional.ui.screen')
++local tt = require('test.functional.testterm')
+ 
+ local describe, it, before_each, after_each, finally =
+   t.describe, t.it, t.before_each, t.after_each, t.finally
+@@ -164,6 +165,172 @@
+     eq({}, fn.serverlist())
+   end)
+ 
++  describe('$NVIM_TCP_TOKEN_FILE #4443', function()
++    local token_file --- @type string
++    local token --- @type string
++    local tcp_addr --- @type string
++
++    local function connect(address)
++      local session = n.connect(address)
++      finally(function()
++        session:close()
++      end)
++      return session
++    end
++
++    local function rejected(method, status, err)
++      eq(false, status)
++      matches('Rejected API call from untrusted peer: ' .. method, err[2])
++    end
++
++    before_each(function()
++      token_file = t.tmpname(false)
++      clear({ env = { NVIM_TCP_TOKEN_FILE = token_file, NVIM_LOG_FILE = testlog } })
++      tcp_addr = fn.serverstart('127.0.0.1:')
++      token = t.read_file(token_file)
++    end)
++
++    after_each(function()
++      os.remove(token_file)
++    end)
++
++    it('is created, and only accessible to the user', function()
++      matches('^' .. ('%x'):rep(64) .. '$', token)
++      if not is_os('win') then
++        eq('rw-------', fn.getfperm(token_file))
++      end
++      -- Another server uses the existing token.
++      clear({ env = { NVIM_TCP_TOKEN_FILE = token_file } })
++      fn.serverstart('127.0.0.1:')
++      eq(token, t.read_file(token_file))
++    end)
++
++    it('TCP client must authenticate', function()
++      local client = connect(tcp_addr)
++      rejected('nvim_command', client:request('nvim_command', 'let g:pwned = 1'))
++      eq(0, fn.exists('g:pwned'))
++      -- Client cannot make itself trusted.
++      rejected('nvim_chan_set', client:request('nvim_chan_set', 0, { trust = true }))
++
++      for _, bad in ipairs({ '', token:sub(2), ('0'):rep(64), token .. '0' }) do
++        local status, err = client:request('nvim_authenticate', bad)
++        eq({ false, 'Invalid token' }, { status, err[2] })
++      end
++      rejected('nvim_eval', client:request('nvim_eval', '1'))
++
++      eq(true, (client:request('nvim_authenticate', token)))
++      eq({ true, 2 }, { client:request('nvim_eval', '1 + 1') })
++
++      -- Client cannot undo an explicit trust=false.
++      local _, info = client:request('nvim_get_chan_info', 0)
++      api.nvim_chan_set(info.id, { trust = false })
++      rejected('nvim_authenticate', client:request('nvim_authenticate', token))
++    end)
++
++    it('unauthenticated client does not get broadcast events', function()
++      local client = connect(tcp_addr)
++      rejected('nvim_eval', client:request('nvim_eval', '1')) -- Wait for connection.
++      fn.rpcnotify(0, 'secret')
++      eq(true, (client:request('nvim_authenticate', token)))
++      fn.rpcnotify(0, 'public')
++      eq({ 'notification', 'public', {} }, client:next_message(1000))
++    end)
++
++    it('is not required for named pipe', function()
++      eq({ true, 2 }, { connect(fn.serverlist()[1]):request('nvim_eval', '1 + 1') })
++    end)
++
++    it('is sent by Nvim clients', function()
++      local function remote_expr(env)
++        local p = n.spawn_wait({
++          args = { '--server', tcp_addr, '--remote-expr', '1 + 1' },
++          env = env,
++        })
++        return (p:output())
++      end
++      matches('2', remote_expr({ NVIM_TCP_TOKEN_FILE = token_file }))
++      matches('Rejected API call from untrusted peer', remote_expr())
++
++      local server = n.get_session()
++      local client = n.new_session(true, { env = { NVIM_TCP_TOKEN_FILE = token_file } })
++      finally(function()
++        client:close()
++      end)
++      n.set_session(client)
++      local id = fn.sockconnect('tcp', tcp_addr, { rpc = true, trust = false })
++      local client_id = fn.rpcrequest(id, 'nvim_get_chan_info', 0).id
++      -- Server cannot use the token to control the client.
++      n.set_session(server)
++      matches(
++        'Rejected API call from untrusted peer: nvim_authenticate',
++        pcall_err(fn.rpcrequest, client_id, 'nvim_authenticate', token)
++      )
++    end)
++
++    it('works with remote UI and :restart!', function()
++      local env = { NVIM_TCP_TOKEN_FILE = token_file, NVIM_LOG_FILE = testlog }
++      local server = n.new_session(true, {
++        args_rm = { '--listen' },
++        args = { '--listen', '127.0.0.1:0', '--headless' },
++        env = env,
++      })
++      finally(function()
++        server:close()
++      end)
++      local _, addr = server:request('nvim_get_vvar', 'servername')
++      matches('^127.0.0.1:%d+$', addr)
++
++      local screen = tt.setup_child_nvim({ '--remote-ui', '--server', addr }, { env = env })
++      t.retry(nil, nil, function()
++        eq(1, #select(2, server:request('nvim_list_uis')))
++      end)
++      tt.feed_data(':echo "pid" getpid()\r')
++      screen:expect({
++        any = 'pid ' .. select(2, server:request('nvim_call_function', 'getpid', {})),
++      })
++      tt.feed_data(':restart! echo "restarted" v:servername\r')
++      -- On Windows, v:servername is a temporary address at this point.
++      local new_addr = is_os('win') and '//%./pipe/' or '127.0.0.1:%d+'
++      screen:expect({ any = 'restarted ' .. new_addr, none = vim.pesc(addr) })
++      tt.feed_data(':qall!\r')
++      tt.expect_exitcode(0)
++    end)
++
++    it('remote UI without the token shows an error', function()
++      local env = { NVIM_TCP_TOKEN_FILE = '' } -- Don't inherit it.
++      local screen = tt.setup_child_nvim(
++        { '--remote-ui', '--server', tcp_addr },
++        { env = env, cols = 100 }
++      )
++      screen:expect({ any = 'Remote ui failed to start: Rejected API call from untrusted peer' })
++      tt.expect_exitcode(1)
++    end)
++
++    it(':connect without the token shows an error', function()
++      local env = { NVIM_TCP_TOKEN_FILE = '' } -- Don't inherit it.
++      local screen = tt.setup_child_nvim({ '--clean' }, { env = env, cols = 100 })
++      screen:expect({ any = '%[No Name%]' })
++      tt.feed_data((':connect %s\r'):format(tcp_addr))
++      tt.expect_exitcode(1)
++      if not is_os('win') then -- ConPTY does not capture stderr.
++        screen:expect({ any = 'Rejected API call from untrusted peer' })
++      end
++    end)
++
++    it('server does not start if the file is unusable', function()
++      local function start(content, perm)
++        t.write_file(token_file, content)
++        assert(vim.uv.fs_chmod(token_file, perm))
++        clear({ env = { NVIM_TCP_TOKEN_FILE = token_file, NVIM_LOG_FILE = testlog } })
++        return pcall_err(fn.serverstart, '127.0.0.1:')
++      end
++      eq('Vim:Failed to start server: invalid argument', start('short', 384)) -- 0600
++      if not is_os('win') then
++        eq('Vim:Failed to start server: permission denied', start(token, 420)) -- 0644
++      end
++    end)
++  end)
++
+   it('serverlist() returns the list of servers', function()
+     clear()
+     -- There should already be at least one server.
+diff --git a/test/functional/legacy/window_cmd_spec.lua b/test/functional/legacy/window_cmd_spec.lua
+--- a/test/functional/legacy/window_cmd_spec.lua
++++ b/test/functional/legacy/window_cmd_spec.lua
+@@ -8,6 +8,7 @@
+ local exec = n.exec
+ local exec_lua = n.exec_lua
+ local command = n.command
++local api = n.api
+ local feed = n.feed
+ local fn = n.fn
+ 
+@@ -357,6 +358,39 @@
+       :wincmd s                               |
+     ]])
+   end)
++
++  it(':pedit and :pbuffer keep cursor position with splitkeep=screen #31696', function()
++    screen:try_resize(80, 30)
++    exec([[
++      set previewheight=8 nowrap
++      call setline(1, range(1, 200))
++    ]])
++    local pbuf = api.nvim_create_buf(true, true)
++
++    -- Cursor covered by the upper preview split must not move or add a jump.
++    for _, cmd in ipairs({ 'pedit preview_test_file', ('pbuffer %d'):format(pbuf) }) do
++      command('normal! 50Gzt')
++      command('clearjumps')
++      command(cmd)
++      eq(50, fn.line('.'))
++      eq(0, #fn.getjumplist()[1])
++      command('pclose')
++      eq(50, fn.line('.'))
++    end
++
++    -- Cursor still visible after split keeps both cursor and screen row.
++    fn.winrestview({ topline = 50, lnum = 65 })
++    command('redraw')
++    local row65 = fn.screenpos(0, 65, 1).row
++    command('pedit preview_test_file')
++    command('redraw')
++    eq(65, fn.line('.'))
++    eq(row65, fn.screenpos(0, 65, 1).row)
++    command('pclose')
++    command('redraw')
++    eq(65, fn.line('.'))
++    eq(50, fn.line('w0'))
++  end)
+ end)
+ 
+ -- oldtest: Test_winfixsize_vsep_statusline()
+diff --git a/test/functional/lua/filetype_spec.lua b/test/functional/lua/filetype_spec.lua
+--- a/test/functional/lua/filetype_spec.lua
++++ b/test/functional/lua/filetype_spec.lua
+@@ -84,6 +84,15 @@
+     )
+   end)
+ 
++  it('does not detect a file named "~" as a directory', function()
++    eq(
++      nil,
++      exec_lua(function()
++        return vim.filetype.match({ filename = '/tmp/~' })
++      end)
++    )
++  end)
++
+   it('matches URI buffer names as-is #42598', function()
+     eq(
+       { 'example', 'myft', 'fugitive:///repo/a.sql', 'deno:/https/deno.land/a.sql' },
+diff --git a/test/functional/plugin/lsp/completion_spec.lua b/test/functional/plugin/lsp/completion_spec.lua
+--- a/test/functional/plugin/lsp/completion_spec.lua
++++ b/test/functional/plugin/lsp/completion_spec.lua
+@@ -1542,6 +1542,15 @@
+           label = 'foobar',
+           insertTextFormat = 1,
+         },
++        {
++          label = 'foobaz',
++          insertTextFormat = 2,
++          textEdit = {
++            newText = 'foobaz($0)',
++            range = { start = { line = 0, character = 4 }, ['end'] = { line = 0, character = 7 } },
++          },
++        },
++        { label = 'foobuz', insertText = 'foobuz($0)', insertTextFormat = 2 },
+       },
+     }
+     exec_lua(function()
+@@ -1559,6 +1568,24 @@
+     feed('<C-N><C-Y>')
+     eq('div.foobar', n.api.nvim_get_current_line())
+ 
++    feed('<Esc>ccdiv.foo<C-x><C-O>')
++    wait_for_pum()
++    feed('<C-N><C-N><C-Y>')
++    eq('div.foobaz()', n.api.nvim_get_current_line())
++
++    exec_lua(function()
++      vim.lsp.completion.enable(false, client_id, 0)
++      vim.lsp.completion.enable(true, client_id, 0, {
++        convert = function(item)
++          return { word = item.label:sub(1, 3) }
++        end,
++      })
++    end)
++    feed('<Esc>ccdiv.foo<C-x><C-O>')
++    wait_for_pum()
++    feed('<C-N><C-N><C-N><C-Y>')
++    eq('div.foobuz()', n.api.nvim_get_current_line())
++
+     assert_cleanup_after_detach(client_id)
+   end)
+ 
+@@ -1577,6 +1604,14 @@
+             },
+           },
+         },
++        {
++          label = 'foobaz',
++          insertTextFormat = 2,
++          textEdit = {
++            newText = 'foobaz($0)',
++            range = { start = { line = 0, character = 4 }, ['end'] = { line = 0, character = 7 } },
++          },
++        },
+       },
+     }
+     local completion_list2 = {
+@@ -1594,6 +1629,25 @@
+     feed('<C-Y>')
+     eq('<div class="foo"></div>', n.api.nvim_get_current_line())
+     eq({ 1, 17 }, n.api.nvim_win_get_cursor(0))
++
++    -- The menu starts at the later column of this client.
++    local range = { start = { line = 0, character = 4 }, ['end'] = { line = 0, character = 7 } }
++    create_server('dummy4', {
++      isIncomplete = false,
++      items = { { label = 'zzz', textEdit = { newText = 'zzz', range = range } } },
++    })
++    feed('<Esc>ccdiv.foo<C-x><C-O>')
++    wait_for_pum()
++    feed('<C-N><C-Y>')
++    eq('div.foobaz()', n.api.nvim_get_current_line())
++
++    -- This item starts before the menu.
++    feed('<Esc>ccdiv.foo<C-x><C-O>')
++    wait_for_pum()
++    feed('<C-N><C-P>')
++    eq('div.div.foo', n.api.nvim_get_current_line())
++    feed('<C-Y>')
++    eq('<div class="foo"></div>', n.api.nvim_get_current_line())
+   end)
+ 
+   it('sorts items when fuzzy is enabled and prefix not empty #33610', function()
+diff --git a/test/functional/plugin/matchit_spec.lua b/test/functional/plugin/matchit_spec.lua
+new file mode 100644
+--- /dev/null
++++ b/test/functional/plugin/matchit_spec.lua
+@@ -0,0 +1,95 @@
++local n = require('test.functional.testnvim')()
++local t = require('test.testutil')
++
++local describe, it, before_each = t.describe, t.it, t.before_each
++local api = n.api
++local command = n.command
++local eq = t.eq
++local feed = n.feed
++local fn = n.fn
++
++describe('nvim.matchit', function()
++  before_each(function()
++    n.clear {
++      args_rm = { '-u' },
++      args = { '--clean', '--cmd', "lua require('nvim.matchit').enable()" },
++    }
++  end)
++
++  --- Checks the position after typing the keys at each position in turn.
++  --- @param keys string
++  --- @param positions [integer, integer][]
++  local function check(keys, positions)
++    for i, pos in ipairs(positions) do
++      api.nvim_win_set_cursor(0, pos)
++      feed(keys)
++      eq(positions[i % #positions + 1], api.nvim_win_get_cursor(0))
++    end
++  end
++
++  it('replaces the Vimscript plugin', function()
++    eq('Go to the next matching delimiter', fn.maparg('%', 'n', false, true).desc)
++    eq('', fn.maparg('<Plug>(MatchitNormalForward)', 'n'))
++    n.clear { args_rm = { '-u' }, args = { '--clean' } }
++    eq('<Plug>(MatchitNormalForward)', fn.maparg('%', 'n'))
++  end)
++
++  it('cycles through words', function()
++    command('setfiletype lua')
++    api.nvim_buf_set_lines(0, 0, -1, true, {
++      'if a then',
++      '  if b then c("end") end -- end',
++      'elseif d then',
++      'else',
++      'end',
++    })
++    check('%', { { 1, 0 }, { 3, 0 }, { 4, 0 }, { 5, 0 } })
++    check('g%', { { 1, 0 }, { 5, 0 }, { 4, 0 }, { 3, 0 } })
++    check('%', { { 2, 2 }, { 2, 21 } })
++  end)
++
++  it('matches the text in b:match_words with "\\1"', function()
++    command('setfiletype html')
++    api.nvim_buf_set_lines(0, 0, -1, true, { '<b id="1">', '<big>', '</big>', '</b>' })
++    check('%', { { 1, 1 }, { 4, 1 } })
++    check('%', { { 2, 1 }, { 3, 1 } })
++    -- Brackets and longer delimiters that contain them.
++    check('%', { { 1, 0 }, { 1, 9 } })
++    api.nvim_buf_set_lines(0, 0, -1, true, { '<!-- a', '-->' })
++    check('%', { { 1, 0 }, { 2, 0 } })
++    -- "[" is not special in b:match_words.
++    command('setlocal filetype=clojure')
++    api.nvim_buf_set_lines(0, 0, -1, true, { '(f [a] b)' })
++    check('%', { { 1, 3 }, { 1, 5 } })
++  end)
++
++  it('finds the first delimiter after the cursor', function()
++    command('setfiletype vim')
++    api.nvim_buf_set_lines(0, 0, -1, true, { '  function Foo(a)', '  endfunction', 'x )' })
++    for _, item in ipairs({
++      { { 1, 0 }, { 2, 2 } },
++      { { 1, 14 }, { 1, 16 } },
++      { { 3, 0 }, { 3, 0 } },
++    }) do
++      api.nvim_win_set_cursor(0, item[1])
++      feed('%')
++      eq(item[2], api.nvim_win_get_cursor(0))
++    end
++  end)
++
++  it('works with operators, Visual mode and a count', function()
++    command('setfiletype lua')
++    local lines = { 'x if a then', 'else', 'end y' }
++    local function edit(keys, pos)
++      api.nvim_buf_set_lines(0, 0, -1, true, lines)
++      api.nvim_win_set_cursor(0, pos)
++      feed(keys)
++      return api.nvim_buf_get_lines(0, 0, -1, true)
++    end
++    eq({ 'x  y' }, edit('dg%', { 1, 2 }))
++    eq({ 'x  y' }, edit('d%', { 3, 2 }))
++    eq({ 'x nd y' }, edit('vg%d', { 1, 2 }))
++    edit('100%', { 1, 0 })
++    eq({ 3, 0 }, api.nvim_win_get_cursor(0))
++  end)
++end)
+diff --git a/test/functional/plugin/matchparen_spec.lua b/test/functional/plugin/matchparen_spec.lua
+--- a/test/functional/plugin/matchparen_spec.lua
++++ b/test/functional/plugin/matchparen_spec.lua
+@@ -67,4 +67,27 @@
+       )
+     end
+   end)
++
++  it('uses the treesitter tree', function()
++    -- The bracket in the macro is not in a string or comment.
++    api.nvim_buf_set_lines(0, 0, -1, false, { 'void f(void) {', '#define X {', '}' })
++    n.exec_lua(function()
++      vim.treesitter.start(0, 'c')
++      vim.treesitter.get_parser():parse(true)
++    end)
++    --- @return integer[][]
++    local function highlighted(row, col)
++      api.nvim_win_set_cursor(0, { row, col })
++      return n.exec_lua(function()
++        require('nvim.matchparen').highlight_matching_pair()
++        local match = vim.fn.getmatches()[1] or {}
++        return { match.pos1, match.pos2 }
++      end)
++    end
++    eq({ { 1, 14, 1 }, { 3, 1, 1 } }, highlighted(1, 13))
++    eq({ { 3, 1, 1 }, { 1, 14, 1 } }, highlighted(3, 0))
++    -- Only 'matchpairs' are highlighted.
++    command('set matchpairs=(:)')
++    eq({}, highlighted(1, 13))
++  end)
+ end)
+diff --git a/test/functional/terminal/buffer_spec.lua b/test/functional/terminal/buffer_spec.lua
+--- a/test/functional/terminal/buffer_spec.lua
++++ b/test/functional/terminal/buffer_spec.lua
+@@ -1015,6 +1015,43 @@
+     end)
+   end)
+ 
++  it('deleting terminal from terminal-mode mapping #43489', function()
++    local first_buf = api.nvim_get_current_buf()
++    for _, use_lua in ipairs({ true, false }) do
++      local second_buf = exec_lua(function(is_lua)
++        _G.mapping_done = false
++        vim.cmd('tabnew')
++        vim.api.nvim_open_term(0, {})
++        if is_lua then
++          vim.keymap.set('t', '<F2>', function()
++            vim.api.nvim_buf_delete(0, { force = true })
++            vim.wait(100)
++            _G.mapping_done = true
++          end)
++        else
++          vim.keymap.set(
++            't',
++            '<F2>',
++            '<Cmd>lua vim.api.nvim_buf_delete(0, { force = true });'
++              .. ' vim.wait(100); _G.mapping_done = true<CR>'
++          )
++        end
++        return vim.api.nvim_get_current_buf()
++      end, use_lua)
++      command('startinsert')
++      eq('t', fn.mode(1))
++      feed('<F2>')
++      retry(nil, 2000, function()
++        eq(true, exec_lua('return _G.mapping_done'))
++      end)
++      -- Wait for the next terminal_check()/terminal_check_focus() iteration.
++      poke_eventloop()
++      eq(false, api.nvim_buf_is_valid(second_buf))
++      eq(first_buf, api.nvim_get_current_buf())
++      assert_alive()
++    end
++  end)
++
+   it('reports color scheme queries', function()
+     local function assert_color_scheme(background, response)
+       command('enew!')
+diff --git a/test/old/testdir/test_quickfix.vim b/test/old/testdir/test_quickfix.vim
+--- a/test/old/testdir/test_quickfix.vim
++++ b/test/old/testdir/test_quickfix.vim
+@@ -7558,4 +7558,34 @@
+   call Xtest_qftf_replaces_list('l')
+ endfunc
+ 
++" Test for an autocommand replacing the list when the window opened for a
++" jump that failed is closed.  The use of freed memory was only detected with
++" valgrind or ASan.
++func Test_list_replaced_when_failed_jump_closes_window()
++  call writefile(['a', 'b'], 'Xwfbjump', 'D')
++  cgetexpr ['Xwfbjump:2:one']
++  setlocal winfixbuf
++  augroup QfFailedJump
++    au!
++    au WinNew * ++once setlocal winfixbuf
++    au WinClosed * ++once call setqflist(
++          \ [{'filename': 'Xother', 'lnum': 1, 'text': 'new'}], 'r')
++  augroup END
++  call assert_fails('cfirst', 'E1513:')
++  let l = getqflist({'items': 0, 'idx': 0})
++  call assert_equal(['new'], map(l.items, 'v:val.text'))
++  call assert_equal(1, l.idx)
++  " The list can still be used
++  cfirst!
++  call assert_equal('Xother', bufname())
++
++  augroup QfFailedJump
++    au!
++  augroup END
++  augroup! QfFailedJump
++  setlocal nowinfixbuf
++  call setqflist([], 'f')
++  %bw!
++endfunc
++
+ " vim: shiftwidth=2 sts=2 expandtab

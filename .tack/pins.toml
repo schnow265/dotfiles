@@ -87,6 +87,16 @@ url = "gh:neovim/neovim"
 type = "fetch"
 group = "apps"
 #tag = "v{version}"
+patches = [
+    "https://github.com/neovim/neovim/pull/43495.patch",
+    "https://github.com/neovim/neovim/pull/43494.patch",
+    "https://github.com/neovim/neovim/pull/43492.patch",
+    "https://github.com/neovim/neovim/pull/43488.patch",
+    "https://github.com/neovim/neovim/pull/43443.patch",
+    "https://github.com/neovim/neovim/pull/43470.patch",
+    "https://github.com/neovim/neovim/pull/43435.patch",
+    "https://github.com/neovim/neovim/pull/43406.patch"
+]
 
 [inputs.llama-cpp]
 url = "gh:ggml-org/llama.cpp"
