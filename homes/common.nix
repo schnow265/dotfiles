@@ -135,6 +135,7 @@ in
           "~/sources/*/"
         ];
         fetch_only = true;
+        arguments = "--prune";
       };
       mandb.enable = true;
       brew = {
