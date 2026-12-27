@@ -22,6 +22,13 @@
         documentation.auto_show_delay_ms = 500;
       };
       signature.enabled = true;
+      cmdline = {
+        keymap = {
+          preset = "inherit";
+          "<C-y>" = [ "select_and_accept" "fallback" ];
+        };
+        completion.menu.auto_show = true;
+      };
     };
   };
 }
