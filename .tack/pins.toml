@@ -129,3 +129,9 @@ type   = "fixed"
 unpack = "tarball"
 tag    = "v{version}"
 group  = "mise"
+
+[inputs.topgrade]
+url = "gh:topgrade-rs/topgrade"
+type = "fetch"
+group = "apps"
+patches = [ ]
