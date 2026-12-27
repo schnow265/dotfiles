@@ -1,5 +1,6 @@
 { inputs, lib, ... }:
 let
+  cmakeBool = lib.cmakeBool;
   cmakeFeature = lib.cmakeFeature;
 
   version = builtins.substring 0 7 inputs._meta.llama-cpp.rev;
@@ -13,6 +14,8 @@ in
 
         doInstallCheck = false;
         cmakeFlags = old.cmakeFlags or [] ++ [
+          (cmakeBool "GGML_NATIVE" true) # sacrafice deterministic for speed.
+
           (cmakeFeature "LLAMA_BUILD_COMMIT" version)
         ];
       });
