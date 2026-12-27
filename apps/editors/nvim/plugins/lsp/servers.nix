@@ -23,6 +23,7 @@ let
   # Each name is enabled as `vim.lsp.servers.<name>`, and configured by
   # `./_servers/<name>.nix` if that file exists.
   servers = [
+    "lua-language-server"
   ];
 
   # Imports `dir/<name>.nix` (if present) as the value of `vim.<path>.<name>`.
