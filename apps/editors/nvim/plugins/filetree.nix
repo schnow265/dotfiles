@@ -32,7 +32,7 @@ in
     {
       event = [ "BufEnter" ];
       desc = "Open neo-tree on the left when entering a directory buffer";
-      callback = mkLuaInline ''
+      callback = mkLuaInline /* lua */ ''
         function(args)
           local p = vim.api.nvim_buf_get_name(args.buf)
           if p ~= "" and vim.fn.isdirectory(p) == 1 then
