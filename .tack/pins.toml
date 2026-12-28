@@ -60,7 +60,9 @@ schnow265 = "keys/schnow265.asc"
 #                   asset that isn't a release download
 [inputs.nixpkgs]
 url = "gh:nixos/nixpkgs/nixpkgs-unstable"
-patches = [ ]
+patches = [
+    "https://github.com/NixOS/nixpkgs/pull/607650.patch"
+]
 
 [inputs.home-manager]
 url = "gh:nix-community/home-manager"

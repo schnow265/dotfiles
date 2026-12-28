@@ -1,0 +1,12 @@
+diff --git a/pkgs/by-name/de/devenv/package.nix b/pkgs/by-name/de/devenv/package.nix
+--- a/pkgs/by-name/de/devenv/package.nix
++++ b/pkgs/by-name/de/devenv/package.nix
+@@ -53,7 +53,7 @@
+     ];
+   };
+ 
+-  nix_components = (nixVersions.nixComponents_git.overrideSource devenvNixSrc).overrideScope (
++  nix_components = (nixVersions.nixComponents_2_35.overrideSource devenvNixSrc).overrideScope (
+     finalScope: prevScope: {
+       version = devenvNixVersion;
+     }
