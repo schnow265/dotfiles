@@ -220,6 +220,509 @@ diff --git a/docs/ops.md b/docs/ops.md
  |                            GEGLU | ❌ | ✅ | ✅ | ✅ | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✅ | ✅ | ❌ | ❌ |
  |                        GEGLU_ERF | ❌ | ✅ | ✅ | ✅ | 🟡 | ❌ | 🟡 | 🟡 | ❌ | 🟡 | ✅ | ✅ | ✅ | ❌ | ❌ |
  |                      GEGLU_QUICK | ❌ | ✅ | ✅ | ✅ | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✅ | ✅ | ❌ | ❌ |
+diff --git a/ggml/src/ggml-hexagon/htp/flash-attn-ops.c b/ggml/src/ggml-hexagon/htp/flash-attn-ops.c
+--- a/ggml/src/ggml-hexagon/htp/flash-attn-ops.c
++++ b/ggml/src/ggml-hexagon/htp/flash-attn-ops.c
+@@ -5328,6 +5328,351 @@
+     }
+ }
+ 
++static void hmx_flash_attn_ext_kv_slab(
++        struct hmx_fa_context *       factx,
++        dma_queue *                   dma_q,
++        hmx_queue_t                   hmx_q,
++        const struct htp_tensor *     q,
++        const struct htp_tensor *     k,
++        const struct htp_tensor *     v,
++        const struct htp_tensor *     mask,
++        const struct htp_tensor *     dst,
++        uint32_t                      q_start,
++        uint32_t                      kv_head_min,
++        uint32_t                      kv_head_max,
++        uint32_t                      ib3,
++        uint32_t                      ik3,
++        uint32_t                      iv3,
++        uint32_t                      im3,
++        uint32_t                      n_rows_q,
++        size_t                        n_rows_g,
++        size_t                        n_row_tiles,
++        size_t                        n_row_tiles_g_br,
++        size_t                        n_tiles_per_bc,
++        size_t                        q_elem_row_bytes,
++        bool                          q_transposed,
++        const uint16_t *              active_blocks,
++        uint32_t                      n_active_blocks,
++        size_t                        size_k_row,
++        size_t                        size_v_row,
++        size_t                        m_line_bytes) {
++    struct htp_thread_trace * tr_hvx = &factx->octx->ctx->trace[0];
++    const uint32_t sh        = kv_head_max - kv_head_min;
++    const uint32_t Bc        = factx->Bc;
++    const uint32_t G         = factx->G;
++    const uint32_t nek1      = factx->n_kv;
++    const uint32_t DK_pad    = factx->DK_pad;
++    const uint32_t DV_pad    = factx->DV_pad;
++
++    const size_t q_tile_elms  = factx->q_tile_bytes / sizeof(__fp16);
++    const size_t o_tile_elms  = factx->o_tile_bytes / sizeof(__fp16);
++    const size_t col_vec_vecs = factx->col_vec_bytes / sizeof(HVX_Vector);
++
++    __fp16 * const     q_tiles_base = factx->vtcm_q_tiles;
++    __fp16 * const     o_tiles_base[2] = { factx->vtcm_o_tiles[0], factx->vtcm_o_tiles[1] };
++    HVX_Vector * const m_vec_base   = factx->vtcm_m_vec;
++    HVX_Vector * const l_vec_base   = factx->vtcm_l_vec;
++
++    const size_t k_slab_row_bytes = (size_t) sh * size_k_row;
++    const size_t v_slab_row_bytes = (size_t) sh * size_v_row;
++    const size_t k_slab_stride    = k_slab_row_bytes / sizeof(__fp16);
++    const size_t v_slab_stride    = v_slab_row_bytes / sizeof(__fp16);
++
++    const dma_addr_t k_head_base = k->data + kv_head_min * k->nb[2] + ik3 * k->nb[3];
++    const dma_addr_t v_head_base = v->data + kv_head_min * v->nb[2] + iv3 * v->nb[3];
++
++    const size_t q_head_bytes = hex_align_up((size_t) G * q_elem_row_bytes, 128);
++    uint8_t * const q_dma_base = (uint8_t *) factx->vtcm_q_dma;
++
++    uint8_t o_prev_idx[FA_MAX_SLAB_HEADS];
++    memset(o_prev_idx, 0, sh);
++
++    // Prologue: push Q DMA(s) first, then immediately enqueue block-0 K/V/mask slabs
++    // so DRAM transfers overlap with Q prep and per-head state initialization.
++    // vtcm_k_fp16 / vtcm_v_fp16 / vtcm_mask_buf live in Group A (disjoint from Group C vtcm_q_dma).
++    const bool q_slab_contig = (!q_transposed && q->nb[2] == q_elem_row_bytes && q_head_bytes == (size_t) G * q_elem_row_bytes);
++    if (q_slab_contig) {
++        const dma_addr_t q_ptr = q->data + q_start * q->nb[1] + (kv_head_min * G) * q->nb[2] + ib3 * q->nb[3];
++        const size_t     bytes = (size_t) sh * q_head_bytes;
++        dma_queue_push(dma_q, dma_make_data(q_dma_base, q_ptr), bytes, bytes, bytes, 1);
++    } else {
++        for (uint32_t h = 0; h < sh; ++h) {
++            fa_push_q_dma(dma_q, q, q_dma_base + (size_t) h * q_head_bytes, q_start, kv_head_min + h, ib3, G, n_rows_q, q_elem_row_bytes, q_transposed);
++            dma_queue_pop(dma_q);
++        }
++    }
++
++    if (n_active_blocks > 0) {
++        const uint32_t b0_start = active_blocks[0] * Bc;
++        const uint32_t b0_rows  = hex_smin(Bc, nek1 - b0_start);
++        dma_queue_push(dma_q, dma_make_data(factx->vtcm_k_fp16[0], k_head_base + b0_start * k->nb[1]),
++                       k_slab_row_bytes, k->nb[1], k_slab_row_bytes, b0_rows);
++        dma_queue_push(dma_q, dma_make_data(factx->vtcm_v_fp16[0], v_head_base + b0_start * v->nb[1]),
++                       v_slab_row_bytes, v->nb[1], v_slab_row_bytes, b0_rows);
++        if (mask) {
++            const dma_addr_t ms_src = mask->data + q_start * mask->nb[1] + im3 * mask->nb[3] + b0_start * sizeof(__fp16);
++            dma_cache_fa_push(dma_q, factx->m_cache, ms_src, m_line_bytes, mask->nb[1], b0_rows * sizeof(__fp16), n_rows_q);
++        }
++    }
++
++    if (q_slab_contig) {
++        dma_queue_pop(dma_q);
++    }
++    for (uint32_t h = 0; h < sh; ++h) {
++        factx->vtcm_q_dma      = (__fp16 *) (q_dma_base + (size_t) h * q_head_bytes);
++        factx->vtcm_q_tiles    = q_tiles_base + (size_t) h * q_tile_elms;
++        factx->vtcm_o_tiles[0] = o_tiles_base[0] + (size_t) h * o_tile_elms;
++        factx->vtcm_m_vec      = m_vec_base + (size_t) h * col_vec_vecs;
++        factx->vtcm_l_vec      = l_vec_base + (size_t) h * col_vec_vecs;
++        fa_phase_q_load(factx, q, q_start, n_rows_g);
++    }
++    factx->vtcm_q_dma = (__fp16 *) q_dma_base;
++
++    htp_trace_event_start(tr_hvx, HTP_TRACE_EVT_HVX_A_PREP, (uint16_t) q_start);
++    fa_compute_slopes(factx, kv_head_min, n_rows_g);
++    htp_trace_event_stop(tr_hvx, HTP_TRACE_EVT_HVX_A_PREP, (uint16_t) q_start);
++
++    if (n_active_blocks > 0) {
++        hmx_fa_qk_job_t       qk_job[2];
++        hmx_fa_o_update_job_t ou_job[2];
++
++        uint8_t * k_slab[2]    = { NULL, NULL };
++        uint8_t * v_slab[2]    = { NULL, NULL };
++        __fp16 *  mask_vtcm[2] = { NULL, NULL };
++
++        const uint32_t b0_start = active_blocks[0] * Bc;
++        const uint32_t b0_rows  = hex_smin(Bc, nek1 - b0_start);
++
++        // Prefetch block 1 slab DMAs.
++        if (n_active_blocks > 1) {
++            const uint32_t b1_start = active_blocks[1] * Bc;
++            const uint32_t b1_rows  = hex_smin(Bc, nek1 - b1_start);
++            dma_queue_push(dma_q, dma_make_data(factx->vtcm_k_fp16[1], k_head_base + b1_start * k->nb[1]),
++                           k_slab_row_bytes, k->nb[1], k_slab_row_bytes, b1_rows);
++            dma_queue_push(dma_q, dma_make_data(factx->vtcm_v_fp16[1], v_head_base + b1_start * v->nb[1]),
++                           v_slab_row_bytes, v->nb[1], v_slab_row_bytes, b1_rows);
++            if (mask) {
++                const dma_addr_t ms_src = mask->data + q_start * mask->nb[1] + im3 * mask->nb[3] + b1_start * sizeof(__fp16);
++                dma_cache_fa_push(dma_q, factx->m_cache, ms_src, m_line_bytes, mask->nb[1], b1_rows * sizeof(__fp16), n_rows_q);
++            }
++        }
++
++        // Wait block 0 K slab, prep head 0, and launch QK-dot(0, 0).
++        k_slab[0] = (uint8_t *) dma_queue_pop(dma_q).dst;
++        fa_phase_k_interleave(factx, b0_rows, k_slab_stride, k_slab[0], b0_start, 0);
++
++        qk_job[0].q_tiles        = q_tiles_base;
++        qk_job[0].k_tiles        = factx->vtcm_k_tiles[0];
++        qk_job[0].s_tiles        = factx->vtcm_s_tiles[0];
++        qk_job[0].tile_cmask     = NULL;
++        qk_job[0].n_row_tiles    = n_row_tiles;
++        qk_job[0].n_col_tiles    = hmx_ceil_div(b0_rows, HMX_FP16_TILE_N_COLS);
++        qk_job[0].n_dot_tiles    = DK_pad / 32;
++        qk_job[0].n_tiles_per_bc = n_tiles_per_bc;
++        qk_job[0].hmx_scales     = factx->vtcm_hmx_scales_qk;
++        hmx_queue_push(hmx_q, hmx_queue_make_desc(hmx_fa_qk_dot_worker, &qk_job[0]));
++
++        // Wait block 0 V slab and optional broadcast mask.
++        v_slab[0] = (uint8_t *) dma_queue_pop(dma_q).dst;
++        if (mask) {
++            mask_vtcm[0] = (__fp16 *) dma_queue_pop(dma_q).dst;
++        }
++
++        const uint32_t total_iters = n_active_blocks * sh;
++        uint32_t       step        = 0;
++        uint32_t       h           = 0;
++        uint32_t       prev_h      = 0;
++        size_t         prev_ct     = 0;
++        size_t         buf_idx     = 0;
++
++        for (uint32_t iter = 0; iter < total_iters; ++iter) {
++            const size_t   sbuf        = step & 1u;
++            const size_t   next_buf    = buf_idx ^ 1u;
++            const uint32_t kv_blk      = active_blocks[step];
++            const uint32_t kv_start    = kv_blk * Bc;
++            const uint32_t kv_rows     = hex_smin(Bc, nek1 - kv_start);
++            const size_t   n_col_tiles = hmx_ceil_div(kv_rows, HMX_FP16_TILE_N_COLS);
++
++            // 1. V-prep for (step, h) directly from V slab.
++            fa_phase_v_interleave(factx, kv_rows, v_slab_stride, v_slab[sbuf] + (size_t) h * size_v_row,
++                                  factx->vtcm_v_tiles[buf_idx], n_tiles_per_bc, kv_start, buf_idx);
++
++            // 2. Push HMX O-update for iter - 1 (must precede next QK-dot to preserve FIFO pop order).
++            if (iter > 0) {
++                const uint32_t op = o_prev_idx[prev_h];
++                ou_job[next_buf].o_curr           = o_tiles_base[op ^ 1u] + (size_t) prev_h * o_tile_elms;
++                ou_job[next_buf].o_prev           = o_tiles_base[op]      + (size_t) prev_h * o_tile_elms;
++                ou_job[next_buf].p_tiles          = factx->vtcm_p_tiles[next_buf];
++                ou_job[next_buf].v_tiles          = factx->vtcm_v_tiles[next_buf];
++                ou_job[next_buf].d_tiles          = factx->vtcm_d_tiles[next_buf];
++                ou_job[next_buf].hmx_scales       = factx->vtcm_hmx_scales_id;
++                ou_job[next_buf].tile_cmask       = NULL;
++                ou_job[next_buf].n_row_tiles      = n_row_tiles;
++                ou_job[next_buf].n_col_tiles      = prev_ct;
++                ou_job[next_buf].n_row_tiles_g_br = n_row_tiles_g_br;
++                ou_job[next_buf].n_tiles_per_bc   = n_tiles_per_bc;
++                ou_job[next_buf].DV               = DV_pad;
++                hmx_queue_push(hmx_q, hmx_queue_make_desc(hmx_fa_o_update_worker, &ou_job[next_buf]));
++            }
++
++            // 3. K-prep + launch QK-dot for iter + 1.
++            if (iter + 1 < total_iters) {
++                const uint32_t next_h    = (h + 1 == sh) ? 0 : (h + 1);
++                const uint32_t next_step = (h + 1 == sh) ? (step + 1) : step;
++                const size_t   next_sbuf = next_step & 1u;
++                const uint32_t next_start = active_blocks[next_step] * Bc;
++                const uint32_t next_rows  = hex_smin(Bc, nek1 - next_start);
++
++                if (next_h == 0) {
++                    k_slab[next_sbuf] = (uint8_t *) dma_queue_pop(dma_q).dst;
++                }
++                fa_phase_k_interleave(factx, next_rows, k_slab_stride, k_slab[next_sbuf] + (size_t) next_h * size_k_row,
++                                      next_start, next_buf);
++
++                qk_job[next_buf].q_tiles        = q_tiles_base + (size_t) next_h * q_tile_elms;
++                qk_job[next_buf].k_tiles        = factx->vtcm_k_tiles[next_buf];
++                qk_job[next_buf].s_tiles        = factx->vtcm_s_tiles[next_buf];
++                qk_job[next_buf].tile_cmask     = NULL;
++                qk_job[next_buf].n_row_tiles    = n_row_tiles;
++                qk_job[next_buf].n_col_tiles    = hmx_ceil_div(next_rows, HMX_FP16_TILE_N_COLS);
++                qk_job[next_buf].n_dot_tiles    = DK_pad / 32;
++                qk_job[next_buf].n_tiles_per_bc = n_tiles_per_bc;
++                qk_job[next_buf].hmx_scales     = factx->vtcm_hmx_scales_qk;
++                hmx_queue_push(hmx_q, hmx_queue_make_desc(hmx_fa_qk_dot_worker, &qk_job[next_buf]));
++            }
++
++            // 4. Wait QK-dot(step, h).
++            hmx_queue_pop(hmx_q);
++
++            // 5. Softmax + build_D for (step, h).
++            factx->vtcm_m_vec = m_vec_base + (size_t) h * col_vec_vecs;
++            factx->vtcm_l_vec = l_vec_base + (size_t) h * col_vec_vecs;
++
++            fa_softmax_args_t sargs;
++            memset(&sargs, 0, sizeof(sargs));
++            sargs.factx                = factx;
++            sargs.buf_idx              = buf_idx;
++            sargs.kv_rows              = kv_rows;
++            sargs.n_rows_g             = n_rows_g;
++            sargs.n_col_tiles          = n_col_tiles;
++            sargs.n_tiles_per_bc       = n_tiles_per_bc;
++            sargs.n_row_tiles          = n_row_tiles;
++            sargs.n_row_tiles_g_br     = n_row_tiles_g_br;
++            sargs.Bc                   = Bc;
++            sargs.G                    = G;
++            sargs.kv_head              = kv_head_min + h;
++            sargs.kv_start             = kv_start;
++            sargs.q_start              = q_start;
++            sargs.ib3                  = ib3;
++            sargs.has_alibi            = false;
++            sargs.mask_is_binary       = false;
++            sargs.mask                 = mask;
++            sargs.mask_vtcm            = mask_vtcm[sbuf];
++            sargs.mask_vtcm_row_stride = factx->mask_buf_row_stride;
++            sargs.tile_cmask           = NULL;
++            sargs.bias_idx             = NULL;
++            sargs.slopes               = factx->vtcm_slopes;
++            fa_phase_softmax_and_build_d(factx, &sargs, n_row_tiles, n_row_tiles_g_br);
++
++            // 6. Wait O-update(iter - 1) and flip ping-pong index for prev_h.
++            if (iter > 0) {
++                hmx_queue_pop(hmx_q);
++                o_prev_idx[prev_h] ^= 1u;
++            }
++
++            // 7. On last head of this KV block, advance V/mask slabs and prefetch step + 2.
++            if (h + 1 == sh) {
++                if (step + 1 < n_active_blocks) {
++                    v_slab[sbuf ^ 1u] = (uint8_t *) dma_queue_pop(dma_q).dst;
++                    if (mask) {
++                        mask_vtcm[sbuf ^ 1u] = (__fp16 *) dma_queue_pop(dma_q).dst;
++                    }
++                }
++                if (step + 2 < n_active_blocks) {
++                    const uint32_t pf_start = active_blocks[step + 2] * Bc;
++                    const uint32_t pf_rows  = hex_smin(Bc, nek1 - pf_start);
++                    dma_queue_push(dma_q, dma_make_data(factx->vtcm_k_fp16[sbuf], k_head_base + pf_start * k->nb[1]),
++                                   k_slab_row_bytes, k->nb[1], k_slab_row_bytes, pf_rows);
++                    dma_queue_push(dma_q, dma_make_data(factx->vtcm_v_fp16[sbuf], v_head_base + pf_start * v->nb[1]),
++                                   v_slab_row_bytes, v->nb[1], v_slab_row_bytes, pf_rows);
++                    if (mask) {
++                        const dma_addr_t ms_src = mask->data + q_start * mask->nb[1] + im3 * mask->nb[3] + pf_start * sizeof(__fp16);
++                        dma_cache_fa_push(dma_q, factx->m_cache, ms_src, m_line_bytes, mask->nb[1], pf_rows * sizeof(__fp16), n_rows_q);
++                    }
++                }
++            }
++
++            prev_h  = h;
++            prev_ct = n_col_tiles;
++            buf_idx = next_buf;
++            if (++h == sh) {
++                h = 0;
++                ++step;
++            }
++        }
++
++        // Epilogue: launch final O-update, overlap sinks update, then wait.
++        const size_t   last_buf = buf_idx ^ 1u;
++        const uint32_t op       = o_prev_idx[prev_h];
++        ou_job[0].o_curr           = o_tiles_base[op ^ 1u] + (size_t) prev_h * o_tile_elms;
++        ou_job[0].o_prev           = o_tiles_base[op]      + (size_t) prev_h * o_tile_elms;
++        ou_job[0].p_tiles          = factx->vtcm_p_tiles[last_buf];
++        ou_job[0].v_tiles          = factx->vtcm_v_tiles[last_buf];
++        ou_job[0].d_tiles          = factx->vtcm_d_tiles[last_buf];
++        ou_job[0].hmx_scales       = factx->vtcm_hmx_scales_id;
++        ou_job[0].tile_cmask       = NULL;
++        ou_job[0].n_row_tiles      = n_row_tiles;
++        ou_job[0].n_col_tiles      = prev_ct;
++        ou_job[0].n_row_tiles_g_br = n_row_tiles_g_br;
++        ou_job[0].n_tiles_per_bc   = n_tiles_per_bc;
++        ou_job[0].DV               = DV_pad;
++        hmx_queue_push(hmx_q, hmx_queue_make_desc(hmx_fa_o_update_worker, &ou_job[0]));
++
++        if (factx->sinks) {
++            htp_trace_event_start(tr_hvx, HTP_TRACE_EVT_HVX_O_PROC, (uint16_t) q_start);
++            for (uint32_t hi = 0; hi < sh; ++hi) {
++                factx->vtcm_m_vec = m_vec_base + (size_t) hi * col_vec_vecs;
++                factx->vtcm_l_vec = l_vec_base + (size_t) hi * col_vec_vecs;
++                fa_apply_sinks_to_l(factx, n_row_tiles, kv_head_min + hi, n_rows_g);
++            }
++            htp_trace_event_stop(tr_hvx, HTP_TRACE_EVT_HVX_O_PROC, (uint16_t) q_start);
++        }
++
++        hmx_queue_pop(hmx_q);
++        o_prev_idx[prev_h] ^= 1u;
++    } else if (factx->sinks) {
++        htp_trace_event_start(tr_hvx, HTP_TRACE_EVT_HVX_O_PROC, (uint16_t) q_start);
++        for (uint32_t hi = 0; hi < sh; ++hi) {
++            factx->vtcm_m_vec = m_vec_base + (size_t) hi * col_vec_vecs;
++            factx->vtcm_l_vec = l_vec_base + (size_t) hi * col_vec_vecs;
++            fa_apply_sinks_to_l(factx, n_row_tiles, kv_head_min + hi, n_rows_g);
++        }
++        htp_trace_event_stop(tr_hvx, HTP_TRACE_EVT_HVX_O_PROC, (uint16_t) q_start);
++    }
++
++    // Store normalized O for all local KV heads.
++    const uint32_t dma_cap_lim = dma_queue_capacity(dma_q) > 2 ? dma_queue_capacity(dma_q) - 2 : 1;
++    for (uint32_t hi = 0; hi < sh; ++hi) {
++        if (dma_queue_depth(dma_q) >= dma_cap_lim) {
++            dma_queue_pop(dma_q);
++        }
++        factx->vtcm_m_vec = m_vec_base + (size_t) hi * col_vec_vecs;
++        factx->vtcm_l_vec = l_vec_base + (size_t) hi * col_vec_vecs;
++        const uint32_t op = o_prev_idx[hi];
++        fa_phase_o_store(factx, dma_q, dst,
++                         o_tiles_base[op] + (size_t) hi * o_tile_elms,
++                         (uint8_t *) (o_tiles_base[op ^ 1u] + (size_t) hi * o_tile_elms),
++                         q_start, kv_head_min + hi, ib3, n_rows_g, n_row_tiles_g_br);
++    }
++    dma_queue_flush(dma_q);
++
++    factx->vtcm_q_tiles    = q_tiles_base;
++    factx->vtcm_o_tiles[0] = o_tiles_base[0];
++    factx->vtcm_o_tiles[1] = o_tiles_base[1];
++    factx->vtcm_m_vec      = m_vec_base;
++    factx->vtcm_l_vec      = l_vec_base;
++}
++
+ // ============================================================================
+ // Core HMX flash attention algorithm (GQA-merged)
+ // ============================================================================
+@@ -5482,6 +5827,9 @@
+     // so the HMX interleave/tile logic can operate on 64-aligned head dims.
+     // Build the VTCM layout once (shared with the host estimator) and place every
+     // scratch buffer at its computed offset. Padded head dims size the HMX tiles.
++    const uint32_t n_kv_local = kv_head_max - kv_head_min;
++    const bool     kv_slab    = (kparams->flags & HTP_FA_FLAG_KV_SLAB) != 0 &&
++                                n_kv_local >= 2 && n_kv_local <= FA_MAX_SLAB_HEADS;
+     const struct hmx_fa_layout_params lp = {
+         .kernel_type    = kparams->kernel_type,
+         .q_type         = q->type,
+@@ -5499,6 +5847,7 @@
+         .has_bias       = factx.bias_mode != HTP_FA_BIAS_NONE,
+         .n_bins         = kparams->n_bins,
+         .bias_es        = htp_fa_bias_elem_size(factx.bias_mode),
++        .slab_heads     = kv_slab ? n_kv_local : 1,
+     };
+     struct hmx_fa_vtcm_layout L;
+     hmx_fa_vtcm_layout_build(&L, &lp);
+@@ -5668,6 +6017,16 @@
+             const uint32_t ik3 = fastdiv(ib3, &kparams->broadcast_rk3);
+             const uint32_t iv3 = fastdiv(ib3, &kparams->broadcast_rv3);
+ 
++            if (kv_slab && kv_head_min < kv_head_max) {
++                hmx_flash_attn_ext_kv_slab(
++                    &factx, dma_q, ctx->hmx_queue, q, k, v, mask, dst,
++                    q_start, kv_head_min, kv_head_max, ib3, ik3, iv3, im3,
++                    n_rows_q, n_rows_g, n_row_tiles, n_row_tiles_g_br, n_tiles_per_bc,
++                    q_elem_row_bytes, q_transposed, active_blocks, n_active_blocks,
++                    size_k_row, size_v_row, m_line_bytes);
++                continue;
++            }
++
+             // Prologue: dummy O writeback + first kv_head Q/bias_tab/b0 DMAs.
+             dma_queue_push(dma_q, dma_make_data(dst->data, factx.vtcm_o_tiles[0]), 0, 0, 0, 0);
+             if (kv_head_min < kv_head_max) {
+diff --git a/ggml/src/ggml-hexagon/htp/flash-attn-ops.h b/ggml/src/ggml-hexagon/htp/flash-attn-ops.h
+--- a/ggml/src/ggml-hexagon/htp/flash-attn-ops.h
++++ b/ggml/src/ggml-hexagon/htp/flash-attn-ops.h
+@@ -47,6 +47,7 @@
+     HTP_FA_FLAG_PIPELINE     = (1u << 3), // pipelined HMX execution
+     HTP_FA_FLAG_INDEXED_BIAS = (1u << 4), // indexed bias (src[6] table, src[7] I32 indices): score += mask + table[bins[ic, t], head, t]
+     HTP_FA_FLAG_BIAS_F32     = (1u << 5), // indexed-bias table is F32 (otherwise F16)
++    HTP_FA_FLAG_KV_SLAB      = (1u << 6), // outer kv_blk loop prefetching all local KV heads as a contiguous slab
+ };
+ 
+ // Indexed-bias table dtype as seen by the kernels
+@@ -203,6 +204,7 @@
+ #define FA_MAX_KV_BLOCKS       1024
+ #define FA_MAX_KV_BLOCKS_CMASK 512
+ #define FA_MAX_ROW_TILES       128
++#define FA_MAX_SLAB_HEADS      64
+ 
+ struct hmx_fa_layout_params {
+     int    kernel_type;
+@@ -221,6 +223,7 @@
+     bool   has_bias;             // indexed bias present (implies a broadcast mask)
+     size_t n_bins;
+     size_t bias_es;              // table element size, 2 (F16) or 4 (F32)
++    size_t slab_heads;           // >1: KV-slab mode holding this many local KV heads in VTCM
+ };
+ 
+ // Build the VTCM layout.
+@@ -239,6 +242,7 @@
+     const bool   has_mask       = p->has_mask;
+     const bool   mask_broadcast = p->mask_broadcast;
+     const bool   has_sinks      = p->has_sinks;
++    const size_t slab_heads     = (p->slab_heads >= 2 && !is_w8a8) ? p->slab_heads : 1;
+ 
+     const size_t g_br           = hex_align_up(gqa_factor * Br, is_w8a8 ? HMX_W8A8_ACT_TILE_N_ROWS : HMX_FP16_TILE_N_ROWS);
+     const size_t n_row_tiles_64 = g_br / HMX_W8A8_ACT_TILE_N_ROWS;
+@@ -314,9 +318,9 @@
+     size_t off = 0;
+ 
+     // Group A (Part 1 - HMX Tiled buffers)
+-    VTCM_LAYOUT_ALLOC(off, off_q_tiles,                 q_tile_size);
+-    VTCM_LAYOUT_ALLOC_OPTIONAL(off, off_o_tiles[0],     o_tile_size, !is_w8a8);
+-    VTCM_LAYOUT_ALLOC_OPTIONAL(off, off_o_tiles[1],     o_tile_size, !is_w8a8);
++    VTCM_LAYOUT_ALLOC(off, off_q_tiles,                 q_tile_size * slab_heads);
++    VTCM_LAYOUT_ALLOC_OPTIONAL(off, off_o_tiles[0],     o_tile_size * slab_heads, !is_w8a8);
++    VTCM_LAYOUT_ALLOC_OPTIONAL(off, off_o_tiles[1],     o_tile_size * slab_heads, !is_w8a8);
+     VTCM_LAYOUT_ALLOC_OPTIONAL(off, off_d_tiles[0],     d_tile_size, !is_w8a8);
+     VTCM_LAYOUT_ALLOC_OPTIONAL(off, off_d_tiles[1],     d_tile_size, !is_w8a8 && pipeline);
+ 
+@@ -357,7 +361,7 @@
+ 
+     // Group C: Q fetch DMA buffer
+     size_t off_group_c = off_group_b_c;
+-    VTCM_LAYOUT_ALLOC(off_group_c, off_q_dma,         q_dma_size);
++    VTCM_LAYOUT_ALLOC(off_group_c, off_q_dma,         q_dma_size * slab_heads);
+ 
+     const size_t group_c_size = off_group_c - off_group_b_c;
+ 
+@@ -365,12 +369,12 @@
+ 
+     // Group A (Part 2 - remaining non-HMX buffers)
+     VTCM_LAYOUT_ALLOC_OPTIONAL(off, off_o_f32, o_f32_size, is_w8a8);
+-    VTCM_LAYOUT_ALLOC(off, off_k_fp16[0],     k_dma_size);
+-    VTCM_LAYOUT_ALLOC(off, off_k_fp16[1],     k_dma_size);
+-    VTCM_LAYOUT_ALLOC(off, off_v_fp16[0],     v_dma_size);
+-    VTCM_LAYOUT_ALLOC(off, off_v_fp16[1],     v_dma_size);
+-    VTCM_LAYOUT_ALLOC(off, off_m_vec,         col_vec_size);
+-    VTCM_LAYOUT_ALLOC(off, off_l_vec,         col_vec_size);
++    VTCM_LAYOUT_ALLOC(off, off_k_fp16[0],     k_dma_size * slab_heads);
++    VTCM_LAYOUT_ALLOC(off, off_k_fp16[1],     k_dma_size * slab_heads);
++    VTCM_LAYOUT_ALLOC(off, off_v_fp16[0],     v_dma_size * slab_heads);
++    VTCM_LAYOUT_ALLOC(off, off_v_fp16[1],     v_dma_size * slab_heads);
++    VTCM_LAYOUT_ALLOC(off, off_m_vec,         col_vec_size * slab_heads);
++    VTCM_LAYOUT_ALLOC(off, off_l_vec,         col_vec_size * slab_heads);
+     VTCM_LAYOUT_ALLOC(off, off_hmx_scales_id, 256);
+     VTCM_LAYOUT_ALLOC(off, off_hmx_scales_qk, 256);
+     VTCM_LAYOUT_ALLOC_OPTIONAL(off, off_mask_buf, m_buf_size, has_mask);
+diff --git a/ggml/src/ggml-hexagon/htp-kparams.cpp b/ggml/src/ggml-hexagon/htp-kparams.cpp
+--- a/ggml/src/ggml-hexagon/htp-kparams.cpp
++++ b/ggml/src/ggml-hexagon/htp-kparams.cpp
+@@ -487,6 +487,33 @@
+             }
+             lp.n_hvx                      = kparams->n_hvx;
+             lp.pipeline                   = pipeline;
++            if (!use_w8a8 && pipeline && !has_bias && max_bias == 0.0f && neq1 == 1 &&
++                k->type == GGML_TYPE_F16 && v->type == GGML_TYPE_F16 &&
++                DK == DK_pad && DV == DV_pad) {
++                uint32_t n_kv_local = n_kv_heads;
++                if (mdev_count > 1) {
++                    if (kparams->flags & HTP_FA_FLAG_TEAM_SPLIT) {
++                        n_kv_local = n_kv_heads / fa_teams;
++                    } else if ((kparams->flags & HTP_FA_FLAG_HEAD_SPLIT) &&
++                               n_kv_heads >= mdev_count && n_kv_heads % mdev_count == 0) {
++                        n_kv_local = n_kv_heads / mdev_count;
++                    }
++                }
++                const size_t size_k_row = (size_t) DK * sizeof(uint16_t);
++                const size_t size_v_row = (size_t) DV * sizeof(uint16_t);
++                if (n_kv_local >= 2 && n_kv_local <= FA_MAX_SLAB_HEADS &&
++                    k->nb[2] == size_k_row && v->nb[2] == size_v_row &&
++                    (size_t) n_kv_local * size_k_row <= k->nb[1] &&
++                    (size_t) n_kv_local * size_v_row <= v->nb[1]) {
++                    struct hmx_fa_layout_params lp_slab = lp;
++                    lp_slab.slab_heads = n_kv_local;
++                    const size_t vtcm_slab = hmx_fa_compute_vtcm_usage(&lp_slab);
++                    if (vtcm_slab <= vtcm_size) {
++                        lp = lp_slab;
++                        kparams->flags |= HTP_FA_FLAG_KV_SLAB;
++                    }
++                }
++            }
+             kparams->vtcm_size            = hmx_fa_compute_vtcm_usage(&lp);
+             kparams->u.hmx.div_G          = init_fastdiv_values(G);
+             if (mask) {
 diff --git a/ggml/src/ggml-metal/ggml-metal-common.cpp b/ggml/src/ggml-metal/ggml-metal-common.cpp
 --- a/ggml/src/ggml-metal/ggml-metal-common.cpp
 +++ b/ggml/src/ggml-metal/ggml-metal-common.cpp
@@ -969,6 +1472,69 @@ diff --git a/ggml/src/ggml-metal/ggml-metal.cpp b/ggml/src/ggml-metal/ggml-metal
  }
  
  static void ggml_backend_metal_set_n_cb(ggml_backend_t backend, int n_cb) {
+diff --git a/ggml/src/ggml-metal/kernels/dequantize.h b/ggml/src/ggml-metal/kernels/dequantize.h
+--- a/ggml/src/ggml-metal/kernels/dequantize.h
++++ b/ggml/src/ggml-metal/kernels/dequantize.h
+@@ -164,9 +164,9 @@
+ template <typename type4x4>
+ void dequantize_q4_0(device const block_q4_0 * xb, short il, thread type4x4 & reg) {
+     device const uint16_t * qs = ((device const uint16_t *)xb + 1);
+-    const float d1 = il ? (xb->d / 16.h) : xb->d;
++    const float d1 = il ? (xb->d / 16.f) : xb->d;
+     const float d2 = d1 / 256.f;
+-    const float md = -8.h * xb->d;
++    const float md = -8.f * xb->d;
+     const ushort mask0 = il ? 0x00F0 : 0x000F;
+     const ushort mask1 = mask0 << 8;
+ 
+@@ -183,9 +183,9 @@
+ template <typename type4>
+ void dequantize_q4_0_t4(device const block_q4_0 * xb, short il, thread type4 & reg) {
+     device const uint16_t * qs = ((device const uint16_t *)xb + 1);
+-    const float d1 = (il/4) ? (xb->d / 16.h) : xb->d;
++    const float d1 = (il/4) ? (xb->d / 16.f) : xb->d;
+     const float d2 = d1 / 256.f;
+-    const float md = -8.h * xb->d;
++    const float md = -8.f * xb->d;
+     const ushort mask0 = (il/4) ? 0x00F0 : 0x000F;
+     const ushort mask1 = mask0 << 8;
+ 
+@@ -200,7 +200,7 @@
+ template <typename type4x4>
+ void dequantize_q4_1(device const block_q4_1 * xb, short il, thread type4x4 & reg) {
+     device const uint16_t * qs = ((device const uint16_t *)xb + 2);
+-    const float d1 = il ? (xb->d / 16.h) : xb->d;
++    const float d1 = il ? (xb->d / 16.f) : xb->d;
+     const float d2 = d1 / 256.f;
+     const float  m = xb->m;
+     const ushort mask0 = il ? 0x00F0 : 0x000F;
+@@ -219,7 +219,7 @@
+ template <typename type4>
+ void dequantize_q4_1_t4(device const block_q4_1 * xb, short il, thread type4 & reg) {
+     device const uint16_t * qs = ((device const uint16_t *)xb + 2);
+-    const float d1 = (il/4) ? (xb->d / 16.h) : xb->d;
++    const float d1 = (il/4) ? (xb->d / 16.f) : xb->d;
+     const float d2 = d1 / 256.f;
+     const float  m = xb->m;
+     const ushort mask0 = (il/4) ? 0x00F0 : 0x000F;
+@@ -235,7 +235,7 @@
+ void dequantize_q5_0(device const block_q5_0 * xb, short il, thread type4x4 & reg) {
+     device const uint16_t * qs = ((device const uint16_t *)xb + 3);
+     const float d = xb->d;
+-    const float md = -16.h * xb->d;
++    const float md = -16.f * d;
+     const ushort mask = il ? 0x00F0 : 0x000F;
+ 
+     const uint32_t qh = *((device const uint32_t *)xb->qh);
+@@ -267,7 +267,7 @@
+ void dequantize_q5_0_t4(device const block_q5_0 * xb, short il, thread type4 & reg) {
+     device const uint16_t * qs = ((device const uint16_t *)xb + 3);
+     const float d = xb->d;
+-    const float md = -16.h * xb->d;
++    const float md = -16.f * d;
+     const ushort mask = (il/4) ? 0x00F0 : 0x000F;
+ 
+     const uint32_t qh = *((device const uint32_t *)xb->qh);
 diff --git a/ggml/src/ggml-metal/kernels/mul_mm_tensor.metal b/ggml/src/ggml-metal/kernels/mul_mm_tensor.metal
 --- a/ggml/src/ggml-metal/kernels/mul_mm_tensor.metal
 +++ b/ggml/src/ggml-metal/kernels/mul_mm_tensor.metal
@@ -1293,6 +1859,69 @@ diff --git a/ggml/src/ggml-metal/kernels/mul_mm_tensor.metal b/ggml/src/ggml-met
 +}
 +
  #endif // GGML_METAL_HAS_TENSOR
+diff --git a/ggml/src/ggml-metal/kernels/mul_mv.metal b/ggml/src/ggml-metal/kernels/mul_mv.metal
+--- a/ggml/src/ggml-metal/kernels/mul_mv.metal
++++ b/ggml/src/ggml-metal/kernels/mul_mv.metal
+@@ -1953,6 +1953,50 @@
+     const short q_offset_l =  64*ip + l0;
+     const short q_offset_h =  32*ip + l0;
+ 
++    device float * dst_f32 = (device float *) dst + (uint64_t)im*args.ne0*args.ne1 + (uint64_t)r1*args.ne0;
++
++    if (nb == 1 && (nr0 % 2) == 0) {
++        device const float * y = yy + y_offset;
++        const float4 y0 = float4(y[ 0], y[ 1], y[ 2], y[ 3]);
++        const float4 y1 = float4(y[32], y[33], y[34], y[35]);
++        const float4 y2 = float4(y[64], y[65], y[66], y[67]);
++        const float4 y3 = float4(y[96], y[97], y[98], y[99]);
++
++        FOR_UNROLL (short rb = 0; rb < nr0; rb += 2) {
++            const int row = first_row + rb + ix;
++            float s = 0.0f;
++            if (row < args.ne0) {
++                device const block_q6_K * xr = (device const block_q6_K *)(src0 + offset0 + (uint64_t)(rb + ix) * args.nb01);
++                device const uint16_t * q1_16 = (device const uint16_t *)(xr->ql + q_offset_l);
++                device const uint16_t * q2_16 = (device const uint16_t *)(xr->ql + q_offset_l + 32);
++                device const uint16_t * qh_16 = (device const uint16_t *)(xr->qh + q_offset_h);
++                const uint32_t q1w = (uint32_t)q1_16[0] | ((uint32_t)q1_16[1] << 16);
++                const uint32_t q2w = (uint32_t)q2_16[0] | ((uint32_t)q2_16[1] << 16);
++                const uint32_t qhw = (uint32_t)qh_16[0] | ((uint32_t)qh_16[1] << 16);
++                const uchar4 b1 = as_type<uchar4>(q1w);
++                const uchar4 b2 = as_type<uchar4>(q2w);
++                const uchar4 bh = as_type<uchar4>(qhw);
++                const float4 w0 = float4(char4((b1 & uchar4(0x0Fu)) | ((bh & uchar4(kmask1)) << 4)) - char4(32));
++                const float4 w1 = float4(char4((b2 & uchar4(0x0Fu)) | ((bh & uchar4(kmask2)) << 2)) - char4(32));
++                const float4 w2 = float4(char4((b1 >> 4)            | ((bh & uchar4(kmask3))     )) - char4(32));
++                const float4 w3 = float4(char4((b2 >> 4)            | ((bh & uchar4(kmask4)) >> 2)) - char4(32));
++                device const int8_t * sc = xr->scales + is;
++                s = (float)xr->d * (dot(y0, w0) * (float)sc[0] +
++                                    dot(y1, w1) * (float)sc[2] +
++                                    dot(y2, w2) * (float)sc[4] +
++                                    dot(y3, w3) * (float)sc[6]);
++            }
++            s += simd_shuffle_xor(s, 2);
++            s += simd_shuffle_xor(s, 4);
++            s += simd_shuffle_xor(s, 8);
++            s += simd_shuffle_xor(s, 16);
++            if (tiisg < 2 && first_row + rb + tiisg < args.ne0) {
++                dst_f32[first_row + rb + tiisg] = s;
++            }
++        }
++        return;
++    }
++
+     for (int i = ix; i < nb; i += 2) {
+         device const uint8_t * q1 = x[i].ql + q_offset_l;
+         device const uint8_t * q2 = q1 + 32;
+@@ -1989,8 +2033,6 @@
+         }
+     }
+ 
+-    device float * dst_f32 = (device float *) dst + (uint64_t)im*args.ne0*args.ne1 + (uint64_t)r1*args.ne0;
+-
+     for (int row = 0; row < nr0 && first_row + row < args.ne0; ++row) {
+         float sum_all = simd_sum(sumf[row]);
+         if (tiisg == 0) {
 diff --git a/ggml/src/ggml-metal/kernels/mul_mv_mma.metal b/ggml/src/ggml-metal/kernels/mul_mv_mma.metal
 --- a/ggml/src/ggml-metal/kernels/mul_mv_mma.metal
 +++ b/ggml/src/ggml-metal/kernels/mul_mv_mma.metal
@@ -1443,6 +2072,118 @@ diff --git a/ggml/src/ggml-metal/kernels/pool.metal b/ggml/src/ggml-metal/kernel
  
  
  kernel void kernel_pool_1d_max_f32(
+diff --git a/ggml/src/ggml-metal/kernels/quantize.metal b/ggml/src/ggml-metal/kernels/quantize.metal
+--- a/ggml/src/ggml-metal/kernels/quantize.metal
++++ b/ggml/src/ggml-metal/kernels/quantize.metal
+@@ -2,6 +2,44 @@
+ #include "dequantize.h"
+ #include "quantize.h"
+ 
++static inline device char * cpy_dst_row(
++        constant ggml_metal_kargs_cpy & args,
++        device char * dst,
++        int32_t i01,
++        int32_t i02,
++        int32_t i03) {
++    if (args.ne00 == args.ne0 && args.ne01 == args.ne1 && args.ne02 == args.ne2) {
++        return dst + i03*args.nb3 + i02*args.nb2 + i01*args.nb1;
++    }
++
++    const uint64_t ne0   = (uint64_t) args.ne0;
++    const uint64_t ne10  = (uint64_t) args.ne1 * ne0;
++    const uint64_t ne210 = (uint64_t) args.ne2 * ne10;
++    const uint64_t n     = (((uint64_t) i03 * (uint64_t) args.ne02 + (uint64_t) i02) * (uint64_t) args.ne01 + (uint64_t) i01) * (uint64_t) args.ne00;
++
++    if (n <= 0xffffffffULL && ne210 <= 0xffffffffULL) {
++        const uint32_t n32    = (uint32_t) n;
++        const uint32_t ne0u   = (uint32_t) ne0;
++        const uint32_t ne10u  = (uint32_t) ne10;
++        const uint32_t ne210u = (uint32_t) ne210;
++        const uint32_t i3 = n32 < ne210u ? 0 : n32 / ne210u;
++        const uint32_t r2 = n32 - i3 * ne210u;
++        const uint32_t i2 = r2 < ne10u ? 0 : r2 / ne10u;
++        const uint32_t r1 = r2 - i2 * ne10u;
++        const uint32_t i1 = r1 / ne0u;
++        const uint32_t i0 = r1 - i1 * ne0u;
++        return dst + i3*args.nb3 + i2*args.nb2 + i1*args.nb1 + i0*args.nb0;
++    }
++
++    const uint64_t i3 = n / ne210;
++    const uint64_t r2 = n - i3 * ne210;
++    const uint64_t i2 = r2 / ne10;
++    const uint64_t r1 = r2 - i2 * ne10;
++    const uint64_t i1 = r1 / ne0;
++    const uint64_t i0 = r1 - i1 * ne0;
++    return dst + i3*args.nb3 + i2*args.nb2 + i1*args.nb1 + i0*args.nb0;
++}
++
+ template<typename T0, typename T1>
+ kernel void kernel_cpy_t_t(
+         constant ggml_metal_kargs_cpy & args,
+@@ -19,14 +57,7 @@
+         return;
+     }
+ 
+-    const int64_t n = i03*args.ne02*args.ne01*args.ne00 + i02*args.ne01*args.ne00 + i01*args.ne00;
+-
+-    const int32_t i3 = n/(args.ne2*args.ne1*args.ne0);
+-    const int32_t i2 = (n - i3*args.ne2*args.ne1*args.ne0)/(args.ne1*args.ne0);
+-    const int32_t i1 = (n - i3*args.ne2*args.ne1*args.ne0 - i2*args.ne1*args.ne0)/args.ne0;
+-    const int32_t i0 = (n - i3*args.ne2*args.ne1*args.ne0 - i2*args.ne1*args.ne0 - i1*args.ne0);
+-
+-    device char * dst_data = dst + i3*args.nb3 + i2*args.nb2 + i1*args.nb1 + i0*args.nb0;
++    device char * dst_data = cpy_dst_row(args, dst, i01, i02, i03);
+ 
+     for (int32_t i00 = iw0*ntg[0] + tpitg.x; i00 < args.ne00;) {
+         device const T0 * src = (device T0 *)(src0 + i03*args.nb03 + i02*args.nb02 + i01*args.nb01 + i00*args.nb00);
+@@ -123,14 +154,7 @@
+         return;
+     }
+ 
+-    const int64_t n = i03*args.ne02*args.ne01*args.ne00 + i02*args.ne01*args.ne00 + i01*args.ne00;
+-
+-    const int32_t i3 = n/(args.ne2*args.ne1*args.ne0);
+-    const int32_t i2 = (n - i3*args.ne2*args.ne1*args.ne0)/(args.ne1*args.ne0);
+-    const int32_t i1 = (n - i3*args.ne2*args.ne1*args.ne0 - i2*args.ne1*args.ne0)/args.ne0;
+-    const int32_t i0 = (n - i3*args.ne2*args.ne1*args.ne0 - i2*args.ne1*args.ne0 - i1*args.ne0);
+-
+-    device char * dst_data = dst + i3*args.nb3 + i2*args.nb2 + i1*args.nb1 + i0*args.nb0;
++    device char * dst_data = cpy_dst_row(args, dst, i01, i02, i03);
+ 
+     for (int32_t i00 = iw0*ntg[0] + tpitg.x; i00 < args.ne00;) {
+         device const uint8_t * src = (device const uint8_t *)(src0 + i03*args.nb03 + i02*args.nb02 + i01*args.nb01 + i00*args.nb00);
+@@ -156,14 +180,7 @@
+         return;
+     }
+ 
+-    const int64_t n = i03*args.ne02*args.ne01*args.ne00 + i02*args.ne01*args.ne00 + i01*args.ne00;
+-
+-    const int32_t i3 = n/(args.ne2*args.ne1*args.ne0);
+-    const int32_t i2 = (n - i3*args.ne2*args.ne1*args.ne0)/(args.ne1*args.ne0);
+-    const int32_t i1 = (n - i3*args.ne2*args.ne1*args.ne0 - i2*args.ne1*args.ne0)/args.ne0;
+-    const int32_t i0 = (n - i3*args.ne2*args.ne1*args.ne0 - i2*args.ne1*args.ne0 - i1*args.ne0);
+-
+-    device char * dst_data = dst + i3*args.nb3 + i2*args.nb2 + i1*args.nb1 + i0*args.nb0;
++    device char * dst_data = cpy_dst_row(args, dst, i01, i02, i03);
+ 
+     for (int32_t i00 = iw0*ntg[0] + tpitg.x; i00 < args.ne00;) {
+         device const T0 * src = (device const T0 *)(src0 + i03*args.nb03 + i02*args.nb02 + i01*args.nb01 + i00*args.nb00);
+@@ -189,14 +206,7 @@
+         return;
+     }
+ 
+-    const int64_t n = i03*args.ne02*args.ne01*args.ne00 + i02*args.ne01*args.ne00 + i01*args.ne00;
+-
+-    const int32_t i3 = n/(args.ne2*args.ne1*args.ne0);
+-    const int32_t i2 = (n - i3*args.ne2*args.ne1*args.ne0)/(args.ne1*args.ne0);
+-    const int32_t i1 = (n - i3*args.ne2*args.ne1*args.ne0 - i2*args.ne1*args.ne0)/args.ne0;
+-    const int32_t i0 = (n - i3*args.ne2*args.ne1*args.ne0 - i2*args.ne1*args.ne0 - i1*args.ne0);
+-
+-    device char * dst_data = dst + i3*args.nb3 + i2*args.nb2 + i1*args.nb1 + i0*args.nb0;
++    device char * dst_data = cpy_dst_row(args, dst, i01, i02, i03);
+ 
+     for (int32_t i00 = iw0*ntg[0] + tpitg.x; i00 < args.ne00;) {
+         device const uint8_t * src = (device const uint8_t *)(src0 + i03*args.nb03 + i02*args.nb02 + i01*args.nb01 + i00*args.nb00);
 diff --git a/ggml/src/ggml-metal/kernels/wkv.metal b/ggml/src/ggml-metal/kernels/wkv.metal
 --- a/ggml/src/ggml-metal/kernels/wkv.metal
 +++ b/ggml/src/ggml-metal/kernels/wkv.metal
@@ -1523,6 +2264,301 @@ diff --git a/ggml/src/ggml-metal/kernels/wkv.metal b/ggml/src/ggml-metal/kernels
 +
 +template [[host_name("kernel_gated_linear_attn_f32_64")]]  kernel kernel_gated_linear_attn_t kernel_gated_linear_attn_f32<64>;
 +template [[host_name("kernel_gated_linear_attn_f32_128")]] kernel kernel_gated_linear_attn_t kernel_gated_linear_attn_f32<128>;
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/copy_to_quant.comp b/ggml/src/ggml-vulkan/vulkan-shaders/copy_to_quant.comp
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/copy_to_quant.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/copy_to_quant.comp
+@@ -18,10 +18,16 @@
+ #define S_TO_FLOAT(x) float(x)
+ #endif
+ 
++#if defined(A_TYPE_PACKED16)
++#define Q_TYPE A_TYPE_PACKED16
++#else
++#define Q_TYPE A_TYPE
++#endif
++
+ #if defined(SET_ROWS)
+ #include "generic_binary_head.glsl"
+ layout (binding = 1) readonly buffer C {B_TYPE data_i[];};
+-layout (binding = 2) writeonly buffer Q {A_TYPE data_q[];};
++layout (binding = 2) writeonly buffer Q {Q_TYPE data_q[];};
+ 
+ #if B_SIZE == 64
+ #define DATA_I_SWIZZLE .x
+@@ -31,7 +37,7 @@
+ 
+ #else
+ #include "generic_unary_head.glsl"
+-layout (binding = 1) writeonly buffer Q {A_TYPE data_q[];};
++layout (binding = 1) writeonly buffer Q {Q_TYPE data_q[];};
+ #endif
+ 
+ #if defined(DATA_A_Q4_0)
+@@ -53,14 +59,23 @@
+ 
+     data_q[dst_idx].d = float16_t(d);
+ 
+-    [[unroll]] for (int j = 0; j < QUANT_K_Q4_0/2; ++j) {
+-        const float x0 = S_TO_FLOAT(data_s[src_idx + 0              + j])*id;
+-        const float x1 = S_TO_FLOAT(data_s[src_idx + QUANT_K_Q4_0/2 + j])*id;
++    [[unroll]] for (int j = 0; j < QUANT_K_Q4_0/4; ++j) {
++        const int j0 = 2 * j;
++        const int j1 = 2 * j + 1;
+ 
+-        const uint xi0 = min(15, int(x0 + 8.5));
+-        const uint xi1 = min(15, int(x1 + 8.5));
++        const float x00 = S_TO_FLOAT(data_s[src_idx + 0              + j0])*id;
++        const float x01 = S_TO_FLOAT(data_s[src_idx + QUANT_K_Q4_0/2 + j0])*id;
++        const uint xi00 = min(15, int(x00 + 8.5));
++        const uint xi01 = min(15, int(x01 + 8.5));
++        const uint b0 = (xi00 | (xi01 << 4)) & 0xFFu;
++
++        const float x10 = S_TO_FLOAT(data_s[src_idx + 0              + j1])*id;
++        const float x11 = S_TO_FLOAT(data_s[src_idx + QUANT_K_Q4_0/2 + j1])*id;
++        const uint xi10 = min(15, int(x10 + 8.5));
++        const uint xi11 = min(15, int(x11 + 8.5));
++        const uint b1 = (xi10 | (xi11 << 4)) & 0xFFu;
+ 
+-        data_q[dst_idx].qs[j]  = uint8_t(xi0 | (xi1 << 4));
++        data_q[dst_idx].qs[j] = uint16_t(b0 | (b1 << 8));
+     }
+ }
+ #endif
+@@ -84,14 +99,23 @@
+     data_q[dst_idx].d = float16_t(d);
+     data_q[dst_idx].m = float16_t(vmin);
+ 
+-    [[unroll]] for (int j = 0; j < QUANT_K_Q4_1/2; ++j) {
+-        const float x0 = (S_TO_FLOAT(data_s[src_idx + 0              + j]) - vmin)*id;
+-        const float x1 = (S_TO_FLOAT(data_s[src_idx + QUANT_K_Q4_1/2 + j]) - vmin)*id;
++    [[unroll]] for (int j = 0; j < QUANT_K_Q4_1/4; ++j) {
++        const int j0 = 2 * j;
++        const int j1 = 2 * j + 1;
+ 
+-        const uint xi0 = min(15, int(x0 + 0.5));
+-        const uint xi1 = min(15, int(x1 + 0.5));
++        const float x00 = (S_TO_FLOAT(data_s[src_idx + 0              + j0]) - vmin)*id;
++        const float x01 = (S_TO_FLOAT(data_s[src_idx + QUANT_K_Q4_1/2 + j0]) - vmin)*id;
++        const uint xi00 = min(15, int(x00 + 0.5));
++        const uint xi01 = min(15, int(x01 + 0.5));
++        const uint b0 = (xi00 | (xi01 << 4)) & 0xFFu;
++
++        const float x10 = (S_TO_FLOAT(data_s[src_idx + 0              + j1]) - vmin)*id;
++        const float x11 = (S_TO_FLOAT(data_s[src_idx + QUANT_K_Q4_1/2 + j1]) - vmin)*id;
++        const uint xi10 = min(15, int(x10 + 0.5));
++        const uint xi11 = min(15, int(x11 + 0.5));
++        const uint b1 = (xi10 | (xi11 << 4)) & 0xFFu;
+ 
+-        data_q[dst_idx].qs[j]  = uint8_t(xi0 | (xi1 << 4));
++        data_q[dst_idx].qs[j] = uint16_t(b0 | (b1 << 8));
+     }
+ }
+ #endif
+@@ -116,16 +140,27 @@
+     data_q[dst_idx].d = float16_t(d);
+ 
+     uint32_t qh = 0;
+-    [[unroll]] for (int j = 0; j < QUANT_K_Q5_0/2; ++j) {
+-        const float x0 = S_TO_FLOAT(data_s[src_idx + 0              + j])*id;
+-        const float x1 = S_TO_FLOAT(data_s[src_idx + QUANT_K_Q5_0/2 + j])*id;
++    [[unroll]] for (int j = 0; j < QUANT_K_Q5_0/4; ++j) {
++        const int j0 = 2 * j;
++        const int j1 = 2 * j + 1;
+ 
+-        const uint xi0 = min(31, int(x0 + 16.5));
+-        const uint xi1 = min(31, int(x1 + 16.5));
++        const float x00 = S_TO_FLOAT(data_s[src_idx + 0              + j0])*id;
++        const float x01 = S_TO_FLOAT(data_s[src_idx + QUANT_K_Q5_0/2 + j0])*id;
++        const uint xi00 = min(31, int(x00 + 16.5));
++        const uint xi01 = min(31, int(x01 + 16.5));
++        const uint b0 = (xi00 & 0xfu) | ((xi01 & 0xfu) << 4);
++        qh |= ((xi00 & 0x10u) >> 4) << (j0 + 0);
++        qh |= ((xi01 & 0x10u) >> 4) << (j0 + QUANT_K_Q5_0/2);
+ 
+-        data_q[dst_idx].qs[j]  = uint8_t((xi0 & 0xf) | ((xi1 & 0xf) << 4));
+-        qh |= ((xi0 & 0x10u) >> 4) << (j + 0);
+-        qh |= ((xi1 & 0x10u) >> 4) << (j + QUANT_K_Q5_0/2);
++        const float x10 = S_TO_FLOAT(data_s[src_idx + 0              + j1])*id;
++        const float x11 = S_TO_FLOAT(data_s[src_idx + QUANT_K_Q5_0/2 + j1])*id;
++        const uint xi10 = min(31, int(x10 + 16.5));
++        const uint xi11 = min(31, int(x11 + 16.5));
++        const uint b1 = (xi10 & 0xfu) | ((xi11 & 0xfu) << 4);
++        qh |= ((xi10 & 0x10u) >> 4) << (j1 + 0);
++        qh |= ((xi11 & 0x10u) >> 4) << (j1 + QUANT_K_Q5_0/2);
++
++        data_q[dst_idx].qs[j] = uint16_t(b0 | (b1 << 8));
+     }
+     data_q[dst_idx].qh[0] = uint16_t(qh & 0xFFFF);
+     data_q[dst_idx].qh[1] = uint16_t(qh >> 16);
+@@ -151,16 +186,27 @@
+     data_q[dst_idx].m = float16_t(min);
+ 
+     uint32_t qh = 0;
+-    [[unroll]] for (int j = 0; j < QUANT_K_Q5_1/2; ++j) {
+-        const float x0 = (S_TO_FLOAT(data_s[src_idx + 0              + j]) - min)*id;
+-        const float x1 = (S_TO_FLOAT(data_s[src_idx + QUANT_K_Q5_1/2 + j]) - min)*id;
++    [[unroll]] for (int j = 0; j < QUANT_K_Q5_1/4; ++j) {
++        const int j0 = 2 * j;
++        const int j1 = 2 * j + 1;
+ 
+-        const uint xi0 = uint(x0 + 0.5);
+-        const uint xi1 = uint(x1 + 0.5);
++        const float x00 = (S_TO_FLOAT(data_s[src_idx + 0              + j0]) - min)*id;
++        const float x01 = (S_TO_FLOAT(data_s[src_idx + QUANT_K_Q5_1/2 + j0]) - min)*id;
++        const uint xi00 = uint(x00 + 0.5);
++        const uint xi01 = uint(x01 + 0.5);
++        const uint b0 = (xi00 & 0xfu) | ((xi01 & 0xfu) << 4);
++        qh |= ((xi00 & 0x10u) >> 4) << (j0 + 0);
++        qh |= ((xi01 & 0x10u) >> 4) << (j0 + QUANT_K_Q5_1/2);
+ 
+-        data_q[dst_idx].qs[j]  = uint8_t((xi0 & 0xf) | ((xi1 & 0xf) << 4));
+-        qh |= ((xi0 & 0x10u) >> 4) << (j + 0);
+-        qh |= ((xi1 & 0x10u) >> 4) << (j + QUANT_K_Q5_1/2);
++        const float x10 = (S_TO_FLOAT(data_s[src_idx + 0              + j1]) - min)*id;
++        const float x11 = (S_TO_FLOAT(data_s[src_idx + QUANT_K_Q5_1/2 + j1]) - min)*id;
++        const uint xi10 = uint(x10 + 0.5);
++        const uint xi11 = uint(x11 + 0.5);
++        const uint b1 = (xi10 & 0xfu) | ((xi11 & 0xfu) << 4);
++        qh |= ((xi10 & 0x10u) >> 4) << (j1 + 0);
++        qh |= ((xi11 & 0x10u) >> 4) << (j1 + QUANT_K_Q5_1/2);
++
++        data_q[dst_idx].qs[j] = uint16_t(b0 | (b1 << 8));
+     }
+     data_q[dst_idx].qh = qh;
+ }
+@@ -181,10 +227,13 @@
+ 
+     data_q[dst_idx].d = float16_t(d);
+ 
+-    [[unroll]] for (int j = 0; j < QUANT_K_Q8_0; ++j) {
+-        const float x0 = S_TO_FLOAT(data_s[src_idx + j])*id;
++    [[unroll]] for (int j = 0; j < QUANT_K_Q8_0/2; ++j) {
++        const float x0 = S_TO_FLOAT(data_s[src_idx + 2*j    ])*id;
++        const float x1 = S_TO_FLOAT(data_s[src_idx + 2*j + 1])*id;
++        const uint q0 = uint(int(round(x0))) & 0xFFu;
++        const uint q1 = uint(int(round(x1))) & 0xFFu;
+ 
+-        data_q[dst_idx].qs[j] = int8_t(round(x0));
++        data_q[dst_idx].qs[j] = int16_t(q0 | (q1 << 8));
+     }
+ }
+ #endif
+@@ -202,14 +251,14 @@
+ 
+     data_q[dst_idx].d = float16_t(d);
+ 
+-    [[unroll]] for (int j = 0; j < QUANT_K_Q1_0 / 8; ++j) {
+-        data_q[dst_idx].qs[j] = uint8_t(0);
+-    }
+-
+-    [[unroll]] for (int j = 0; j < QUANT_K_Q1_0; ++j) {
+-        if (S_TO_FLOAT(data_s[src_idx + j]) >= 0.0) {
+-            data_q[dst_idx].qs[j / 8] |= uint8_t(1 << (j % 8));
++    [[unroll]] for (int j = 0; j < QUANT_K_Q1_0 / 16; ++j) {
++        uint w = 0u;
++        [[unroll]] for (int b = 0; b < 16; ++b) {
++            if (S_TO_FLOAT(data_s[src_idx + j * 16 + b]) >= 0.0) {
++                w |= (1u << b);
++            }
+         }
++        data_q[dst_idx].qs[j] = uint16_t(w);
+     }
+ }
+ #endif
+@@ -234,12 +283,17 @@
+ 
+     data_q[dst_idx].d = float16_t(d);
+ 
+-    [[unroll]] for (int j = 0; j < QUANT_K_Q2_0 / 4; ++j) {
+-        const uint q0 = quantize_q2_0(S_TO_FLOAT(data_s[src_idx + 4*j    ]) * id);
+-        const uint q1 = quantize_q2_0(S_TO_FLOAT(data_s[src_idx + 4*j + 1]) * id);
+-        const uint q2 = quantize_q2_0(S_TO_FLOAT(data_s[src_idx + 4*j + 2]) * id);
+-        const uint q3 = quantize_q2_0(S_TO_FLOAT(data_s[src_idx + 4*j + 3]) * id);
+-        data_q[dst_idx].qs[j] = uint8_t(q0 | (q1 << 2u) | (q2 << 4u) | (q3 << 6u));
++    [[unroll]] for (int j = 0; j < QUANT_K_Q2_0 / 8; ++j) {
++        const uint q0 = quantize_q2_0(S_TO_FLOAT(data_s[src_idx + 8*j    ]) * id);
++        const uint q1 = quantize_q2_0(S_TO_FLOAT(data_s[src_idx + 8*j + 1]) * id);
++        const uint q2 = quantize_q2_0(S_TO_FLOAT(data_s[src_idx + 8*j + 2]) * id);
++        const uint q3 = quantize_q2_0(S_TO_FLOAT(data_s[src_idx + 8*j + 3]) * id);
++        const uint q4 = quantize_q2_0(S_TO_FLOAT(data_s[src_idx + 8*j + 4]) * id);
++        const uint q5 = quantize_q2_0(S_TO_FLOAT(data_s[src_idx + 8*j + 5]) * id);
++        const uint q6 = quantize_q2_0(S_TO_FLOAT(data_s[src_idx + 8*j + 6]) * id);
++        const uint q7 = quantize_q2_0(S_TO_FLOAT(data_s[src_idx + 8*j + 7]) * id);
++        data_q[dst_idx].qs[j] = uint16_t(q0 | (q1 << 2u) | (q2 << 4u) | (q3 << 6u) |
++                                         (q4 << 8u) | (q5 << 10u) | (q6 << 12u) | (q7 << 14u));
+     }
+ }
+ #endif
+@@ -273,18 +327,35 @@
+     const float id = (d != 0.0) ? 1.0/d : 0.0;
+ 
+     float sumqx = 0, sumq2 = 0;
+-    [[unroll]] for (int j = 0; j < QUANT_K_IQ4_NL/2; ++j) {
+-        const float x0 = S_TO_FLOAT(data_s[src_idx + 0                + j])*id;
+-        const float x1 = S_TO_FLOAT(data_s[src_idx + QUANT_K_IQ4_NL/2 + j])*id;
+-        const uint xi0 = best_index(x0);
+-        const uint xi1 = best_index(x1);
+-        data_q[dst_idx].qs[j] = uint8_t(xi0 | (xi1 << 4));
+-        const float v0 = kvalues_iq4nl[xi0];
+-        const float v1 = kvalues_iq4nl[xi1];
+-        const float w0 = S_TO_FLOAT(data_s[src_idx + 0                + j])*S_TO_FLOAT(data_s[src_idx + 0                + j]);
+-        const float w1 = S_TO_FLOAT(data_s[src_idx + QUANT_K_IQ4_NL/2 + j])*S_TO_FLOAT(data_s[src_idx + QUANT_K_IQ4_NL/2 + j]);
+-        sumqx += w0*v0*S_TO_FLOAT(data_s[src_idx + j]) + w1*v1*S_TO_FLOAT(data_s[src_idx + QUANT_K_IQ4_NL/2 + j]);
+-        sumq2 += w0*v0*v0 + w1*v1*v1;
++    [[unroll]] for (int j = 0; j < QUANT_K_IQ4_NL/4; ++j) {
++        const int j0 = 2 * j;
++        const int j1 = 2 * j + 1;
++
++        const float s00 = S_TO_FLOAT(data_s[src_idx + 0                + j0]);
++        const float s01 = S_TO_FLOAT(data_s[src_idx + QUANT_K_IQ4_NL/2 + j0]);
++        const uint xi00 = best_index(s00 * id);
++        const uint xi01 = best_index(s01 * id);
++        const uint b0 = (xi00 | (xi01 << 4)) & 0xFFu;
++        const float v00 = kvalues_iq4nl[xi00];
++        const float v01 = kvalues_iq4nl[xi01];
++        const float w00 = s00 * s00;
++        const float w01 = s01 * s01;
++        sumqx += w00*v00*s00 + w01*v01*s01;
++        sumq2 += w00*v00*v00 + w01*v01*v01;
++
++        const float s10 = S_TO_FLOAT(data_s[src_idx + 0                + j1]);
++        const float s11 = S_TO_FLOAT(data_s[src_idx + QUANT_K_IQ4_NL/2 + j1]);
++        const uint xi10 = best_index(s10 * id);
++        const uint xi11 = best_index(s11 * id);
++        const uint b1 = (xi10 | (xi11 << 4)) & 0xFFu;
++        const float v10 = kvalues_iq4nl[xi10];
++        const float v11 = kvalues_iq4nl[xi11];
++        const float w10 = s10 * s10;
++        const float w11 = s11 * s11;
++        sumqx += w10*v10*s10 + w11*v11*s11;
++        sumq2 += w10*v10*v10 + w11*v11*v11;
++
++        data_q[dst_idx].qs[j] = uint16_t(b0 | (b1 << 8));
+     }
+ 
+     data_q[dst_idx].d = float16_t(sumq2 > 0 ? sumqx/sumq2 : d);
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/types.glsl b/ggml/src/ggml-vulkan/vulkan-shaders/types.glsl
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/types.glsl
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/types.glsl
+@@ -266,11 +266,18 @@
+     uint8_t qs[QUANT_K_Q1_0 / 8];
+ };
+ 
++struct block_q1_0_packed16
++{
++    float16_t d;
++    uint16_t qs[QUANT_K_Q1_0 / 16];
++};
++
+ #if defined(DATA_A_Q1_0)
+ #define QUANT_K QUANT_K_Q1_0
+ #define QUANT_R QUANT_R_Q1_0
+ #define QUANT_AUXF 1
+ #define A_TYPE block_q1_0
++#define A_TYPE_PACKED16 block_q1_0_packed16
+ #endif
+ 
+ #define QUANT_K_Q2_0 64
 diff --git a/tests/test-backend-ops/conv.cpp b/tests/test-backend-ops/conv.cpp
 --- a/tests/test-backend-ops/conv.cpp
 +++ b/tests/test-backend-ops/conv.cpp
@@ -1757,3 +2793,548 @@ diff --git a/tests/test-metal-graph-optimize.cpp b/tests/test-metal-graph-optimi
  
      return failures == 0 ? 0 : 1;
  }
+diff --git a/ui/apps/chat/src/lib/components/app/chat/ChatForm/ChatForm.svelte b/ui/apps/chat/src/lib/components/app/chat/ChatForm/ChatForm.svelte
+--- a/ui/apps/chat/src/lib/components/app/chat/ChatForm/ChatForm.svelte
++++ b/ui/apps/chat/src/lib/components/app/chat/ChatForm/ChatForm.svelte
+@@ -339,6 +339,7 @@
+ 			onUploadedFilesChange?.(uploadedFiles);
+ 		},
+ 		getCaretOffset: () => inputRef?.getCaretOffset() ?? value.length,
++		getSelection: () => inputRef?.beginDictation(),
+ 		getValue: () => value,
+ 		onMicError: (message) => (micError = message),
+ 		recorder,
+@@ -346,7 +347,9 @@
+ 		setCaretOffset: (offset) => {
+ 			if (!deviceStore.isMobile) inputRef?.setCaretOffset(offset);
+ 		},
+-		setValue: (next) => {
++		setValue: (next, isDictation) => {
++			if (isDictation) inputRef?.writeDictation(next);
++
+ 			value = next;
+ 			onValueChange?.(next);
+ 		}
+diff --git a/ui/apps/chat/src/lib/components/app/chat/ChatForm/ChatFormInput/ChatFormInput.svelte b/ui/apps/chat/src/lib/components/app/chat/ChatForm/ChatFormInput/ChatFormInput.svelte
+--- a/ui/apps/chat/src/lib/components/app/chat/ChatForm/ChatFormInput/ChatFormInput.svelte
++++ b/ui/apps/chat/src/lib/components/app/chat/ChatForm/ChatFormInput/ChatFormInput.svelte
+@@ -129,6 +129,14 @@
+ 		return editor?.getContentDOM();
+ 	}
+ 
++	export function beginDictation() {
++		return editor?.beginDictation();
++	}
++
++	export function writeDictation(next: string) {
++		editor?.writeDictation(next);
++	}
++
+ 	export function getCaretRect() {
+ 		return editor?.getCaretRect() ?? null;
+ 	}
+diff --git a/ui/apps/chat/src/lib/components/app/content/MarkdownEditor/MarkdownEditor.svelte b/ui/apps/chat/src/lib/components/app/content/MarkdownEditor/MarkdownEditor.svelte
+--- a/ui/apps/chat/src/lib/components/app/content/MarkdownEditor/MarkdownEditor.svelte
++++ b/ui/apps/chat/src/lib/components/app/content/MarkdownEditor/MarkdownEditor.svelte
+@@ -23,7 +23,8 @@
+ 		defaultKeymap,
+ 		history,
+ 		historyKeymap,
+-		insertNewlineAndIndent
++		insertNewlineAndIndent,
++		isolateHistory
+ 	} from '@codemirror/commands';
+ 	import {
+ 		insertNewlineContinueMarkup,
+@@ -267,6 +268,32 @@
+ 		return view?.contentDOM;
+ 	}
+ 
++	let dictatedDoc: EditorState['doc'] | undefined;
++
++	export function beginDictation() {
++		dictatedDoc = undefined;
++
++		return view?.state.selection.main;
++	}
++
++	export function writeDictation(next: string) {
++		if (!view || next === docText) return;
++
++		// Join a stream as one composition until the user edits the document.
++		const continuing = view.state.doc === dictatedDoc;
++		const changes = changeBetween(docText, next);
++
++		docText = next;
++		view.dispatch({
++			annotations: continuing
++				? valueSync.of(true)
++				: [valueSync.of(true), isolateHistory.of('before')],
++			changes,
++			userEvent: continuing ? 'input.type.compose' : 'input.type.compose.start'
++		});
++		dictatedDoc = view.state.doc;
++	}
++
+ 	/** Where the cursor is on screen, e.g. to place a popover by it. */
+ 	export function getCaretRect() {
+ 		return view?.coordsAtPos(view.state.selection.main.head) ?? null;
+diff --git a/ui/apps/chat/src/lib/components/app/settings/SettingsChat/SettingsChatVoiceTab.svelte b/ui/apps/chat/src/lib/components/app/settings/SettingsChat/SettingsChatVoiceTab.svelte
+--- a/ui/apps/chat/src/lib/components/app/settings/SettingsChat/SettingsChatVoiceTab.svelte
++++ b/ui/apps/chat/src/lib/components/app/settings/SettingsChat/SettingsChatVoiceTab.svelte
+@@ -21,7 +21,7 @@
+ 		VOICE_SETTINGS_LABEL,
+ 		VOICE_TRANSCRIPTION_MODEL_AUTO
+ 	} from '#lib/constants/index.ts';
+-	import { modelsStore, serverStore } from '#lib/stores/index.ts';
++	import { modelsStore, serverStore, voiceStore } from '#lib/stores/index.ts';
+ 	import { isTranscriptionOnlyModel } from '#lib/utils/voice-mode.ts';
+ 	import type { Snippet } from 'svelte';
+ 
+@@ -43,8 +43,10 @@
+ 	} as const;
+ 
+ 	const VOICE_TAB_TEXT = {
+-		HAS_AUDIO: 'It has audio input, so it transcribes your voice.',
+-		NO_AUDIO: 'It has no audio input, so voice input is not available on this server.',
++		HAS_AUDIO:
++			'It supports audio. Turn on Always dictate in the microphone menu to insert text instead of sending audio.',
++		NO_AUDIO:
++			'It cannot process audio. Start this server with an audio model or use router mode to add a transcription model.',
+ 		ONE_MODEL: 'This server runs one model, which transcribes your voice when it has audio input.',
+ 		ONE_MODEL_NAMED: 'This server runs one model,',
+ 		TRANSCRIPTION_MODEL: 'Transcription model'
+@@ -113,7 +115,11 @@
+ 	{#if singleModel}
+ 		{VOICE_TAB_TEXT.ONE_MODEL_NAMED}
+ 		<span class="font-medium text-foreground">{singleModel}</span>.
+-		{singleModelHasAudio ? VOICE_TAB_TEXT.HAS_AUDIO : VOICE_TAB_TEXT.NO_AUDIO}
++		{#if singleModelHasAudio && singleModelId && isTranscriptionOnlyModel(singleModelId)}
++			It transcribes speech directly into the message.
++		{:else}
++			{singleModelHasAudio ? VOICE_TAB_TEXT.HAS_AUDIO : VOICE_TAB_TEXT.NO_AUDIO}
++		{/if}
+ 	{:else}
+ 		{VOICE_TAB_TEXT.ONE_MODEL}
+ 	{/if}
+@@ -157,7 +163,7 @@
+ 				</Select.Content>
+ 			</Select.Root>
+ 
+-			<p class="mt-1 text-caption text-muted-foreground">{SETTING_CONFIG_INFO[KEY]}</p>
++			<p class="mt-1 text-caption text-muted-foreground">{@render transcriptionNote()}</p>
+ 		{:else}
+ 			<p class="text-body-sm text-muted-foreground">{@render singleModelNote()}</p>
+ 		{/if}
+@@ -192,7 +198,20 @@
+ {/snippet}
+ 
+ {#snippet transcriptionNote()}
+-	{SETTING_CONFIG_INFO[KEY]}
++	{#if !audioModels.length}
++		No audio models available. Add a speech-to-text model to the server to enable dictation.
++	{:else if current && !audioModels.some((option) => option.model === current)}
++		This model is unavailable. Choose another audio model or select Automatic.
++	{:else if current}
++		{SETTING_CONFIG_INFO[KEY]}
++	{:else if voiceStore.loadedAudioModel}
++		Automatic prefers loaded speech-to-text models. Dictation uses <strong
++			>{audioModels.find((option) => option.model === voiceStore.loadedAudioModel)?.name ??
++				voiceStore.loadedAudioModel}</strong
++		>.
++	{:else}
++		Choose a model above to load it when you dictate. Automatic only uses models already loaded.
++	{/if}
+ {/snippet}
+ 
+ {#if inset}
+diff --git a/ui/apps/chat/src/lib/constants/settings.constants.ts b/ui/apps/chat/src/lib/constants/settings.constants.ts
+--- a/ui/apps/chat/src/lib/constants/settings.constants.ts
++++ b/ui/apps/chat/src/lib/constants/settings.constants.ts
+@@ -369,8 +369,8 @@
+ 			{
+ 				defaultValue: VOICE_TRANSCRIPTION_MODEL_AUTO,
+ 				details:
+-					'Automatic uses a model with audio input that is already loaded, so dictating loads nothing. Only models with audio input are listed. A model you pick is loaded when you dictate, alongside the chat model; a server that keeps one model at a time (--models-max 1) unloads the chat model to do it.',
+-				help: 'Turns speech into text for a chat model without audio input.',
++					'Automatic prefers a loaded speech-to-text model, then the active audio chat model, then another loaded audio model. Only models with audio input are listed. A model you pick is loaded when you dictate, alongside the chat model; a server that keeps one model at a time (--models-max 1) unloads the chat model to do it.',
++				help: 'Choose which model turns speech into text. Voice messages still go to the chat model.',
+ 				key: SETTINGS_KEYS.VOICE_TRANSCRIPTION_MODEL,
+ 				label: 'Transcription model',
+ 				standaloneField: false,
+diff --git a/ui/apps/chat/src/lib/constants/voice.constants.ts b/ui/apps/chat/src/lib/constants/voice.constants.ts
+--- a/ui/apps/chat/src/lib/constants/voice.constants.ts
++++ b/ui/apps/chat/src/lib/constants/voice.constants.ts
+@@ -133,8 +133,7 @@
+ export const VOICE_MESSAGE_LABEL = VOICE_WAVEFORM_DEFAULT_LABEL;
+ 
+ /**
+- * The Transcription model setting's Automatic choice: the chat model when it hears, else a
+- * model with audio input that is already loaded, so dictating loads nothing.
++ * The Transcription model setting's Automatic choice: prefer loaded speech-to-text models without loading another model.
+  */
+ export const VOICE_TRANSCRIPTION_MODEL_AUTO = '';
+ 
+@@ -144,7 +143,7 @@
+  * does not say so, so the app goes by the name.
+  */
+ export const VOICE_TRANSCRIPTION_ONLY_PATTERN =
+-	/(^|[^a-z0-9])(asr|whisper|parakeet|canary|moonshine|sensevoice|stt)([^a-z0-9]|$)/i;
++	/(^|[^a-z0-9])(cohere[-_ ]transcribe|asr|whisper|parakeet|canary|moonshine|sensevoice|stt)([^a-z0-9]|$)/i;
+ 
+ /** How the model picker and the Models manager name a kind of model with audio input. */
+ export const VOICE_MODEL_ROLE_LABEL = {
+diff --git a/ui/apps/chat/src/lib/hooks/use-chat-form-voice.svelte.ts b/ui/apps/chat/src/lib/hooks/use-chat-form-voice.svelte.ts
+--- a/ui/apps/chat/src/lib/hooks/use-chat-form-voice.svelte.ts
++++ b/ui/apps/chat/src/lib/hooks/use-chat-form-voice.svelte.ts
+@@ -61,8 +61,9 @@
+ 	recorder: VoiceRecorderLike;
+ 	getValue: () => string;
+ 	/** Writes the message as dictation changes it; not a user edit. */
+-	setValue: (value: string) => void;
++	setValue: (value: string, isDictation: boolean) => void;
+ 	getCaretOffset: () => number;
++	getSelection: () => { from: number; to: number } | undefined;
+ 	/** Puts the caret after the dictated text once it is final. */
+ 	setCaretOffset: (offset: number) => void;
+ 	addVoiceFile: (file: ChatUploadedFile) => void;
+@@ -130,7 +131,7 @@
+ 					(error instanceof Error ? error.message : VOICE_MODE_MESSAGE.transcriptionFailed)
+ 			),
+ 		setCaretOffset: options.setCaretOffset,
+-		setValue: options.setValue
++		setValue: (next) => options.setValue(next, recordingMode === VoiceMode.DICTATION)
+ 	});
+ 	const recorder = options.recorder;
+ 	const unavailableReason = $derived(
+@@ -226,7 +227,11 @@
+ 		recordingMode = mode;
+ 		state = ChatFormVoiceState.STARTING;
+ 
+-		if (mode === VoiceMode.DICTATION) dictation.begin();
++		if (mode === VoiceMode.DICTATION) {
++			const selection = options.getSelection();
++
++			dictation.begin({ at: selection?.from, to: selection?.to });
++		}
+ 
+ 		const run = ++generation;
+ 
+diff --git a/ui/apps/chat/src/lib/stores/voice.svelte.ts b/ui/apps/chat/src/lib/stores/voice.svelte.ts
+--- a/ui/apps/chat/src/lib/stores/voice.svelte.ts
++++ b/ui/apps/chat/src/lib/stores/voice.svelte.ts
+@@ -18,7 +18,12 @@
+ // direct imports between stores, not via the barrel, to avoid circular deps
+ import { modelsStore } from '#lib/stores/models/index.svelte.ts';
+ import { settingsStore } from '#lib/stores/settings/index.svelte.ts';
+-import { dictationModelFor, resolveVoiceMode, voiceModelRole } from '#lib/utils/voice-mode.ts';
++import {
++	dictationModelFor,
++	preferredAudioModel,
++	resolveVoiceMode,
++	voiceModelRole
++} from '#lib/utils/voice-mode.ts';
+ 
+ class VoiceStore {
+ 	/** A router with a model that hears: the microphone stays, so it can say where to pick one. */
+@@ -46,10 +51,11 @@
+ 
+ 		if (!serverStore.isRouterMode) return null;
+ 
+-		return (
+-			modelsStore.models.find(
+-				(option) => this.hasAudio(option.model) && modelsStore.isModelLoaded(option.model)
+-			)?.model ?? null
++		return preferredAudioModel(
++			modelsStore.models
++				.filter((option) => this.hasAudio(option.model) && modelsStore.isModelLoaded(option.model))
++				.map((option) => option.model),
++			modelsStore.activeModelId
+ 		);
+ 	});
+ 
+@@ -91,13 +97,10 @@
+ 
+ 		if (!serverStore.isRouterMode || this.dictationModel) return null;
+ 
+-		const hearing = modelsStore.models.filter((option) => this.hasAudio(option.model));
+-
+-		return (
+-			(
+-				hearing.find((option) => this.roleOf(option.model) === VoiceModelRole.TRANSCRIPTION) ??
+-				hearing[0]
+-			)?.model ?? null
++		return preferredAudioModel(
++			modelsStore.models
++				.filter((option) => this.hasAudio(option.model))
++				.map((option) => option.model)
+ 		);
+ 	});
+ 
+diff --git a/ui/apps/chat/src/lib/utils/voice-mode.ts b/ui/apps/chat/src/lib/utils/voice-mode.ts
+--- a/ui/apps/chat/src/lib/utils/voice-mode.ts
++++ b/ui/apps/chat/src/lib/utils/voice-mode.ts
+@@ -35,9 +35,7 @@
+  * What a recording becomes for the conversation's model. Automatic sends the voice to a
+  * chat model with audio input and dictates otherwise, also with a speech-to-text model
+  * picked for the conversation: it writes down what is said and has nothing to answer a
+- * voice message with. Dictation transcribes with the chat model when it can hear, else
+- * (router mode) with the chosen transcription model or, on Automatic, a model with audio
+- * input that is already loaded.
++ * voice message with. Dictation prefers an explicit choice, then a loaded speech-to-text model.
+  */
+ export function resolveVoiceMode(input: VoiceModeInput): VoiceModeResolution {
+ 	const { chatModel, chatModelHasAudio, isRouter, setting } = input;
+@@ -48,7 +46,13 @@
+ 		return { mode: VoiceMode.VOICE_MESSAGE, separateModel: false, transcriptionModel: chatModel };
+ 	}
+ 
+-	if (chatModelHasAudio) {
++	const transcriptionModel = dictationModelFor(input);
++	const preferSeparate =
++		transcriptionModel &&
++		(input.transcriptionModel.trim() !== VOICE_TRANSCRIPTION_MODEL_AUTO ||
++			isTranscriptionOnlyModel(transcriptionModel));
++
++	if (chatModelHasAudio && !preferSeparate) {
+ 		return { mode: VoiceMode.DICTATION, separateModel: false, transcriptionModel: chatModel };
+ 	}
+ 
+@@ -55,8 +59,6 @@
+ 	// a single-model server has no other model to transcribe with
+ 	if (!isRouter) return { mode: VoiceMode.UNAVAILABLE, reason: VOICE_MODE_MESSAGE.unavailable };
+ 
+-	const transcriptionModel = dictationModelFor(input);
+-
+ 	if (transcriptionModel) {
+ 		return {
+ 			mode: VoiceMode.DICTATION,
+@@ -71,6 +73,13 @@
+ 	return { mode: VoiceMode.UNAVAILABLE, reason: VOICE_MODE_MESSAGE.unavailable };
+ }
+ 
++export function preferredAudioModel(models: string[], active?: string | null): string | null {
++	return (
++		models.find(isTranscriptionOnlyModel) ??
++		(active && models.includes(active) ? active : (models[0] ?? null))
++	);
++}
++
+ /** What the microphone button says it will do, or why it can't. */
+ export function voiceModeLabel(resolution: VoiceModeResolution): string {
+ 	switch (resolution.mode) {
+diff --git a/ui/apps/chat/tests/client/chat-form-voice.svelte.test.ts b/ui/apps/chat/tests/client/chat-form-voice.svelte.test.ts
+--- a/ui/apps/chat/tests/client/chat-form-voice.svelte.test.ts
++++ b/ui/apps/chat/tests/client/chat-form-voice.svelte.test.ts
+@@ -5,6 +5,7 @@
+ import { modelServerProps, seedStores } from '../stories/chat/form/fixtures';
+ import { deferred, FakeVoiceRecorder } from '../stories/voice/fake-voice-recorder.svelte';
+ import ChatFormVoiceTestWrapper from './components/ChatFormVoiceTestWrapper.svelte';
++import { undo } from '@codemirror/commands';
+ import { EditorView } from '@codemirror/view';
+ import { VoiceTranscriptStatus } from '@ggml-org/llama-ui/voice';
+ import { VoiceRecorderStatus } from '@ggml-org/llama-voice';
+@@ -423,6 +424,25 @@
+ });
+ 
+ describe('dictation', () => {
++	it('replaces a backwards selection through refinement and undoes it once', async () => {
++		seed(true, VoiceInputMode.DICTATION);
++		const { editor, recorder, screen, state, type } = await renderForm();
++		const transcript = deferred<string>();
++
++		recorder.transcript = transcript.promise;
++		type(0, 'Hello Anna!');
++		editor.dispatch({ selection: { anchor: 10, head: 6 } });
++		await screen.getByRole('button', { name: VOICE_MODE_MESSAGE.dictate }).last().click();
++		await expect.poll(() => recorder.status).toBe(VoiceRecorderStatus.RECORDING);
++		recorder.say('jo');
++		await expect.poll(() => state.value).toBe('Hello jo!');
++		await screen.getByRole('button', { name: 'Stop recording' }).last().click();
++		transcript.resolve('Joe');
++		await expect.poll(() => state.value).toBe('Hello Joe!');
++		undo(editor);
++		await expect.poll(() => state.value).toBe('Hello Anna!');
++	});
++
+ 	it('writes the live text into the message, keeping what is typed around it', async () => {
+ 		seed(true, VoiceInputMode.DICTATION);
+ 
+diff --git a/ui/apps/chat/tests/client/models-selector-mobile.svelte.test.ts b/ui/apps/chat/tests/client/models-selector-mobile.svelte.test.ts
+--- a/ui/apps/chat/tests/client/models-selector-mobile.svelte.test.ts
++++ b/ui/apps/chat/tests/client/models-selector-mobile.svelte.test.ts
+@@ -101,7 +101,8 @@
+ 
+ 		await expect.element(screen.getByRole('dialog')).toBeVisible();
+ 
+-		await screen.getByRole('button', { name: /Q4_K_M/ }).click();
++		// The modal drawer blocks clicks on the model button. Open the picker as the chat form does.
++		screen.component.open();
+ 
+ 		await expect
+ 			.element(screen.getByRole('heading', { name: MODELS_SHEET_TEXT.SELECT_MODEL }))
+diff --git a/ui/apps/chat/tests/unit/voice-mode.test.ts b/ui/apps/chat/tests/unit/voice-mode.test.ts
+--- a/ui/apps/chat/tests/unit/voice-mode.test.ts
++++ b/ui/apps/chat/tests/unit/voice-mode.test.ts
+@@ -14,6 +14,7 @@
+ import {
+ 	dictationModelFor,
+ 	isTranscriptionOnlyModel,
++	preferredAudioModel,
+ 	resolveVoiceMode,
+ 	type VoiceModeInput,
+ 	voiceModeLabel,
+@@ -55,7 +56,7 @@
+ 		});
+ 	});
+ 
+-	it('prefers the chat model over a chosen transcription model when it can hear', () => {
++	it('honors the chosen model even when the chat model hears', () => {
+ 		const result = resolveVoiceMode({
+ 			...base,
+ 			setting: VoiceInputMode.DICTATION,
+@@ -63,7 +64,20 @@
+ 			transcriptionModelHasAudio: true
+ 		});
+ 
+-		expect(result).toMatchObject({ separateModel: false, transcriptionModel: 'gemma-3n' });
++		expect(result).toMatchObject({ separateModel: true, transcriptionModel: 'voxtral' });
++	});
++
++	it('prefers loaded speech-to-text models for dictation only', () => {
++		const loadedAudioModel = preferredAudioModel(['omni', 'org/cohere-transcribe-2-nano']);
++
++		expect(loadedAudioModel).toBe('org/cohere-transcribe-2-nano');
++		expect(
++			resolveVoiceMode({ ...base, loadedAudioModel, setting: VoiceInputMode.DICTATION })
++		).toMatchObject({ separateModel: false, transcriptionModel: loadedAudioModel });
++		expect(resolveVoiceMode({ ...base, loadedAudioModel })).toMatchObject({
++			mode: VoiceMode.VOICE_MESSAGE,
++			transcriptionModel: base.chatModel
++		});
+ 	});
+ 
+ 	it('dictates with the chosen model for a chat model without audio, in router mode', () => {
+diff --git a/ui/lib/voice/src/dictation-span.ts b/ui/lib/voice/src/dictation-span.ts
+--- a/ui/lib/voice/src/dictation-span.ts
++++ b/ui/lib/voice/src/dictation-span.ts
+@@ -23,6 +23,7 @@
+ 	// characters at the start of the stretch that the user edited, kept as they are
+ 	private kept = 0;
+ 	private length = 0;
++	private original = '';
+ 	// characters of the dictated text the stretch shows
+ 	private shown = 0;
+ 	private start: number;
+@@ -43,10 +44,14 @@
+ 	 */
+ 	apply(value: string, text: string): string {
+ 		const body = text.slice(this.handedOver).trim();
++
++		if (!body && this.original) return value;
++
+ 		const before = value.slice(0, this.start + this.kept);
+ 		const after = value.slice(this.start + this.length);
+ 		// no space before text that goes on with punctuation, e.g. ", and then"
+ 		const lead =
++			!this.original &&
+ 			body &&
+ 			before &&
+ 			!VOICE_TRAILING_SPACE_PATTERN.test(before) &&
+@@ -53,7 +58,8 @@
+ 			!VOICE_CLOSING_PUNCTUATION_PATTERN.test(body)
+ 				? ' '
+ 				: '';
+-		const trail = body && after && !VOICE_LEADING_SPACE_PATTERN.test(after) ? ' ' : '';
++		const trail =
++			!this.original && body && after && !VOICE_LEADING_SPACE_PATTERN.test(after) ? ' ' : '';
+ 		const inserted = lead + body + trail;
+ 
+ 		this.length = this.kept + inserted.length;
+@@ -62,8 +68,10 @@
+ 		return before + inserted + after;
+ 	}
+ 
+-	constructor(value: string, caret: number) {
++	constructor(value: string, caret: number, to = caret) {
+ 		this.start = Math.max(0, Math.min(caret, value.length));
++		this.original = value.slice(this.start, Math.max(this.start, to));
++		this.length = this.original.length;
+ 	}
+ 
+ 	/** Follows an edit the user made, `previous` to `next`. */
+@@ -83,6 +91,7 @@
+ 			this.userEdited = true;
+ 		} else {
+ 			// typed into the dictated text: it is theirs now, what comes next goes after it
++			this.original = '';
+ 			this.handedOver = this.shown;
+ 			this.start = to <= end ? end + delta : from + insert.length;
+ 			this.length = 0;
+@@ -91,7 +100,7 @@
+ 
+ 	/** Takes the stretch out of `value`, as a cancelled dictation leaves the message. */
+ 	remove(value: string): string {
+-		const next = value.slice(0, this.start) + value.slice(this.start + this.length);
++		const next = value.slice(0, this.start) + this.original + value.slice(this.start + this.length);
+ 
+ 		this.length = 0;
+ 
+diff --git a/ui/lib/voice/src/dictation.ts b/ui/lib/voice/src/dictation.ts
+--- a/ui/lib/voice/src/dictation.ts
++++ b/ui/lib/voice/src/dictation.ts
+@@ -28,6 +28,8 @@
+ export interface BeginDictationOptions {
+ 	/** Where the text goes, the caret by default */
+ 	at?: number;
++	/** End of the selection to replace. */
++	to?: number;
+ 	/** Edits inside the dictated text stay in it, see DictationSpan.keepsEdits */
+ 	keepsEdits?: boolean;
+ }
+@@ -68,7 +70,7 @@
+ 		begin(begin: BeginDictationOptions = {}) {
+ 			generation++;
+ 			last = options.getValue();
+-			span = new DictationSpan(last, begin.at ?? options.getCaretOffset());
++			span = new DictationSpan(last, begin.at ?? options.getCaretOffset(), begin.to);
+ 			span.keepsEdits = begin.keepsEdits ?? false;
+ 			changed();
+ 		},
+@@ -119,7 +121,7 @@
+ 
+ 						if (run !== generation) return;
+ 
+-						if (text.trim() || !liveText) write(text);
++						if (text.trim()) write(text);
+ 					} catch (error) {
+ 						if (run === generation) options.onError?.(error);
+ 					}
+diff --git a/ui/lib/voice/tests/dictation.test.ts b/ui/lib/voice/tests/dictation.test.ts
+--- a/ui/lib/voice/tests/dictation.test.ts
++++ b/ui/lib/voice/tests/dictation.test.ts
+@@ -28,6 +28,24 @@
+ }
+ 
+ describe('createDictation', () => {
++	it('preserves Markdown around a selection', async () => {
++		const { dictation, state } = field('**Anna**');
++		dictation.begin({ at: 2, to: 6 });
++		await dictation.finish({ liveText: null, transcript: Promise.resolve('Joe') });
++		expect(state.value).toBe('**Joe**');
++	});
++
++	it('restores a cancelled selection and keeps edits around it', () => {
++		const { dictation, state, type } = field('Hello Anna!');
++		dictation.begin({ at: 6, to: 10 });
++		dictation.write('');
++		expect(state.value).toBe('Hello Anna!');
++		dictation.write('Joe');
++		type('Oh, Hello Joe!');
++		dictation.cancel();
++		expect(state.value).toBe('Oh, Hello Anna!');
++	});
++
+ 	it('writes at the caret, keeping the text around it', () => {
+ 		const { dictation, state } = field('Dear Ana, thanks', 9);
+ 

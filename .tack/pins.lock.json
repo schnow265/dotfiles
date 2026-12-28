@@ -36,28 +36,14 @@
     "type": "github",
     "owner": "ggml-org",
     "repo": "llama.cpp",
-    "rev": "b95d4dc4cb72b8a12559b8a853e03345957bcd19",
-    "narHash": "sha256-vh/fDlwm91mF8fSz2OJMuoJ9hZgsq2NSPFXHhVYJuuQ=",
-    "lastModified": 1798458598,
+    "rev": "92f5e5c9b83623cd51aa3b82ab283db2950c01a2",
+    "narHash": "sha256-5Zr+hri82DsJ1xLJDAs8BBL4skQ1MNzmK/fS7kGbHjc=",
+    "lastModified": 1798459859,
     "patched": {
-      "path": "/nix/store/f7rql63qz9h7qqjzprxj4yy1iy5cfsjf-source",
-      "narHash": "sha256-KMZYI02k+IyyyivbCEcT2nHRg7ZK2Yc/RdLpcOvMb1I=",
-      "lastModified": 1798458598,
+      "path": "/nix/store/8xc0hgln4wbga3pz2n59z9zwagvwwcns-source",
+      "narHash": "sha256-vGdZuol4vRBo9RlZgx18uQB7p7BW1JXf0J5sFMsMrOA=",
+      "lastModified": 1798459859,
       "patches": [
-        {
-          "source": "https://github.com/ggml-org/llama.cpp/pull/36035.patch",
-          "url": "https://github.com/ggml-org/llama.cpp/pull/36035.patch",
-          "file": "patches/llama-cpp/pr-36035.patch",
-          "sha256": "68297c18c410e075610ee07e25ef4b1096c464fb721e84d2824acc78ede9dd99",
-          "head": "f2b09b5cf2da0441172a7d5e12ee0cc040d6847b"
-        },
-        {
-          "source": "https://github.com/ggml-org/llama.cpp/pull/35978.patch",
-          "url": "https://github.com/ggml-org/llama.cpp/pull/35978.patch",
-          "file": "patches/llama-cpp/pr-35978.patch",
-          "sha256": "85c69de85fd2d941b8c162d969f89290aa53cc246d697e56f32d7318400ae884",
-          "head": "e45ce7b7f3063595dc46bb6d99b574b286c94f44"
-        },
         {
           "source": "https://github.com/ggml-org/llama.cpp/pull/35657.patch",
           "url": "https://github.com/ggml-org/llama.cpp/pull/35657.patch",
@@ -92,9 +78,51 @@
           "file": "patches/llama-cpp/pr-35959.patch",
           "sha256": "8f474811fba30e548c2a5610c7cfd8c04f5ae137fd16a1c9ac9c6b885be2aeea",
           "head": "20bf8749abd72ac8f0b4f91a0921725d8c526a50"
+        },
+        {
+          "source": "https://github.com/ggml-org/llama.cpp/pull/35978.patch",
+          "url": "https://github.com/ggml-org/llama.cpp/pull/35978.patch",
+          "file": "patches/llama-cpp/pr-35978.patch",
+          "sha256": "85c69de85fd2d941b8c162d969f89290aa53cc246d697e56f32d7318400ae884",
+          "head": "e45ce7b7f3063595dc46bb6d99b574b286c94f44"
+        },
+        {
+          "source": "https://github.com/ggml-org/llama.cpp/pull/36035.patch",
+          "url": "https://github.com/ggml-org/llama.cpp/pull/36035.patch",
+          "file": "patches/llama-cpp/pr-36035.patch",
+          "sha256": "68297c18c410e075610ee07e25ef4b1096c464fb721e84d2824acc78ede9dd99",
+          "head": "f2b09b5cf2da0441172a7d5e12ee0cc040d6847b"
+        },
+        {
+          "source": "https://github.com/ggml-org/llama.cpp/pull/36090.patch",
+          "url": "https://github.com/ggml-org/llama.cpp/pull/36090.patch",
+          "file": "patches/llama-cpp/pr-36090.patch",
+          "sha256": "113826006ee101ba15481fb5298515dbae0ced23be08986975f56e2cdf4e6da4",
+          "head": "e3b41f75f5b7b0a3f913f5f9451712f113f5ef8f"
+        },
+        {
+          "source": "https://github.com/ggml-org/llama.cpp/pull/36114.patch",
+          "url": "https://github.com/ggml-org/llama.cpp/pull/36114.patch",
+          "file": "patches/llama-cpp/pr-36114.patch",
+          "sha256": "ee55074fd32bcda707e57a03d26c27f18e76b7bf3729f6aac8444f07fe18129d",
+          "head": "f2863a67152d66d0fa4aa584c7343c9c77ac7615"
+        },
+        {
+          "source": "https://github.com/ggml-org/llama.cpp/pull/36117.patch",
+          "url": "https://github.com/ggml-org/llama.cpp/pull/36117.patch",
+          "file": "patches/llama-cpp/pr-36117.patch",
+          "sha256": "ef53e9e2b4167d056ca028c746b148f36e89b429fd32e3d29d2426b132041081",
+          "head": "fbba4ed30f0eb1d6ede4d9dee6eb41de6111a2bd"
+        },
+        {
+          "source": "https://github.com/ggml-org/llama.cpp/pull/36118.patch",
+          "url": "https://github.com/ggml-org/llama.cpp/pull/36118.patch",
+          "file": "patches/llama-cpp/pr-36118.patch",
+          "sha256": "e43f277ef0f3a71f37c20c4d8a5025f514c419a4723ff7d98a14cd42f74d1064",
+          "head": "ba650d1d9bcd176cf9d2fba24ac2a13c4fee4ce4"
         }
       ],
-      "diff": "ed0f923f83f96e5d16fb20d5b0b381f636fd0bcdf656f466117e4dccd2aa4cc6"
+      "diff": "0de7a06538bde5eabfc344fa28c74fa499c4369da2f9beb6ea41f31be579ef0b"
     }
   },
   "mise-linux-arm64": {

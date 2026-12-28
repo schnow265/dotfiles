@@ -92,7 +92,6 @@ patches = [
     "https://github.com/neovim/neovim/pull/43406.patch",
     "https://github.com/neovim/neovim/pull/43435.patch",
     "https://github.com/neovim/neovim/pull/43439.patch",
-    "https://github.com/neovim/neovim/pull/43443.patch",
     "https://github.com/neovim/neovim/pull/43470.patch",
     "https://github.com/neovim/neovim/pull/43488.patch",
     "https://github.com/neovim/neovim/pull/43492.patch",
@@ -120,6 +119,10 @@ patches = [
     "https://github.com/ggml-org/llama.cpp/pull/35959.patch",
     "https://github.com/ggml-org/llama.cpp/pull/35978.patch",
     "https://github.com/ggml-org/llama.cpp/pull/36035.patch",
+    "https://github.com/ggml-org/llama.cpp/pull/36090.patch",
+    "https://github.com/ggml-org/llama.cpp/pull/36114.patch",
+    "https://github.com/ggml-org/llama.cpp/pull/36117.patch",
+    "https://github.com/ggml-org/llama.cpp/pull/36118.patch",
 ]
 
 [inputs.topgrade]
