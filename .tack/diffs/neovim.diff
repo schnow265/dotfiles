@@ -1104,6 +1104,59 @@ diff --git a/runtime/lua/vim/treesitter.lua b/runtime/lua/vim/treesitter.lua
  --- Returns a list of highlight capture names under the cursor
  ---
  ---@param win integer|nil # |window-ID| or 0 for current window (default)
+diff --git a/runtime/pack/dist/opt/netrw/autoload/netrw.vim b/runtime/pack/dist/opt/netrw/autoload/netrw.vim
+--- a/runtime/pack/dist/opt/netrw/autoload/netrw.vim
++++ b/runtime/pack/dist/opt/netrw/autoload/netrw.vim
+@@ -7535,8 +7535,49 @@
+     endif
+ endfunction
+ 
++" s:NetrwClipboardSuspend: {{{2
++"   Banner off, banner on, or otherwise, netrw does not affect the
++"   clipboard. With 'clipboard' set to unnamed or unnamedplus, Neovim
++"   publishes the unnamed register when the current Ex command finishes.
++"   A listing runs :g and :d, which change that register, and the restore
++"   puts the previous value back. The deferred publish would send that
++"   restored text to the clipboard. Neovim does not save or restore @*
++"   and @+ (see s:NetrwOptionsSave()). Suspend 'clipboard' for all of
++"   s:PerformListing() instead of writing those registers. The wrapper is
++"   not conditional on g:netrw_banner. Hide, tree, wide, long, sort,
++"   style, and the banner toggle all refresh through it. The option is
++"   restored before the command finishes, so a later delete outside netrw
++"   still publishes.
++function s:NetrwClipboardSuspend()
++    if !has('nvim')
++        return
++    endif
++    if !exists('s:netrw_cbstack')
++        let s:netrw_cbstack = []
++    endif
++    call add(s:netrw_cbstack, &clipboard)
++    set clipboard=
++endfunction
++
++" s:NetrwClipboardResume: {{{2
++function s:NetrwClipboardResume()
++    if !has('nvim') || !exists('s:netrw_cbstack') || empty(s:netrw_cbstack)
++        return
++    endif
++    let &clipboard = remove(s:netrw_cbstack, -1)
++endfunction
++
+ " s:PerformListing: {{{2
+ function s:PerformListing(islocal)
++    call s:NetrwClipboardSuspend()
++    try
++        call s:PerformListingImpl(a:islocal)
++    finally
++        call s:NetrwClipboardResume()
++    endtry
++endfunction
++
++function s:PerformListingImpl(islocal)
+     sil! NetrwKeepj %d _
+     "  call DechoBuf(bufnr("%"))
+ 
 diff --git a/src/gen/util.lua b/src/gen/util.lua
 --- a/src/gen/util.lua
 +++ b/src/gen/util.lua
@@ -1190,6 +1243,27 @@ diff --git a/src/nvim/channel.h b/src/nvim/channel.h
    RpcState rpc;
    Terminal *term;
  
+diff --git a/src/nvim/context.c b/src/nvim/context.c
+--- a/src/nvim/context.c
++++ b/src/nvim/context.c
+@@ -746,6 +746,17 @@
+     win_T *cwp = ctx_win_rest(cs);
+ 
+     ctx_restore_curwin(cs, firstwin);
++    // A tabpage may still remember the removed ctx_win as its curwin: unuse_tabpage() and
++    // leave_tabpage() store curwin when the tabpage is left, e.g. by nvim_win_call() or :tabnext
++    // inside the callback, and an external ctx_win can be moved to another tabpage. It is not in
++    // the tabpage anymore, so remember a window that is, instead.
++    // curwin may be outside curtab (cs_curwin_xtab).
++    win_T *const new_curwin = win_valid(curwin) ? curwin : firstwin;
++    FOR_ALL_TABS(tp) {
++      if (tp->tp_curwin == cwp) {
++        tp->tp_curwin = tp == curtab ? new_curwin : tp->tp_firstwin;
++      }
++    }
+     // May need to restore insert-mode for a prompt buffer.
+     // Pairs with the leaving_window() in ctx_switch().
+     entering_window(curwin);
 diff --git a/src/nvim/ex_cmds.c b/src/nvim/ex_cmds.c
 --- a/src/nvim/ex_cmds.c
 +++ b/src/nvim/ex_cmds.c
@@ -2029,6 +2103,97 @@ diff --git a/test/client/uv_stream.lua b/test/client/uv_stream.lua
    return self
  end
  
+diff --git a/test/functional/api/window_spec.lua b/test/functional/api/window_spec.lua
+--- a/test/functional/api/window_spec.lua
++++ b/test/functional/api/window_spec.lua
+@@ -3932,6 +3932,87 @@
+       eq(w2, fn.win_getid(fn.winnr('#')))
+     end)
+ 
++    local function two_tabs_and_hidden_buf()
++      -- curtab is tab2; tab1 still has win1.
++      local tab1 = api.nvim_get_current_tabpage()
++      local win1 = api.nvim_get_current_win()
++      local hidden = api.nvim_create_buf(false, true)
++      command('tabnew')
++      return tab1, win1, hidden, api.nvim_get_current_tabpage(), api.nvim_get_current_win()
++    end
++
++    -- In each of these, tab1 remembers the temporary window of nvim_buf_call() as its curwin
++    -- when it is left. That window is removed when nvim_buf_call() returns, so it must not stay
++    -- the curwin of tab1: nvim_tabpage_get_win() aborts on a curwin that is not in the tabpage.
++    it('nested calls across tabpages keep the curwin of the tabpage #43432', function()
++      local tab1, win1, hidden, tab2, win2 = two_tabs_and_hidden_buf()
++
++      exec_lua(function()
++        vim.api.nvim_win_call(win1, function()
++          vim.api.nvim_buf_call(hidden, function()
++            vim.api.nvim_win_call(win2, function() end)
++          end)
++        end)
++      end)
++      eq(win1, api.nvim_tabpage_get_win(tab1))
++      eq(tab2, api.nvim_get_current_tabpage())
++      eq(win2, api.nvim_get_current_win())
++    end)
++
++    it('tabpage switch inside nvim_buf_call() keeps the curwin of the tabpage #43432', function()
++      local tab1, win1, hidden, tab2, win2 = two_tabs_and_hidden_buf()
++
++      exec_lua(function()
++        vim.api.nvim_win_call(win1, function()
++          vim.api.nvim_buf_call(hidden, function()
++            vim.api.nvim_set_current_tabpage(tab2)
++          end)
++        end)
++      end)
++      eq(win1, api.nvim_tabpage_get_win(tab1))
++      eq(tab2, api.nvim_get_current_tabpage())
++      eq(win2, api.nvim_get_current_win())
++    end)
++
++    it('call from a statusline of another tabpage keeps the curwin #43432', function()
++      local tab1, win1, hidden, tab2, win2 = two_tabs_and_hidden_buf()
++
++      -- While 'statusline' is evaluated for win2, curwin is win2, which is not in curtab (tab1).
++      exec_lua(function()
++        _G.buf_call = function()
++          vim.api.nvim_buf_call(hidden, function()
++            vim.api.nvim_win_call(win2, function() end)
++          end)
++          return ''
++        end
++        vim.api.nvim_win_call(win1, function()
++          vim.api.nvim_eval_statusline('%{v:lua.buf_call()}', { winid = win2 })
++        end)
++      end)
++      eq(win1, api.nvim_tabpage_get_win(tab1))
++      eq(tab2, api.nvim_get_current_tabpage())
++      eq(win2, api.nvim_get_current_win())
++    end)
++
++    it('external temporary window moved to another tabpage keeps the curwin #43432', function()
++      api.nvim_ui_attach(80, 24, { ext_multigrid = true })
++      local tab1, win1, hidden, tab2, win2 = two_tabs_and_hidden_buf()
++
++      -- The tabpage switch moves the external temporary window to tab2.
++      exec_lua(function()
++        vim.api.nvim_win_call(win1, function()
++          vim.api.nvim_buf_call(hidden, function()
++            local ctxwin = vim.api.nvim_get_current_win()
++            vim.api.nvim_win_set_config(ctxwin, { external = true, width = 10, height = 5 })
++            vim.api.nvim_set_current_tabpage(tab2)
++          end)
++        end)
++      end)
++      eq(win1, api.nvim_tabpage_get_win(tab1))
++      eq(tab2, api.nvim_get_current_tabpage())
++      eq(win2, api.nvim_get_current_win())
++    end)
++
+     it('supports multiple returns', function()
+       local cur = api.nvim_get_current_win()
+       local other = api.nvim_open_win(api.nvim_create_buf(false, true), false, { split = 'left' })
 diff --git a/test/functional/core/server_spec.lua b/test/functional/core/server_spec.lua
 --- a/test/functional/core/server_spec.lua
 +++ b/test/functional/core/server_spec.lua
@@ -2631,6 +2796,155 @@ diff --git a/test/functional/plugin/matchparen_spec.lua b/test/functional/plugin
 +    eq({}, highlighted(1, 13))
 +  end)
  end)
+diff --git a/test/functional/plugin/netrw_spec.lua b/test/functional/plugin/netrw_spec.lua
+new file mode 100644
+--- /dev/null
++++ b/test/functional/plugin/netrw_spec.lua
+@@ -0,0 +1,144 @@
++local t = require('test.testutil')
++local n = require('test.functional.testnvim')()
++
++local describe, it, before_each, after_each = t.describe, t.it, t.before_each, t.after_each
++local clear = n.clear
++local command = n.command
++local eq = t.eq
++local eval = n.eval
++local fn = n.fn
++local mkdir = t.mkdir
++local rmdir = n.rmdir
++local source = n.source
++local write_file = t.write_file
++
++describe('netrw clipboard', function()
++  local dir
++
++  before_each(function()
++    clear()
++    dir = t.tmpname(false)
++    mkdir(dir)
++    write_file(dir .. '/five.txt', 'foo\nbar\nbaz\nbip\nbop\n')
++    write_file(dir .. '/other.txt', 'other\n')
++    -- g:clipboard must be set before 'clipboard' enables the provider.
++    source([[
++      let g:clipboard = {
++      \  'name': 'testclip',
++      \  'copy': {
++      \     '+': {lines, regtype -> extend(g:, {'dummy_clipboard_plus': [lines, regtype]}) },
++      \     '*': {lines, regtype -> extend(g:, {'dummy_clipboard_star': [lines, regtype]}) },
++      \   },
++      \  'paste': {
++      \     '+': {-> get(g:, 'dummy_clipboard_plus', [])},
++      \     '*': {-> get(g:, 'dummy_clipboard_star', [])},
++      \  },
++      \  'cache_enabled': 1,
++      \}
++    ]])
++    command('set noswapfile shortmess+=F')
++    -- -u NONE does not load plugins, so :Explore does not exist until this
++    -- packadd. g:netrw_banner and the listing options are read when the
++    -- autoload is sourced, which is the first :Explore, so each example
++    -- sets them before that.
++    command('packadd netrw')
++  end)
++
++  after_each(function()
++    rmdir(dir)
++  end)
++
++  --- Listing must not push a restored unnamed register out to the provider.
++  --- @param opt string 'clipboard' value: unnamed or unnamedplus
++  --- @param key string provider variable, without the g: prefix
++  --- @param banner integer g:netrw_banner
++  --- @param style integer g:netrw_liststyle (0 thin, 1 long, 2 wide, 3 tree)
++  --- @param hidepat string|nil g:netrw_list_hide; nil shows every name
++  local function listing_keeps_external_clipboard(opt, key, banner, style, hidepat)
++    command('let g:netrw_banner = ' .. banner)
++    command('let g:netrw_liststyle = ' .. style)
++    if hidepat then
++      command('let g:netrw_hide = 1')
++      command("let g:netrw_list_hide = '" .. hidepat .. "'")
++    else
++      command('let g:netrw_hide = 0')
++      command("let g:netrw_list_hide = ''")
++    end
++    command('set clipboard=' .. opt)
++    command('edit ' .. fn.fnameescape(dir .. '/five.txt'))
++    command('3delete')
++    eq({ { 'baz', '' }, 'V' }, eval('g:' .. key))
++    command('let g:' .. key .. " = [['BRAVE_TEXT'], 'v']")
++    command('Explore ' .. fn.fnameescape(dir))
++    eq({ { 'BRAVE_TEXT' }, 'v' }, eval('g:' .. key))
++    eq(opt, eval('&clipboard'))
++    eq({ 'baz' }, eval([[getreg('"', 1, 1)]]))
++    command('edit ' .. fn.fnameescape(dir .. '/five.txt'))
++    command('1delete')
++    eq({ { 'foo', '' }, 'V' }, eval('g:' .. key))
++  end
++
++  it('does not republish the unnamed register on :Explore with unnamedplus #43519', function()
++    listing_keeps_external_clipboard('unnamedplus', 'dummy_clipboard_plus', 0, 0, nil)
++  end)
++
++  it('does not republish the unnamed register on :Explore with unnamed #43519', function()
++    listing_keeps_external_clipboard('unnamed', 'dummy_clipboard_star', 0, 0, nil)
++  end)
++
++  it('does not republish the unnamed register on :Explore with the banner on #43519', function()
++    listing_keeps_external_clipboard('unnamedplus', 'dummy_clipboard_plus', 1, 0, nil)
++  end)
++
++  it(
++    'does not republish the unnamed register on a tree listing with the banner off #43519',
++    function()
++      listing_keeps_external_clipboard('unnamedplus', 'dummy_clipboard_plus', 0, 3, nil)
++    end
++  )
++
++  it('does not republish the unnamed register when hiding with the banner on #43519', function()
++    listing_keeps_external_clipboard('unnamedplus', 'dummy_clipboard_plus', 1, 0, 'other')
++  end)
++
++  it('does not republish the unnamed register when hiding with the banner off #43519', function()
++    listing_keeps_external_clipboard('unnamedplus', 'dummy_clipboard_plus', 0, 0, 'other')
++  end)
++
++  it('does not republish when the banner, listing style, or hide list changes #43519', function()
++    local key = 'dummy_clipboard_plus'
++    command('let g:netrw_banner = 0')
++    command('let g:netrw_liststyle = 0')
++    command('let g:netrw_hide = 0')
++    command([[let g:netrw_list_hide = 'other']])
++    command('set clipboard=unnamedplus')
++    command('edit ' .. fn.fnameescape(dir .. '/five.txt'))
++    command('3delete')
++    eq({ { 'baz', '' }, 'V' }, eval('g:' .. key))
++    command('let g:' .. key .. " = [['BRAVE_TEXT'], 'v']")
++    command('Explore ' .. fn.fnameescape(dir))
++    local function kept()
++      eq({ { 'BRAVE_TEXT' }, 'v' }, eval('g:' .. key))
++      eq('unnamedplus', eval('&clipboard'))
++      eq({ 'baz' }, eval([[getreg('"', 1, 1)]]))
++    end
++    kept()
++    -- i cycles the listing style, I toggles the banner, a applies the hide
++    -- list, s changes the sort. Each one refreshes through s:PerformListing().
++    command('normal i')
++    eq(1, eval('w:netrw_liststyle'))
++    kept()
++    command('normal I')
++    eq(1, eval('g:netrw_banner'))
++    kept()
++    command('normal a')
++    eq(1, eval('g:netrw_hide'))
++    kept()
++    command('normal s')
++    eq('time', eval('g:netrw_sort_by'))
++    kept()
++    command('edit ' .. fn.fnameescape(dir .. '/five.txt'))
++    command('1delete')
++    eq({ { 'foo', '' }, 'V' }, eval('g:' .. key))
++  end)
++end)
 diff --git a/test/functional/terminal/buffer_spec.lua b/test/functional/terminal/buffer_spec.lua
 --- a/test/functional/terminal/buffer_spec.lua
 +++ b/test/functional/terminal/buffer_spec.lua
