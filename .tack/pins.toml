@@ -96,7 +96,6 @@ patches = [
     "https://github.com/neovim/neovim/pull/43488.patch",
     "https://github.com/neovim/neovim/pull/43492.patch",
     "https://github.com/neovim/neovim/pull/43493.patch",
-    "https://github.com/neovim/neovim/pull/43494.patch",
     "https://github.com/neovim/neovim/pull/43504.patch",
     "https://github.com/neovim/neovim/pull/43521.patch",
 ]
@@ -120,7 +119,6 @@ patches = [
     "https://github.com/ggml-org/llama.cpp/pull/35978.patch",
     "https://github.com/ggml-org/llama.cpp/pull/36035.patch",
     "https://github.com/ggml-org/llama.cpp/pull/36090.patch",
-    "https://github.com/ggml-org/llama.cpp/pull/36114.patch",
     "https://github.com/ggml-org/llama.cpp/pull/36117.patch",
     "https://github.com/ggml-org/llama.cpp/pull/36118.patch",
 ]

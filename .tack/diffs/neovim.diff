@@ -191,18 +191,6 @@ diff --git a/runtime/lua/vim/_core/ui2.lua b/runtime/lua/vim/_core/ui2.lua
        elseif M.msg[type] then
          M.msg[type].prev_msg = '' -- Will no longer be visible.
        end
-diff --git a/runtime/lua/vim/filetype.lua b/runtime/lua/vim/filetype.lua
---- a/runtime/lua/vim/filetype.lua
-+++ b/runtime/lua/vim/filetype.lua
-@@ -2906,7 +2906,7 @@
-     -- Ignored extension
-     ['~$'] = function(path, bufnr)
-       local short = path:gsub('~+$', '', 1)
--      if path ~= short and short ~= '' then
-+      if path ~= short and short ~= '' and short:sub(-1) ~= '/' then
-         return M.match({ buf = bufnr, filename = fn.fnameescape(short) })
-       end
-     end,
 diff --git a/runtime/lua/vim/lsp/completion.lua b/runtime/lua/vim/lsp/completion.lua
 --- a/runtime/lua/vim/lsp/completion.lua
 +++ b/runtime/lua/vim/lsp/completion.lua
@@ -1879,25 +1867,6 @@ diff --git a/test/functional/legacy/window_cmd_spec.lua b/test/functional/legacy
  end)
  
  -- oldtest: Test_winfixsize_vsep_statusline()
-diff --git a/test/functional/lua/filetype_spec.lua b/test/functional/lua/filetype_spec.lua
---- a/test/functional/lua/filetype_spec.lua
-+++ b/test/functional/lua/filetype_spec.lua
-@@ -84,6 +84,15 @@
-     )
-   end)
- 
-+  it('does not detect a file named "~" as a directory', function()
-+    eq(
-+      nil,
-+      exec_lua(function()
-+        return vim.filetype.match({ filename = '/tmp/~' })
-+      end)
-+    )
-+  end)
-+
-   it('matches URI buffer names as-is #42598', function()
-     eq(
-       { 'example', 'myft', 'fugitive:///repo/a.sql', 'deno:/https/deno.land/a.sql' },
 diff --git a/test/functional/lua/ssh_spec.lua b/test/functional/lua/ssh_spec.lua
 --- a/test/functional/lua/ssh_spec.lua
 +++ b/test/functional/lua/ssh_spec.lua
