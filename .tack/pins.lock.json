@@ -36,13 +36,13 @@
     "type": "github",
     "owner": "ggml-org",
     "repo": "llama.cpp",
-    "rev": "fb64e154a6a6a0615c3520a5c24559a80794fd2d",
-    "narHash": "sha256-SU9tE9FEFyWmTQquMC4c9PWr5Pa0DqJewcA11BGtq4A=",
-    "lastModified": 1798472350,
+    "rev": "e87e6459b5c1c7cb0e4262b47b70b84c98eb032c",
+    "narHash": "sha256-vM5C/MvNt/jrB3TuecDY1V1IZCqs/11KPA0rNL+3cIs=",
+    "lastModified": 1798483148,
     "patched": {
-      "path": "/nix/store/46hsh3202fdhg8blhvg3s5vdygq1r11y-source",
-      "narHash": "sha256-8zBWabr6TD/IUZUxGyVCshDFuIxByQmOPIik0810VN8=",
-      "lastModified": 1798472350,
+      "path": "/nix/store/g4ijga9yfmpzfwl3w1bfq85qkx6hgdhl-source",
+      "narHash": "sha256-vjjIYQyQGfeiNbp2z1n00cWwZrviocmtTQ40ceXc4TY=",
+      "lastModified": 1798483148,
       "patches": [
         {
           "source": "https://github.com/ggml-org/llama.cpp/pull/35657.patch",
@@ -115,7 +115,7 @@
           "head": "ba650d1d9bcd176cf9d2fba24ac2a13c4fee4ce4"
         }
       ],
-      "diff": "38c6e970438c83abe68811f041cd6c8adac3b4635615ab4f20e5a817c9037805"
+      "diff": "d931f9af93e41d9ebbef50d274b32e79e2ca651b86a0a7e58f24db60f173580e"
     }
   },
   "mise-linux-arm64": {
@@ -159,13 +159,13 @@
     "type": "github",
     "owner": "neovim",
     "repo": "neovim",
-    "rev": "482861b77c1fa80c26ca91a92bf247ba0dfc689a",
-    "narHash": "sha256-F2Xu3xrvyT1JxFCT3FSnQnXo8oyHo/ZdyYd8fvk779s=",
-    "lastModified": 1798473623,
+    "rev": "6d6e9246dbc977c297c7015c62b76b4513c435dc",
+    "narHash": "sha256-zbc2c/XqdCKzJTCEA5WGRMHWM7DqmYFwb0SMviPVaTI=",
+    "lastModified": 1798476025,
     "patched": {
-      "path": "/nix/store/7wfpd7x1lp69as9k4bcj0m3gw7rhqlf4-source",
-      "narHash": "sha256-OEVGgYxdZmnXkk8YV8SUAQnQvQNflEjtnRrnfyGKiY8=",
-      "lastModified": 1798473623,
+      "path": "/nix/store/0gk6brg74avkcllp51ng439fjb6l9hcz-source",
+      "narHash": "sha256-ho1IT0VhgV8N5szTI+4j05Z1hWRRApP41EVao5Sz21U=",
+      "lastModified": 1798476025,
       "patches": [
         {
           "source": "https://github.com/neovim/neovim/pull/43353.patch",
@@ -210,13 +210,6 @@
           "head": "f7afd37d794e9fb8a0d5f02b343f2c479195076c"
         },
         {
-          "source": "https://github.com/neovim/neovim/pull/43488.patch",
-          "url": "https://github.com/neovim/neovim/pull/43488.patch",
-          "file": "patches/neovim/pr-43488.patch",
-          "sha256": "5c773e5e75388c52955c7555445c74041f599f7618bc81724d11da02e96a3ee0",
-          "head": "92432e7e1eb8af8df363f564a69a5cbacd24c6ef"
-        },
-        {
           "source": "https://github.com/neovim/neovim/pull/43492.patch",
           "url": "https://github.com/neovim/neovim/pull/43492.patch",
           "file": "patches/neovim/pr-43492.patch",
@@ -224,28 +217,14 @@
           "head": "d3985ac82f7cb4d3c3cb2f5f3e414d354536bcca"
         },
         {
-          "source": "https://github.com/neovim/neovim/pull/43493.patch",
-          "url": "https://github.com/neovim/neovim/pull/43493.patch",
-          "file": "patches/neovim/pr-43493.patch",
-          "sha256": "ba994aadefb997a4ecc78bc5d7621951147e509aec8f6972d11884dd1e5fe943",
-          "head": "8dc5e91785975ee9583e9969d5225b4e87336ebc"
-        },
-        {
           "source": "https://github.com/neovim/neovim/pull/43504.patch",
           "url": "https://github.com/neovim/neovim/pull/43504.patch",
           "file": "patches/neovim/pr-43504.patch",
           "sha256": "54fa856731b9f8632204f8a89caa57184ffb4a7dcf9e5d0ce329b3e822c88536",
           "head": "2c2b675fbb31a21b95d6527911880b61405590ff"
-        },
-        {
-          "source": "https://github.com/neovim/neovim/pull/43521.patch",
-          "url": "https://github.com/neovim/neovim/pull/43521.patch",
-          "file": "patches/neovim/pr-43521.patch",
-          "sha256": "fc7be7e8115ae00b847725df67a88731eed57737ec3ec10a84a6cc3d00c5f33e",
-          "head": "05deeeacfca7fd3efe1ea0a7b660e8e47576cddf"
         }
       ],
-      "diff": "8af8c5de31011d9542b27a680f6395eaf169d517bcfbe2ac92d9bf42921465ea"
+      "diff": "d8c816ae933cbb12e588aa9a60e7e439168aa1d89117ca99e818cf1d1744875a"
     }
   },
   "nixpkgs": {
@@ -307,13 +286,15 @@
     "type": "github",
     "owner": "topgrade-rs",
     "repo": "topgrade",
-    "rev": "6c8967807a0a27e01b1da238ec645aed864cd548",
-    "narHash": "sha256-1WDrrV7oL/NuvTvDamTxjCOB7fLm+iAR7dyti0uYVKA=",
-    "lastModified": 1798371828,
+    "rev": "94310bd772dd43ab0854edc4707e0227035d2827",
+    "narHash": "sha256-Mgt4adhsbbMWtVCeB3DO843Hkwj8j1PK1j2MMJ5z+d0=",
+    "lastModified": 1796573633,
     "archive": {
-      "hash": "sha256-T6eLBM6XtDmkZgIAXVRfa/IPLsCPrgIQ0G9XAbcCxkU=",
-      "outHash": "sha256-3pcReQjf+pcEiAj3TsLLpn6Y1InGAaYZUnmA6zwgaNU="
+      "hash": "sha256-yJSn2vNJViZQ78LWcr9tImRzTaJ9Wla+GUVYLjez43Y=",
+      "outHash": "sha256-9jPfWz59EWBd7wJQKus/tlW1g+NBsdpCwyr5usvPrkY="
     },
-    "public": true
+    "public": true,
+    "tag": "v18.0.0",
+    "version": "18.0.0"
   }
 }

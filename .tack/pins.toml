@@ -93,11 +93,8 @@ patches = [
     "https://github.com/neovim/neovim/pull/43435.patch",
     "https://github.com/neovim/neovim/pull/43439.patch",
     "https://github.com/neovim/neovim/pull/43470.patch",
-    "https://github.com/neovim/neovim/pull/43488.patch",
     "https://github.com/neovim/neovim/pull/43492.patch",
-    "https://github.com/neovim/neovim/pull/43493.patch",
     "https://github.com/neovim/neovim/pull/43504.patch",
-    "https://github.com/neovim/neovim/pull/43521.patch",
 ]
 
 [inputs.neovide]
@@ -128,7 +125,7 @@ url = "gh:topgrade-rs/topgrade"
 type = "fetch"
 group = "apps"
 patches = [ ]
-frozen = "6c8967807a0a27e01b1da238ec645aed864cd548"
+tag = "v{version}"
 
 [inputs.mise-linux-x64]
 url    = "https://github.com/jdx/mise/releases/download/{tag}/mise-{tag}-linux-x64.tar.gz"
