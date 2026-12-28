@@ -12,8 +12,10 @@ in {
             function(_, bufnr)
               return vim.fs.root(bufnr or 0, {
                 ".git",
-                "mise.toml",
                 "devenv.nix",
+                "devenv.yml",
+                "mise.toml",
+                "pyproject.toml",
               }) or vim.fn.getcwd(0)
             end
           '';
