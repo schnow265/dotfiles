@@ -150,7 +150,7 @@
   };
 
   programs.devenv = {
-    enable = false;
+    enable = true;
     settings = {
       shell = {
         prompt_prefix = false;
