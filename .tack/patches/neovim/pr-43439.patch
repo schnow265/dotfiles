@@ -39,10 +39,10 @@ index ef23dd11b11b12..67fb55571c974d 100644
  different command is used instead, or you can use |/\v| and friends.  The
  reason is that the flags can only be found by skipping the pattern, and in
 diff --git a/runtime/doc/news.txt b/runtime/doc/news.txt
-index 1f3780ade9e16b..6584bca180b4b6 100644
+index d26ab1cb64ebbd..43a7a67d7a90c3 100644
 --- a/runtime/doc/news.txt
 +++ b/runtime/doc/news.txt
-@@ -136,6 +136,9 @@ TERMINAL
+@@ -140,6 +140,9 @@ TERMINAL
  TREESITTER
  
  • |Query:iter_matches()| supports specifying starting and ending columns.
@@ -53,7 +53,7 @@ index 1f3780ade9e16b..6584bca180b4b6 100644
  TUI
  
 diff --git a/runtime/doc/treesitter.txt b/runtime/doc/treesitter.txt
-index 7a753dd8cdfc6f..d73eab0e180662 100644
+index 48e63c59bb953b..2d115088f5ffb9 100644
 --- a/runtime/doc/treesitter.txt
 +++ b/runtime/doc/treesitter.txt
 @@ -984,7 +984,7 @@ foldexpr({lnum})                                   *vim.treesitter.foldexpr()*
@@ -90,7 +90,7 @@ index 7a753dd8cdfc6f..d73eab0e180662 100644
      Return: ~
          (`vim.treesitter.CaptureInfo[]`)
 diff --git a/runtime/doc/vim_diff.txt b/runtime/doc/vim_diff.txt
-index 2f5fef28ddb7ee..076db97dce8f67 100644
+index afcdc1f670b2cb..57a523add3ccca 100644
 --- a/runtime/doc/vim_diff.txt
 +++ b/runtime/doc/vim_diff.txt
 @@ -330,6 +330,7 @@ Commands:
@@ -596,10 +596,10 @@ index b72c4e4c2ba5ae..04301b2dc19928 100644
 +  end)
  end)
 diff --git a/test/functional/treesitter/highlight_spec.lua b/test/functional/treesitter/highlight_spec.lua
-index 06212a81827fe9..fbdd7320210196 100644
+index 34efb572919897..313a0d2b4bfd74 100644
 --- a/test/functional/treesitter/highlight_spec.lua
 +++ b/test/functional/treesitter/highlight_spec.lua
-@@ -2053,6 +2053,29 @@ describe('treesitter get_captures', function()
+@@ -2080,6 +2080,29 @@ describe('treesitter get_captures', function()
      }, captures(0, { 1, 7 }))
    end)
  

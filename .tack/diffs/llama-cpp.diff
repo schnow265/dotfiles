@@ -191,35 +191,6 @@ diff --git a/docs/ops/Metal.csv b/docs/ops/Metal.csv
  "MTL0","POOL_1D","pool_type=avg,type_input=f32,ne_input=[10,3,2,1],k0=1,s0=1,p0=0","support","1","yes","MTL"
  "MTL0","POOL_1D","pool_type=avg,type_input=f32,ne_input=[11,1,3,2],k0=1,s0=1,p0=0","support","1","yes","MTL"
  "MTL0","POOL_1D","pool_type=avg,type_input=f32,ne_input=[128,2,1,3],k0=1,s0=1,p0=0","support","1","yes","MTL"
-@@ -6079,10 +6248,12 @@
- "MTL0","RWKV_WKV7","type=f32,head_count=32,head_size=64,n_seq_tokens=32,n_seqs=1","support","1","yes","MTL"
- "MTL0","RWKV_WKV7","type=f32,head_count=32,head_size=64,n_seq_tokens=32,n_seqs=4","support","1","yes","MTL"
- "MTL0","RWKV_WKV7","type=f32,head_count=32,head_size=64,n_seq_tokens=128,n_seqs=4","support","1","yes","MTL"
--"MTL0","GATED_LINEAR_ATTN","type=f32,head_count=32,head_size=64,n_seq_tokens=1,n_seqs=1","support","0","no","MTL"
--"MTL0","GATED_LINEAR_ATTN","type=f32,head_count=32,head_size=64,n_seq_tokens=32,n_seqs=1","support","0","no","MTL"
--"MTL0","GATED_LINEAR_ATTN","type=f32,head_count=32,head_size=64,n_seq_tokens=32,n_seqs=4","support","0","no","MTL"
--"MTL0","GATED_LINEAR_ATTN","type=f32,head_count=32,head_size=64,n_seq_tokens=128,n_seqs=4","support","0","no","MTL"
-+"MTL0","GATED_LINEAR_ATTN","type=f32,head_count=32,head_size=64,n_seq_tokens=1,n_seqs=1","support","1","yes","MTL"
-+"MTL0","GATED_LINEAR_ATTN","type=f32,head_count=32,head_size=64,n_seq_tokens=32,n_seqs=1","support","1","yes","MTL"
-+"MTL0","GATED_LINEAR_ATTN","type=f32,head_count=32,head_size=64,n_seq_tokens=32,n_seqs=4","support","1","yes","MTL"
-+"MTL0","GATED_LINEAR_ATTN","type=f32,head_count=32,head_size=64,n_seq_tokens=128,n_seqs=4","support","1","yes","MTL"
-+"MTL0","GATED_LINEAR_ATTN","type=f32,head_count=32,head_size=128,n_seq_tokens=1,n_seqs=1","support","1","yes","MTL"
-+"MTL0","GATED_LINEAR_ATTN","type=f32,head_count=32,head_size=128,n_seq_tokens=32,n_seqs=4","support","1","yes","MTL"
- "MTL0","MUL_MAT","type_a=f32,type_b=f32,m=16,n=1,k=256,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1","support","1","yes","MTL"
- "MTL0","MUL_MAT","type_a=f32,type_b=f32,m=16,n=2,k=256,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1","support","1","yes","MTL"
- "MTL0","MUL_MAT","type_a=f32,type_b=f32,m=16,n=3,k=256,bs=[1,1],nr=[1,1],per=[0,1,2,3],k_v=0,o=1","support","1","yes","MTL"
-diff --git a/docs/ops.md b/docs/ops.md
---- a/docs/ops.md
-+++ b/docs/ops.md
-@@ -52,7 +52,7 @@
- |                   FLASH_ATTN_EXT | ❌ | 🟡 | ✅ | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ❌ |
- |                            FLOOR | ❌ | ❌ | ✅ | 🟡 | 🟡 | ❌ | ❌ | ✅ | ✅ | 🟡 | ✅ | ✅ | ✅ | ❌ | ❌ |
- |                  GATED_DELTA_NET | ❌ | ❌ | ✅ | ❌ | ✅ | ❌ | ✅ | 🟡 | 🟡 | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ |
--|                GATED_LINEAR_ATTN | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ |
-+|                GATED_LINEAR_ATTN | ❌ | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ | ✅ | ❌ | ❌ | ✅ | ✅ | ❌ | ❌ | ❌ |
- |                            GEGLU | ❌ | ✅ | ✅ | ✅ | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✅ | ✅ | ❌ | ❌ |
- |                        GEGLU_ERF | ❌ | ✅ | ✅ | ✅ | 🟡 | ❌ | 🟡 | 🟡 | ❌ | 🟡 | ✅ | ✅ | ✅ | ❌ | ❌ |
- |                      GEGLU_QUICK | ❌ | ✅ | ✅ | ✅ | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✅ | ✅ | ❌ | ❌ |
 diff --git a/ggml/src/ggml-hexagon/htp/flash-attn-ops.c b/ggml/src/ggml-hexagon/htp/flash-attn-ops.c
 --- a/ggml/src/ggml-hexagon/htp/flash-attn-ops.c
 +++ b/ggml/src/ggml-hexagon/htp/flash-attn-ops.c
@@ -779,36 +750,7 @@ diff --git a/ggml/src/ggml-metal/ggml-metal-device.cpp b/ggml/src/ggml-metal/ggm
  
      const char * pool_str = "undefined";
      switch (op_pool) {
-@@ -772,6 +773,28 @@
-     return res;
- }
- 
-+ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_gated_linear_attn(ggml_metal_library_t lib, const ggml_tensor * op) {
-+    assert(op->op == GGML_OP_GATED_LINEAR_ATTN);
-+
-+    char base[256];
-+    char name[256];
-+
-+    const int64_t head_size = op->src[0]->ne[0];
-+
-+    GGML_ASSERT(op->src[4]->type == GGML_TYPE_F32);
-+    GGML_ASSERT(head_size == 64 || head_size == 128);
-+
-+    snprintf(base, 256, "kernel_gated_linear_attn_%s_%d", ggml_type_name(op->src[0]->type), (int) head_size);
-+    snprintf(name, 256, "%s", base);
-+
-+    ggml_metal_pipeline_with_params res = ggml_metal_library_get_pipeline(lib, name);
-+    if (!res.pipeline) {
-+        res = ggml_metal_library_compile_pipeline(lib, base, name, nullptr);
-+    }
-+
-+    return res;
-+}
-+
- ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_gated_delta_net(ggml_metal_library_t lib, const ggml_tensor * op) {
-     char base[256];
-     char name[256];
-@@ -1020,7 +1043,7 @@
+@@ -1020,7 +1021,7 @@
      return true;
  }
  
@@ -817,7 +759,7 @@ diff --git a/ggml/src/ggml-metal/ggml-metal-device.cpp b/ggml/src/ggml-metal/ggm
      char base[256];
      char name[256];
  
-@@ -1055,6 +1078,7 @@
+@@ -1055,6 +1056,7 @@
      const int16_t r3   = (int16_t) (ne13 / op->src[0]->ne[3]);
  
      const bool use_tensor = has_tensor && !prec_f32;
@@ -825,7 +767,7 @@ diff --git a/ggml/src/ggml-metal/ggml-metal-device.cpp b/ggml/src/ggml-metal/ggm
  
      // src0 in the operand type can wrap device memory directly, which requires aligned rows
      const bool direct = use_tensor &&
-@@ -1064,8 +1088,13 @@
+@@ -1064,8 +1066,13 @@
      const char * infix = direct ? "_tensor_direct" : (use_tensor ? "_tensor" : "");
      const char * suffix = prec_f32 ? "_prec_f32" : (prec_bf16 ? "_prec_bf16" : "");
      snprintf(base, 256, "kernel_mul_mm%s_%s_%s%s", infix, ggml_type_name(tsrc0), ggml_type_name(tsrc1), suffix);
@@ -841,7 +783,7 @@ diff --git a/ggml/src/ggml-metal/ggml-metal-device.cpp b/ggml/src/ggml-metal/ggm
  
      ggml_metal_pipeline_with_params res = ggml_metal_library_get_pipeline(lib, name);
      if (!res.pipeline) {
-@@ -1077,6 +1106,9 @@
+@@ -1077,6 +1084,9 @@
          ggml_metal_cv_set_int16(cv, ne13,  FC_MUL_MM + 3);
          ggml_metal_cv_set_int16(cv, r2,    FC_MUL_MM + 4);
          ggml_metal_cv_set_int16(cv, r3,    FC_MUL_MM + 5);
@@ -851,7 +793,7 @@ diff --git a/ggml/src/ggml-metal/ggml-metal-device.cpp b/ggml/src/ggml-metal/ggm
  
          res = ggml_metal_library_compile_pipeline(lib, base, name, cv);
  
-@@ -1092,6 +1124,8 @@
+@@ -1092,6 +1102,8 @@
  
          if (tsrc0 == GGML_TYPE_F8_E4M3) {
              res.smem += 256*sizeof(uint16_t);
@@ -860,7 +802,7 @@ diff --git a/ggml/src/ggml-metal/ggml-metal-device.cpp b/ggml/src/ggml-metal/ggm
          }
      } else {
          res.nr0 = 64;
-@@ -1109,6 +1143,14 @@
+@@ -1109,6 +1121,14 @@
      return res;
  }
  
@@ -878,13 +820,7 @@ diff --git a/ggml/src/ggml-metal/ggml-metal-device.cpp b/ggml/src/ggml-metal/ggm
 diff --git a/ggml/src/ggml-metal/ggml-metal-device.h b/ggml/src/ggml-metal/ggml-metal-device.h
 --- a/ggml/src/ggml-metal/ggml-metal-device.h
 +++ b/ggml/src/ggml-metal/ggml-metal-device.h
-@@ -135,12 +135,14 @@
- struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_ssm_scan          (ggml_metal_library_t lib, const struct ggml_tensor * op, bool tail);
- struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_ssm_scan_ssd_mma  (ggml_metal_library_t lib, const struct ggml_tensor * op);
- struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_rwkv              (ggml_metal_library_t lib, const struct ggml_tensor * op);
-+struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_gated_linear_attn (ggml_metal_library_t lib, const struct ggml_tensor * op);
- struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_gated_delta_net   (ggml_metal_library_t lib, const struct ggml_tensor * op);
- struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_solve_tri         (ggml_metal_library_t lib, const struct ggml_tensor * op);
+@@ -140,7 +140,8 @@
  struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_mul_mv_ext        (ggml_metal_library_t lib, const struct ggml_tensor * op, int nsg, int nxpsg, int r1ptg);
  struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_mul_mv_mma        (ggml_metal_library_t lib, const struct ggml_tensor * op, int nsg, int nt, int rt, bool add);
  struct ggml_metal_pipeline_with_params ggml_metal_library_get_pipeline_mul_mv_mma_auto   (ggml_metal_library_t lib, const struct ggml_tensor * op, bool add);
@@ -897,15 +833,7 @@ diff --git a/ggml/src/ggml-metal/ggml-metal-device.h b/ggml/src/ggml-metal/ggml-
 diff --git a/ggml/src/ggml-metal/ggml-metal-device.m b/ggml/src/ggml-metal/ggml-metal-device.m
 --- a/ggml/src/ggml-metal/ggml-metal-device.m
 +++ b/ggml/src/ggml-metal/ggml-metal-device.m
-@@ -10,6 +10,7 @@
- 
- #include <Metal/Metal.h>
- 
-+#include <limits.h>
- #include <stdatomic.h>
- 
- #ifndef TARGET_OS_VISION
-@@ -1666,10 +1667,9 @@
+@@ -1666,10 +1666,9 @@
  
      switch (op->op) {
          case GGML_OP_SCALE:
@@ -917,7 +845,7 @@ diff --git a/ggml/src/ggml-metal/ggml-metal-device.m b/ggml/src/ggml-metal/ggml-
          case GGML_OP_SQR:
          case GGML_OP_SQRT:
          case GGML_OP_SIN:
-@@ -1862,13 +1862,11 @@
+@@ -1862,13 +1861,11 @@
          case GGML_OP_POOL_1D:
              return ggml_is_contiguous(op->src[0]) && op->src[0]->type == GGML_TYPE_F32;
          case GGML_OP_POOL_2D:
@@ -932,30 +860,6 @@ diff --git a/ggml/src/ggml-metal/ggml-metal-device.m b/ggml/src/ggml-metal/ggml-
          case GGML_OP_ARGSORT:
              return op->src[0]->type == GGML_TYPE_F32;
          case GGML_OP_TOP_K:
-@@ -2051,6 +2049,23 @@
-         case GGML_OP_RWKV_WKV6:
-         case GGML_OP_RWKV_WKV7:
-             return true;
-+        case GGML_OP_GATED_LINEAR_ATTN:
-+            {
-+                const int64_t head_size = op->src[0]->ne[0];
-+                const int64_t n_heads   = op->src[0]->ne[1];
-+                const int64_t n_seqs    = op->src[4]->ne[1];
-+
-+                for (int i = 0; i < 5; ++i) {
-+                    if (op->src[i]->type != GGML_TYPE_F32 || !ggml_is_contiguous(op->src[i])) {
-+                        return false;
-+                    }
-+                }
-+
-+                return op->type == GGML_TYPE_F32 && ggml_is_contiguous(op) &&
-+                    (head_size == 64 || head_size == 128) &&
-+                    n_heads > 0 && n_heads <= INT_MAX &&
-+                    n_seqs > 0 && n_seqs <= INT_MAX && op->src[0]->ne[2] % n_seqs == 0;
-+            }
-         case GGML_OP_GATED_DELTA_NET:
-             return has_simdgroup_reduction && op->src[0]->type == GGML_TYPE_F32 && op->src[2]->ne[0] % 32 == 0;
-         case GGML_OP_SOLVE_TRI:
 diff --git a/ggml/src/ggml-metal/ggml-metal-impl.h b/ggml/src/ggml-metal/ggml-metal-impl.h
 --- a/ggml/src/ggml-metal/ggml-metal-impl.h
 +++ b/ggml/src/ggml-metal/ggml-metal-impl.h
@@ -1007,60 +911,7 @@ diff --git a/ggml/src/ggml-metal/ggml-metal-ops.cpp b/ggml/src/ggml-metal/ggml-m
      if (!ctx->mem_ranges) {
          return true;
      }
-@@ -377,6 +382,10 @@
-             {
-                 n_fuse = ggml_metal_op_rwkv(ctx, idx);
-             } break;
-+        case GGML_OP_GATED_LINEAR_ATTN:
-+            {
-+                n_fuse = ggml_metal_op_gated_linear_attn(ctx, idx);
-+            } break;
-         case GGML_OP_GATED_DELTA_NET:
-             {
-                 n_fuse = ggml_metal_op_gated_delta_net(ctx, idx);
-@@ -2081,6 +2090,41 @@
-     return 1;
- }
- 
-+int ggml_metal_op_gated_linear_attn(ggml_metal_op_t ctx, int idx) {
-+    ggml_tensor * op = ctx->node(idx);
-+
-+    ggml_metal_library_t lib = ctx->lib;
-+    ggml_metal_encoder_t enc = ctx->enc;
-+
-+    const int64_t B = op->src[4]->ne[1];
-+    const int64_t T = op->src[0]->ne[2];
-+    const int64_t C = op->ne[0];
-+    const int64_t H = op->src[0]->ne[1];
-+    const int64_t n_seq_tokens = T / B;
-+
-+    const float scale = ggml_get_op_params_f32(op, 0);
-+
-+    auto pipeline = ggml_metal_library_get_pipeline_gated_linear_attn(lib, op);
-+
-+    int ida = 0;
-+
-+    ggml_metal_encoder_set_pipeline(enc, pipeline);
-+    ggml_metal_encoder_set_buffer  (enc, ggml_metal_get_buffer_id(op->src[0]), ida++);
-+    ggml_metal_encoder_set_buffer  (enc, ggml_metal_get_buffer_id(op->src[1]), ida++);
-+    ggml_metal_encoder_set_buffer  (enc, ggml_metal_get_buffer_id(op->src[2]), ida++);
-+    ggml_metal_encoder_set_buffer  (enc, ggml_metal_get_buffer_id(op->src[3]), ida++);
-+    ggml_metal_encoder_set_buffer  (enc, ggml_metal_get_buffer_id(op->src[4]), ida++);
-+    ggml_metal_encoder_set_buffer  (enc, ggml_metal_get_buffer_id(op),         ida++);
-+    ggml_metal_encoder_set_bytes   (enc, (void *) &n_seq_tokens, sizeof(n_seq_tokens), ida++);
-+    ggml_metal_encoder_set_bytes   (enc, (void *) &T,            sizeof(T),            ida++);
-+    ggml_metal_encoder_set_bytes   (enc, (void *) &C,            sizeof(C),            ida++);
-+    ggml_metal_encoder_set_bytes   (enc, (void *) &scale,        sizeof(scale),        ida++);
-+
-+    ggml_metal_encoder_dispatch_threadgroups(enc, H, B, 1, op->src[0]->ne[0], 1, 1);
-+
-+    return 1;
-+}
-+
- int ggml_metal_op_gated_delta_net(ggml_metal_op_t ctx, int idx) {
-     ggml_tensor * op = ctx->node(idx);
- 
-@@ -2842,6 +2886,215 @@
+@@ -2842,6 +2847,215 @@
      ggml_metal_encoder_dispatch_threadgroups(enc, op->ne[1], op->ne[2]*op->ne[3], 1, nth, 1, 1);
  }
  
@@ -1276,7 +1127,7 @@ diff --git a/ggml/src/ggml-metal/ggml-metal-ops.cpp b/ggml/src/ggml-metal/ggml-m
  static int ggml_metal_op_mul_mat_impl(ggml_metal_op_t ctx, int idx) {
      ggml_tensor * op = ctx->node(idx);
  
-@@ -2978,30 +3231,74 @@
+@@ -2978,30 +3192,74 @@
      } else if (ggml_metal_op_mul_mat_use_mm(op, props_dev->has_simdgroup_mm)) {
          //GGML_LOG_INFO("matrix: ne00 = %6d, ne01 = %6d, ne02 = %6d, ne11 = %6d, ne12 = %6d\n", ne00, ne01, ne02, ne11, ne12);
  
@@ -1292,7 +1143,7 @@ diff --git a/ggml/src/ggml-metal/ggml-metal-ops.cpp b/ggml/src/ggml-metal/ggml-m
 +            nsplit = 1;
 +            nk     = 0;
 +        }
- 
++
 +        bool split_k = nsplit > 1;
 +        ggml_metal_pipeline_with_params pipeline_r = {};
 +        int nth_r = 0;
@@ -1318,7 +1169,7 @@ diff --git a/ggml/src/ggml-metal/ggml-metal-ops.cpp b/ggml/src/ggml-metal/ggml-m
 +
 +        const uint64_t ne_total = (uint64_t) ggml_nelements(op);
 +        const uint64_t stride   = GGML_PAD(ne_total, 4);
-+
+ 
          ggml_metal_kargs_mul_mm args = {
 -            /*.ne00 =*/ ne00,
 -            /*.ne02 =*/ ne02,
@@ -1367,7 +1218,7 @@ diff --git a/ggml/src/ggml-metal/ggml-metal-ops.cpp b/ggml/src/ggml-metal/ggml-m
  
          const size_t smem = pipeline.smem;
  
-@@ -3011,7 +3308,35 @@
+@@ -3011,7 +3269,35 @@
          const int nr1 = pipeline.nr1;
          const int nsg = pipeline.nsg;
  
@@ -1417,14 +1268,6 @@ diff --git a/ggml/src/ggml-metal/ggml-metal-ops.h b/ggml/src/ggml-metal/ggml-met
  // tokens per expert
  size_t ggml_metal_op_mul_mat_id_extra_tpe(const struct ggml_tensor * op);
  
-@@ -74,6 +77,7 @@
- int ggml_metal_op_ssm_conv          (ggml_metal_op_t ctx, int idx);
- int ggml_metal_op_ssm_scan          (ggml_metal_op_t ctx, int idx);
- int ggml_metal_op_rwkv              (ggml_metal_op_t ctx, int idx);
-+int ggml_metal_op_gated_linear_attn (ggml_metal_op_t ctx, int idx);
- int ggml_metal_op_gated_delta_net   (ggml_metal_op_t ctx, int idx);
- int ggml_metal_op_solve_tri         (ggml_metal_op_t ctx, int idx);
- int ggml_metal_op_set               (ggml_metal_op_t ctx, int idx);
 diff --git a/ggml/src/ggml-metal/ggml-metal.cpp b/ggml/src/ggml-metal/ggml-metal.cpp
 --- a/ggml/src/ggml-metal/ggml-metal.cpp
 +++ b/ggml/src/ggml-metal/ggml-metal.cpp
@@ -2184,117 +2027,22 @@ diff --git a/ggml/src/ggml-metal/kernels/quantize.metal b/ggml/src/ggml-metal/ke
  
      for (int32_t i00 = iw0*ntg[0] + tpitg.x; i00 < args.ne00;) {
          device const uint8_t * src = (device const uint8_t *)(src0 + i03*args.nb03 + i02*args.nb02 + i01*args.nb01 + i00*args.nb00);
-diff --git a/ggml/src/ggml-metal/kernels/wkv.metal b/ggml/src/ggml-metal/kernels/wkv.metal
---- a/ggml/src/ggml-metal/kernels/wkv.metal
-+++ b/ggml/src/ggml-metal/kernels/wkv.metal
-@@ -177,3 +177,76 @@
-             + tid * head_size + i] = state[i];
-     }
- }
-+
-+template<uint HS>
-+kernel void kernel_gated_linear_attn_f32(
-+    device const float * k,
-+    device const float * v,
-+    device const float * q,
-+    device const float * g,
-+    device const float * state_in,
-+    device       float * dst,
-+    constant int64_t & n_seq_tokens,
-+    constant int64_t & T,
-+    constant int64_t & C,
-+    constant   float & scale,
-+    uint3 tgpig[[threadgroup_position_in_grid]],
-+    uint3 tpitg[[thread_position_in_threadgroup]]) {
-+
-+    const uint head_size = HS;
-+    const int64_t head_offset = (int64_t) tgpig.x * head_size;
-+    const int64_t batch_id = tgpig.y;
-+    const uint tid = tpitg.x;
-+
-+    const int64_t state_offset = (batch_id * C + head_offset) * head_size + tid;
-+
-+    threadgroup float _k[head_size];
-+    threadgroup float _q[head_size];
-+    threadgroup float _g[head_size];
-+
-+    float state[head_size];
-+
-+    for (uint i = 0; i < head_size; i++) {
-+        state[i] = state_in[state_offset + i * head_size];
-+    }
-+
-+    const int64_t start_t = batch_id * n_seq_tokens * C + head_offset + tid;
-+    const int64_t end_t = (batch_id + 1) * n_seq_tokens * C;
-+
-+    for (int64_t t = start_t; t < end_t; t += C) {
-+        threadgroup_barrier(mem_flags::mem_threadgroup);
-+        _k[tid] = k[t];
-+        _q[tid] = q[t];
-+        _g[tid] = g[t];
-+        threadgroup_barrier(mem_flags::mem_threadgroup);
-+
-+        const float v_val = v[t];
-+        float y = 0.0;
-+
-+        for (uint j = 0; j < head_size; j += 4) {
-+            float4 k_vec = float4(_k[j], _k[j+1], _k[j+2], _k[j+3]);
-+            float4 q_vec = float4(_q[j], _q[j+1], _q[j+2], _q[j+3]);
-+            float4 g_vec = float4(_g[j], _g[j+1], _g[j+2], _g[j+3]);
-+            float4 s_vec = float4(state[j], state[j+1], state[j+2], state[j+3]);
-+
-+            s_vec = s_vec * g_vec + k_vec * v_val;
-+            y += dot(q_vec, s_vec);
-+
-+            state[j]   = s_vec[0];
-+            state[j+1] = s_vec[1];
-+            state[j+2] = s_vec[2];
-+            state[j+3] = s_vec[3];
-+        }
-+
-+        dst[t] = y * scale;
-+    }
-+
-+    for (uint i = 0; i < head_size; i++) {
-+        dst[T * C + state_offset + i * head_size] = state[i];
-+    }
-+}
-+
-+typedef decltype(kernel_gated_linear_attn_f32<64>) kernel_gated_linear_attn_t;
-+
-+template [[host_name("kernel_gated_linear_attn_f32_64")]]  kernel kernel_gated_linear_attn_t kernel_gated_linear_attn_f32<64>;
-+template [[host_name("kernel_gated_linear_attn_f32_128")]] kernel kernel_gated_linear_attn_t kernel_gated_linear_attn_f32<128>;
 diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/copy_to_quant.comp b/ggml/src/ggml-vulkan/vulkan-shaders/copy_to_quant.comp
 --- a/ggml/src/ggml-vulkan/vulkan-shaders/copy_to_quant.comp
 +++ b/ggml/src/ggml-vulkan/vulkan-shaders/copy_to_quant.comp
-@@ -18,10 +18,16 @@
+@@ -18,6 +18,11 @@
  #define S_TO_FLOAT(x) float(x)
  #endif
  
 +#if defined(A_TYPE_PACKED16)
-+#define Q_TYPE A_TYPE_PACKED16
-+#else
-+#define Q_TYPE A_TYPE
++#undef A_TYPE
++#define A_TYPE A_TYPE_PACKED16
 +#endif
 +
  #if defined(SET_ROWS)
  #include "generic_binary_head.glsl"
  layout (binding = 1) readonly buffer C {B_TYPE data_i[];};
--layout (binding = 2) writeonly buffer Q {A_TYPE data_q[];};
-+layout (binding = 2) writeonly buffer Q {Q_TYPE data_q[];};
- 
- #if B_SIZE == 64
- #define DATA_I_SWIZZLE .x
-@@ -31,7 +37,7 @@
- 
- #else
- #include "generic_unary_head.glsl"
--layout (binding = 1) writeonly buffer Q {A_TYPE data_q[];};
-+layout (binding = 1) writeonly buffer Q {Q_TYPE data_q[];};
- #endif
- 
- #if defined(DATA_A_Q4_0)
-@@ -53,14 +59,23 @@
+@@ -53,14 +58,23 @@
  
      data_q[dst_idx].d = float16_t(d);
  
@@ -2324,7 +2072,7 @@ diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/copy_to_quant.comp b/ggml/src/g
      }
  }
  #endif
-@@ -84,14 +99,23 @@
+@@ -84,14 +98,23 @@
      data_q[dst_idx].d = float16_t(d);
      data_q[dst_idx].m = float16_t(vmin);
  
@@ -2342,19 +2090,19 @@ diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/copy_to_quant.comp b/ggml/src/g
 +        const uint xi00 = min(15, int(x00 + 0.5));
 +        const uint xi01 = min(15, int(x01 + 0.5));
 +        const uint b0 = (xi00 | (xi01 << 4)) & 0xFFu;
-+
+ 
+-        data_q[dst_idx].qs[j]  = uint8_t(xi0 | (xi1 << 4));
 +        const float x10 = (S_TO_FLOAT(data_s[src_idx + 0              + j1]) - vmin)*id;
 +        const float x11 = (S_TO_FLOAT(data_s[src_idx + QUANT_K_Q4_1/2 + j1]) - vmin)*id;
 +        const uint xi10 = min(15, int(x10 + 0.5));
 +        const uint xi11 = min(15, int(x11 + 0.5));
 +        const uint b1 = (xi10 | (xi11 << 4)) & 0xFFu;
- 
--        data_q[dst_idx].qs[j]  = uint8_t(xi0 | (xi1 << 4));
++
 +        data_q[dst_idx].qs[j] = uint16_t(b0 | (b1 << 8));
      }
  }
  #endif
-@@ -116,16 +140,27 @@
+@@ -116,16 +139,27 @@
      data_q[dst_idx].d = float16_t(d);
  
      uint32_t qh = 0;
@@ -2390,7 +2138,7 @@ diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/copy_to_quant.comp b/ggml/src/g
      }
      data_q[dst_idx].qh[0] = uint16_t(qh & 0xFFFF);
      data_q[dst_idx].qh[1] = uint16_t(qh >> 16);
-@@ -151,16 +186,27 @@
+@@ -151,16 +185,27 @@
      data_q[dst_idx].m = float16_t(min);
  
      uint32_t qh = 0;
@@ -2400,9 +2148,7 @@ diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/copy_to_quant.comp b/ggml/src/g
 +    [[unroll]] for (int j = 0; j < QUANT_K_Q5_1/4; ++j) {
 +        const int j0 = 2 * j;
 +        const int j1 = 2 * j + 1;
- 
--        const uint xi0 = uint(x0 + 0.5);
--        const uint xi1 = uint(x1 + 0.5);
++
 +        const float x00 = (S_TO_FLOAT(data_s[src_idx + 0              + j0]) - min)*id;
 +        const float x01 = (S_TO_FLOAT(data_s[src_idx + QUANT_K_Q5_1/2 + j0]) - min)*id;
 +        const uint xi00 = uint(x00 + 0.5);
@@ -2411,9 +2157,8 @@ diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/copy_to_quant.comp b/ggml/src/g
 +        qh |= ((xi00 & 0x10u) >> 4) << (j0 + 0);
 +        qh |= ((xi01 & 0x10u) >> 4) << (j0 + QUANT_K_Q5_1/2);
  
--        data_q[dst_idx].qs[j]  = uint8_t((xi0 & 0xf) | ((xi1 & 0xf) << 4));
--        qh |= ((xi0 & 0x10u) >> 4) << (j + 0);
--        qh |= ((xi1 & 0x10u) >> 4) << (j + QUANT_K_Q5_1/2);
+-        const uint xi0 = uint(x0 + 0.5);
+-        const uint xi1 = uint(x1 + 0.5);
 +        const float x10 = (S_TO_FLOAT(data_s[src_idx + 0              + j1]) - min)*id;
 +        const float x11 = (S_TO_FLOAT(data_s[src_idx + QUANT_K_Q5_1/2 + j1]) - min)*id;
 +        const uint xi10 = uint(x10 + 0.5);
@@ -2421,12 +2166,15 @@ diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/copy_to_quant.comp b/ggml/src/g
 +        const uint b1 = (xi10 & 0xfu) | ((xi11 & 0xfu) << 4);
 +        qh |= ((xi10 & 0x10u) >> 4) << (j1 + 0);
 +        qh |= ((xi11 & 0x10u) >> 4) << (j1 + QUANT_K_Q5_1/2);
-+
+ 
+-        data_q[dst_idx].qs[j]  = uint8_t((xi0 & 0xf) | ((xi1 & 0xf) << 4));
+-        qh |= ((xi0 & 0x10u) >> 4) << (j + 0);
+-        qh |= ((xi1 & 0x10u) >> 4) << (j + QUANT_K_Q5_1/2);
 +        data_q[dst_idx].qs[j] = uint16_t(b0 | (b1 << 8));
      }
      data_q[dst_idx].qh = qh;
  }
-@@ -181,10 +227,13 @@
+@@ -181,10 +226,13 @@
  
      data_q[dst_idx].d = float16_t(d);
  
@@ -2439,11 +2187,11 @@ diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/copy_to_quant.comp b/ggml/src/g
 +        const uint q1 = uint(int(round(x1))) & 0xFFu;
  
 -        data_q[dst_idx].qs[j] = int8_t(round(x0));
-+        data_q[dst_idx].qs[j] = int16_t(q0 | (q1 << 8));
++        data_q[dst_idx].qs[j] = int16_t(int(q0 | (q1 << 8)));
      }
  }
  #endif
-@@ -202,14 +251,14 @@
+@@ -202,14 +250,14 @@
  
      data_q[dst_idx].d = float16_t(d);
  
@@ -2465,7 +2213,7 @@ diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/copy_to_quant.comp b/ggml/src/g
      }
  }
  #endif
-@@ -234,12 +283,17 @@
+@@ -234,12 +282,17 @@
  
      data_q[dst_idx].d = float16_t(d);
  
@@ -2489,7 +2237,7 @@ diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/copy_to_quant.comp b/ggml/src/g
      }
  }
  #endif
-@@ -273,18 +327,35 @@
+@@ -273,18 +326,35 @@
      const float id = (d != 0.0) ? 1.0/d : 0.0;
  
      float sumqx = 0, sumq2 = 0;
@@ -2604,7 +2352,7 @@ diff --git a/tests/test-backend-ops/conv.cpp b/tests/test-backend-ops/conv.cpp
 diff --git a/tests/test-backend-ops/gemm.cpp b/tests/test-backend-ops/gemm.cpp
 --- a/tests/test-backend-ops/gemm.cpp
 +++ b/tests/test-backend-ops/gemm.cpp
-@@ -1334,6 +1334,26 @@
+@@ -1380,6 +1380,26 @@
  
      test_cases.emplace_back(new test_mul_mat(GGML_TYPE_F32, GGML_TYPE_F32, 31, 509, 2051, {1, 1}, {1, 1}));
  
@@ -2631,7 +2379,7 @@ diff --git a/tests/test-backend-ops/gemm.cpp b/tests/test-backend-ops/gemm.cpp
      // a few rows of a few columns against many rows, batched (the weighted sum over the depth states of Inkling 2)
      for (int64_t m : {1, 3, 8, 33}) {
          for (int64_t k : {2, 5, 24, 31}) {
-@@ -1376,7 +1396,7 @@
+@@ -1422,7 +1442,7 @@
          test_cases.emplace_back(new test_mul_mat(GGML_TYPE_Q4_0, GGML_TYPE_F32, 64, n, 256, {3, 2}, {2, 1}));
          for (ggml_type type_a : {GGML_TYPE_F32, GGML_TYPE_F16, GGML_TYPE_BF16, GGML_TYPE_Q4_1, GGML_TYPE_Q5_0, GGML_TYPE_Q5_1,
                                   GGML_TYPE_Q8_0, GGML_TYPE_Q1_0, GGML_TYPE_Q2_0, GGML_TYPE_MXFP4, GGML_TYPE_Q2_K, GGML_TYPE_Q3_K,
@@ -2640,7 +2388,7 @@ diff --git a/tests/test-backend-ops/gemm.cpp b/tests/test-backend-ops/gemm.cpp
                                   GGML_TYPE_IQ2_XXS, GGML_TYPE_IQ2_XS, GGML_TYPE_IQ2_S, GGML_TYPE_IQ3_XXS, GGML_TYPE_IQ3_S,
                                   GGML_TYPE_IQ1_S, GGML_TYPE_IQ1_M, GGML_TYPE_IQ4_NL, GGML_TYPE_IQ4_XS}) {
              test_cases.emplace_back(new test_mul_mat(type_a, GGML_TYPE_F32, 48,  n, 2560, {1, 1}, {1, 1}));
-@@ -1399,6 +1419,9 @@
+@@ -1445,6 +1465,9 @@
              test_cases.emplace_back(new test_mul_mat_pos(type_a, GGML_TYPE_F32, 1000, n, 1024, {1, 1}, {1, 1}));
          }
      }
@@ -2650,7 +2398,7 @@ diff --git a/tests/test-backend-ops/gemm.cpp b/tests/test-backend-ops/gemm.cpp
      // CUDA few-row MMQ: 1-3 column groups, 32-row tiles (6170 rows), K = 18 units (uneven over the warps) and 9 units (one unit per ring stage)
      for (ggml_type type_a : {GGML_TYPE_Q8_0, GGML_TYPE_Q3_K, GGML_TYPE_Q4_K, GGML_TYPE_Q5_K, GGML_TYPE_Q6_K,
                               GGML_TYPE_IQ3_S, GGML_TYPE_IQ4_NL, GGML_TYPE_IQ4_XS, GGML_TYPE_MXFP4, GGML_TYPE_NVFP4}) {
-@@ -2261,6 +2284,10 @@
+@@ -2312,6 +2335,10 @@
          }
      }
  
@@ -2661,7 +2409,7 @@ diff --git a/tests/test-backend-ops/gemm.cpp b/tests/test-backend-ops/gemm.cpp
      for (int n : {1, 2, 3, 4, 5, 6, 7, 8, 9, 16, 17, 24, 25, 32, 33}) {
          test_cases.emplace_back(new test_mul_mat(GGML_TYPE_Q4_K, GGML_TYPE_F32, 4096, n, 14336, {1, 1}, {1, 1}));
          test_cases.emplace_back(new test_mul_mat(GGML_TYPE_Q4_K, GGML_TYPE_F32, 14336, n, 4096, {1, 1}, {1, 1}));
-@@ -2319,6 +2346,16 @@
+@@ -2370,6 +2397,16 @@
          }
      }
  
@@ -2681,7 +2429,7 @@ diff --git a/tests/test-backend-ops/gemm.cpp b/tests/test-backend-ops/gemm.cpp
 diff --git a/tests/test-backend-ops/other.cpp b/tests/test-backend-ops/other.cpp
 --- a/tests/test-backend-ops/other.cpp
 +++ b/tests/test-backend-ops/other.cpp
-@@ -4958,9 +4958,12 @@
+@@ -5061,9 +5061,12 @@
      test_cases.emplace_back(new test_fill(-152.0f, GGML_TYPE_F16, { 800, 600, 4, 4 }));
      test_cases.emplace_back(new test_fill(3.5f, GGML_TYPE_F16, { 2048, 512, 2, 2 }));
      test_cases.emplace_back(new test_fill(2.0f, GGML_TYPE_BF16, { 303, 207, 11, 3 }));
@@ -2694,18 +2442,6 @@ diff --git a/tests/test-backend-ops/other.cpp b/tests/test-backend-ops/other.cpp
  
      test_cases.emplace_back(new test_internal_saxpy());
      test_cases.emplace_back(new test_internal_saxpy({ 1000, 3, 1, 1 }, -0.5f));
-diff --git a/tests/test-backend-ops/recurrent.cpp b/tests/test-backend-ops/recurrent.cpp
---- a/tests/test-backend-ops/recurrent.cpp
-+++ b/tests/test-backend-ops/recurrent.cpp
-@@ -596,6 +596,8 @@
-     test_cases.emplace_back(new test_gla(GGML_TYPE_F32, 32, 64, 32, 1));
-     test_cases.emplace_back(new test_gla(GGML_TYPE_F32, 32, 64, 32, 4));
-     test_cases.emplace_back(new test_gla(GGML_TYPE_F32, 32, 64, 128, 4));
-+    test_cases.emplace_back(new test_gla(GGML_TYPE_F32, 32, 128, 1, 1));
-+    test_cases.emplace_back(new test_gla(GGML_TYPE_F32, 32, 128, 32, 4));
- 
-     test_cases.emplace_back(new test_gated_delta_net(GGML_TYPE_F32, 32, 128, 1, 1));
-     // BF16 q, k, v: one token at a time and the chunked kernel (both with a strided v), KDA, replay (KDA too) with both
 diff --git a/tests/test-metal-graph-optimize.cpp b/tests/test-metal-graph-optimize.cpp
 --- a/tests/test-metal-graph-optimize.cpp
 +++ b/tests/test-metal-graph-optimize.cpp

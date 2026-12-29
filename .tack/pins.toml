@@ -109,7 +109,7 @@ type = "fetch"
 group = "apps"
 patches = [
     "https://github.com/ggml-org/llama.cpp/pull/35657.patch",
-    "https://github.com/ggml-org/llama.cpp/pull/35747.patch",
+    #"https://github.com/ggml-org/llama.cpp/pull/35747.patch",
     "https://github.com/ggml-org/llama.cpp/pull/35905.patch",
     "https://github.com/ggml-org/llama.cpp/pull/35958.patch",
     "https://github.com/ggml-org/llama.cpp/pull/35959.patch",

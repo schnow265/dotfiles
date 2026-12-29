@@ -732,7 +732,7 @@ diff --git a/src/nvim/ex_docmd.c b/src/nvim/ex_docmd.c
 diff --git a/src/nvim/search.c b/src/nvim/search.c
 --- a/src/nvim/search.c
 +++ b/src/nvim/search.c
-@@ -3436,9 +3436,10 @@
+@@ -3437,9 +3437,10 @@
  
          if (l_g_do_tagpreview != 0
              && curwin != curwin_save && win_valid(curwin_save)) {
