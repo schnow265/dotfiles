@@ -27,7 +27,7 @@
           preset = "inherit";
           "<C-y>" = [ "select_and_accept" "fallback" ];
         };
-        completion.menu.auto_show = true;
+        completion.menu.auto_show = false;
       };
     };
   };
