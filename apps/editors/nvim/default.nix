@@ -22,9 +22,6 @@
       vim = {
         visuals.nvim-web-devicons.enable = true;
 
-        statusline.lualine = {
-          enable = true;
-        };
 
         lineNumberMode = "number";
       };
