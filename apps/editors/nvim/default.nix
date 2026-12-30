@@ -16,8 +16,6 @@
 
     settings = {
       imports = [
-        ./plugin_overrides.nix
-
         (inputs.import-tree ./plugins)
       ];
 
