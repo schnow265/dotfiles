@@ -8,7 +8,6 @@
   imports = [
     inputs.nvf.homeModules.default
     ./neovide.nix
-    ./mnw.nix
   ];
 
   programs.nvf = {
@@ -26,5 +25,13 @@
         lineNumberMode = "number";
       };
     };
+  };
+
+  home.sessionVariables = {
+    MANPAGER = "${config.programs.nvf.settings.mnw.finalPackage}/bin/nvim +Man!";
+  };
+
+  programs.zk.settings.tool = {
+    editor = "${config.programs.nvf.settings.mnw.finalPackage}/bin/nvim";
   };
 }
