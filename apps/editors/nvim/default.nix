@@ -16,7 +16,7 @@
 
     settings = {
       imports = [
-        (inputs.import-tree ./plugins)
+        (inputs.import-tree ./config)
       ];
 
       vim = {
