@@ -60,9 +60,7 @@ schnow265 = "keys/schnow265.asc"
 #                   asset that isn't a release download
 [inputs.nixpkgs]
 url = "gh:nixos/nixpkgs/nixpkgs-unstable"
-patches = [
-    "https://github.com/NixOS/nixpkgs/pull/607650.patch"
-]
+patches = [ ]
 
 [inputs.home-manager]
 url = "gh:nix-community/home-manager"
@@ -113,7 +111,7 @@ patches = [
     "https://github.com/ggml-org/llama.cpp/pull/35905.patch",
     "https://github.com/ggml-org/llama.cpp/pull/35958.patch",
     "https://github.com/ggml-org/llama.cpp/pull/35959.patch",
-    "https://github.com/ggml-org/llama.cpp/pull/35978.patch",
+    #"https://github.com/ggml-org/llama.cpp/pull/35978.patch",
     "https://github.com/ggml-org/llama.cpp/pull/36035.patch",
     "https://github.com/ggml-org/llama.cpp/pull/36090.patch",
     "https://github.com/ggml-org/llama.cpp/pull/36117.patch",
