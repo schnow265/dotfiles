@@ -31,27 +31,27 @@
   },
   "mise-linux-arm64": {
     "type": "fixed",
-    "url": "https://github.com/jdx/mise/releases/download/v2026.12.22/mise-v2026.12.22-linux-arm64.tar.gz",
-    "sha256": "sha256-CVrLA2LI9BcPtim68lJryyf+PSbTMPvW8dkDci/3BMg=",
+    "url": "https://github.com/jdx/mise/releases/download/v2026.12.23/mise-v2026.12.23-linux-arm64.tar.gz",
+    "sha256": "sha256-x7MguwqHzCH9KXK4dKV65MYphE6ynzB+AkDjFQ89kMI=",
     "unpack": "tarball",
-    "tag": "v2026.12.22",
-    "version": "2026.12.22"
+    "tag": "v2026.12.23",
+    "version": "2026.12.23"
   },
   "mise-linux-x64": {
     "type": "fixed",
-    "url": "https://github.com/jdx/mise/releases/download/v2026.12.22/mise-v2026.12.22-linux-x64.tar.gz",
-    "sha256": "sha256-6BCzXODZe7jI0GxPLv+FYcMQYIbZXckQ+dpPHEyFqZE=",
+    "url": "https://github.com/jdx/mise/releases/download/v2026.12.23/mise-v2026.12.23-linux-x64.tar.gz",
+    "sha256": "sha256-zxAQcycDke/t7ybUBFsrW2p/A5ct4RugrmLxCjHkJEs=",
     "unpack": "tarball",
-    "tag": "v2026.12.22",
-    "version": "2026.12.22"
+    "tag": "v2026.12.23",
+    "version": "2026.12.23"
   },
   "mise-macos-arm64": {
     "type": "fixed",
-    "url": "https://github.com/jdx/mise/releases/download/v2026.12.22/mise-v2026.12.22-macos-arm64.tar.gz",
-    "sha256": "sha256-Xwad6QB6u4MDCpBE4cXkIfxC4mCLfq1KYLdAmsNZgC0=",
+    "url": "https://github.com/jdx/mise/releases/download/v2026.12.23/mise-v2026.12.23-macos-arm64.tar.gz",
+    "sha256": "sha256-XINcDz5XBQgZgatOYOtTp9/poWyStj8xCa81wQtUzK8=",
     "unpack": "tarball",
-    "tag": "v2026.12.22",
-    "version": "2026.12.22"
+    "tag": "v2026.12.23",
+    "version": "2026.12.23"
   },
   "nixpkgs": {
     "type": "github",
@@ -66,9 +66,9 @@
     "type": "github",
     "owner": "schnow265",
     "repo": "nvf.nix",
-    "rev": "ca4e74d2e3da2d58343a5ce9a905b8eb7c5976f4",
-    "narHash": "sha256-glG1tl2QTpH/m4LWni36uBo469cDW1t0Ua15Um+ZEmw=",
-    "lastModified": 1798721409,
+    "rev": "b163b8de447e787fd73cdd1d75f34820af2210ae",
+    "narHash": "sha256-3/XAipvQVYNbpQM6x7eqds2LG7e119b5aQ5WeI3/n5Y=",
+    "lastModified": 1798722910,
     "public": true,
     "signedBy": {
       "signer": "schnow265",
@@ -103,15 +103,15 @@
     "type": "github",
     "owner": "topgrade-rs",
     "repo": "topgrade",
-    "rev": "94310bd772dd43ab0854edc4707e0227035d2827",
-    "narHash": "sha256-Mgt4adhsbbMWtVCeB3DO843Hkwj8j1PK1j2MMJ5z+d0=",
-    "lastModified": 1796573633,
+    "rev": "958cac2c175ffd364d4ab004a06bc0d73dfc46a2",
+    "narHash": "sha256-DQCLcCdtg5WnU4o8Ula/p+8TwbZZfDiY89zSvuzFWik=",
+    "lastModified": 1798721597,
     "archive": {
-      "hash": "sha256-yJSn2vNJViZQ78LWcr9tImRzTaJ9Wla+GUVYLjez43Y=",
-      "outHash": "sha256-9jPfWz59EWBd7wJQKus/tlW1g+NBsdpCwyr5usvPrkY="
+      "hash": "sha256-1iThFDF0NglTXj1wZThNu+92zembdlMi9C0gtMtcn2M=",
+      "outHash": "sha256-EDGTngDVmMn+IYpktG1el3Zwt11zAgAIKv6k0agT6uI="
     },
     "public": true,
-    "tag": "v18.0.0",
-    "version": "18.0.0"
+    "tag": "v18.1.0",
+    "version": "18.1.0"
   }
 }
