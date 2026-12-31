@@ -402,7 +402,7 @@ diff --git a/runtime/lua/vim/treesitter.lua b/runtime/lua/vim/treesitter.lua
 diff --git a/src/nvim/context.c b/src/nvim/context.c
 --- a/src/nvim/context.c
 +++ b/src/nvim/context.c
-@@ -743,6 +743,17 @@
+@@ -744,6 +744,17 @@
      win_T *cwp = ctx_win_rest(cs);
  
      ctx_restore_curwin(cs, firstwin);
@@ -714,51 +714,6 @@ diff --git a/src/nvim/ex_cmds.c b/src/nvim/ex_cmds.c
      eap->arg = save_eap;
      return retv;
    }
-diff --git a/src/nvim/ex_docmd.c b/src/nvim/ex_docmd.c
---- a/src/nvim/ex_docmd.c
-+++ b/src/nvim/ex_docmd.c
-@@ -7534,9 +7534,10 @@
- static void back_to_current_window(win_T *curwin_save)
- {
-   if (curwin != curwin_save && win_valid(curwin_save)) {
--    // Return cursor to where we were
-+    // Return cursor to where we were without letting 'splitkeep' move it.
-     validate_cursor(curwin);
-     redraw_later(curwin, UPD_VALID);
-+    curwin_save->w_do_win_fix_cursor = false;
-     win_enter(curwin_save, true);
-   }
-   g_do_tagpreview = 0;
-diff --git a/src/nvim/search.c b/src/nvim/search.c
---- a/src/nvim/search.c
-+++ b/src/nvim/search.c
-@@ -3437,9 +3437,10 @@
- 
-         if (l_g_do_tagpreview != 0
-             && curwin != curwin_save && win_valid(curwin_save)) {
--          // Return cursor to where we were
-+          // Return cursor to where we were without letting 'splitkeep' move it.
-           validate_cursor(curwin);
-           redraw_later(curwin, UPD_VALID);
-+          curwin_save->w_do_win_fix_cursor = false;
-           win_enter(curwin_save, true);
-         }
-         break;
-diff --git a/src/nvim/tag.c b/src/nvim/tag.c
---- a/src/nvim/tag.c
-+++ b/src/nvim/tag.c
-@@ -2907,9 +2907,10 @@
- 
-     if (l_g_do_tagpreview != 0
-         && curwin != curwin_save && win_valid(curwin_save)) {
--      // Return cursor to where we were
-+      // Return cursor to where we were without letting 'splitkeep' move it.
-       validate_cursor(curwin);
-       redraw_later(curwin, UPD_VALID);
-+      curwin_save->w_do_win_fix_cursor = false;
-       win_enter(curwin_save, true);
-     }
- 
 diff --git a/src/nvim/terminal.c b/src/nvim/terminal.c
 --- a/src/nvim/terminal.c
 +++ b/src/nvim/terminal.c
@@ -908,57 +863,6 @@ diff --git a/test/functional/legacy/substitute_spec.lua b/test/functional/legacy
 +    expect('b a\nb a')
 +  end)
  end)
-diff --git a/test/functional/legacy/window_cmd_spec.lua b/test/functional/legacy/window_cmd_spec.lua
---- a/test/functional/legacy/window_cmd_spec.lua
-+++ b/test/functional/legacy/window_cmd_spec.lua
-@@ -8,6 +8,7 @@
- local exec = n.exec
- local exec_lua = n.exec_lua
- local command = n.command
-+local api = n.api
- local feed = n.feed
- local fn = n.fn
- 
-@@ -357,6 +358,39 @@
-       :wincmd s                               |
-     ]])
-   end)
-+
-+  it(':pedit and :pbuffer keep cursor position with splitkeep=screen #31696', function()
-+    screen:try_resize(80, 30)
-+    exec([[
-+      set previewheight=8 nowrap
-+      call setline(1, range(1, 200))
-+    ]])
-+    local pbuf = api.nvim_create_buf(true, true)
-+
-+    -- Cursor covered by the upper preview split must not move or add a jump.
-+    for _, cmd in ipairs({ 'pedit preview_test_file', ('pbuffer %d'):format(pbuf) }) do
-+      command('normal! 50Gzt')
-+      command('clearjumps')
-+      command(cmd)
-+      eq(50, fn.line('.'))
-+      eq(0, #fn.getjumplist()[1])
-+      command('pclose')
-+      eq(50, fn.line('.'))
-+    end
-+
-+    -- Cursor still visible after split keeps both cursor and screen row.
-+    fn.winrestview({ topline = 50, lnum = 65 })
-+    command('redraw')
-+    local row65 = fn.screenpos(0, 65, 1).row
-+    command('pedit preview_test_file')
-+    command('redraw')
-+    eq(65, fn.line('.'))
-+    eq(row65, fn.screenpos(0, 65, 1).row)
-+    command('pclose')
-+    command('redraw')
-+    eq(65, fn.line('.'))
-+    eq(50, fn.line('w0'))
-+  end)
- end)
- 
- -- oldtest: Test_winfixsize_vsep_statusline()
 diff --git a/test/functional/lua/ssh_spec.lua b/test/functional/lua/ssh_spec.lua
 --- a/test/functional/lua/ssh_spec.lua
 +++ b/test/functional/lua/ssh_spec.lua

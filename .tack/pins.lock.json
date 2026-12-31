@@ -36,13 +36,13 @@
     "type": "github",
     "owner": "ggml-org",
     "repo": "llama.cpp",
-    "rev": "4943bdb97e9758af32e9ca0311c7a977ebe4bdc6",
-    "narHash": "sha256-HQXtmP6CKGRoh/VLtSk9IQC7t9D/G3/6TQbbwhaB2/g=",
-    "lastModified": 1798656244,
+    "rev": "9bee005774b5366bc7c2c1202785b70b9169ec28",
+    "narHash": "sha256-CiYFjgRBHEpnwVYGG+5tMkXFr/ASAR10QYBK+bV29ok=",
+    "lastModified": 1798698646,
     "patched": {
-      "path": "/nix/store/nd01p4jyx0z8swwl1q6nypw5z28ira3j-source",
-      "narHash": "sha256-t0iroZ7JhSBXUAH8WUoMu2dL91pna3svHnBnlV2DdrU=",
-      "lastModified": 1798656244,
+      "path": "/nix/store/6ami2pl26ghs1vg1pmb5n64q987by086-source",
+      "narHash": "sha256-znJCyOzD0gHSItbolOxbKp0JbDGLQuJ9YTbT6pokwCM=",
+      "lastModified": 1798698646,
       "patches": [
         {
           "source": "https://github.com/ggml-org/llama.cpp/pull/35657.patch",
@@ -132,12 +132,12 @@
     "type": "github",
     "owner": "neovide",
     "repo": "neovide",
-    "rev": "ddd07f8abdb8b04daabb9099d4b826d06d45f857",
-    "narHash": "sha256-M59lwZyOOm20z/3AS2MMBf8PlGRZwszwUsJEMOBEAlQ=",
-    "lastModified": 1798657344,
+    "rev": "8d3c20f3741334d43a7615d92f8c6878fa7d1fb0",
+    "narHash": "sha256-xIjkE6LjqD/bSetv/qtTeAt745boPE24L2QwYum6BQU=",
+    "lastModified": 1798663803,
     "archive": {
-      "hash": "sha256-KQE12o5xBE56X4IjwpcLFNZd2r+NnAAc1TKtlw7KeaQ=",
-      "outHash": "sha256-m4rVDFGW5B1KypFTsfQK2E9HHRhkNPYPgOx/pHo4DtE="
+      "hash": "sha256-ObLxKU2a1nnPoBh+g3KovZ0FFegLxYAgVmape9vWidg=",
+      "outHash": "sha256-prTh5ZpKBBrLwS4i4lHzmIdJLn1Vht0bVNcAMlldcu0="
     },
     "public": true
   },
@@ -145,13 +145,13 @@
     "type": "github",
     "owner": "neovim",
     "repo": "neovim",
-    "rev": "9b3be2d88811b249d414dff5906c952d1dd77da2",
-    "narHash": "sha256-IpG5K/CswPTxh8lshs0T/dunZmM2OFvDfDqqaPOQCZo=",
-    "lastModified": 1798657604,
+    "rev": "1a0066bb3f20bb0622d675655ce1c31ae2e581c6",
+    "narHash": "sha256-KVYNWYUV9EU27RYNOJzdsGahMVzncLuoi4YEyfTfW3E=",
+    "lastModified": 1798690129,
     "patched": {
-      "path": "/nix/store/vjd9s0vazalli24zjzn8hh34bs5h7k95-source",
-      "narHash": "sha256-nwH/gyKwnXLWwfWg0ten2cMhzdrBm4hhJxa7mNzNF7k=",
-      "lastModified": 1798657604,
+      "path": "/nix/store/x3ylwncl2bl194dc9yl1in3rayfv37q7-source",
+      "narHash": "sha256-eScGUgXibv3oFxct45CUTPfW5KEf2Hf0Lng4IiUu3vc=",
+      "lastModified": 1798690129,
       "patches": [
         {
           "source": "https://github.com/neovim/neovim/pull/43353.patch",
@@ -189,13 +189,6 @@
           "head": "d6d40b9d04f3ac36256e09d0de642886cb7481f8"
         },
         {
-          "source": "https://github.com/neovim/neovim/pull/43470.patch",
-          "url": "https://github.com/neovim/neovim/pull/43470.patch",
-          "file": "patches/neovim/pr-43470.patch",
-          "sha256": "5132f39098eba121919a2068c58445d11496067072b2cb672751526ea99b1178",
-          "head": "f7afd37d794e9fb8a0d5f02b343f2c479195076c"
-        },
-        {
           "source": "https://github.com/neovim/neovim/pull/43492.patch",
           "url": "https://github.com/neovim/neovim/pull/43492.patch",
           "file": "patches/neovim/pr-43492.patch",
@@ -210,7 +203,7 @@
           "head": "2c2b675fbb31a21b95d6527911880b61405590ff"
         }
       ],
-      "diff": "2abb33244b2f69361570f95900fa55829dfce6f29c3176bcb4663f118a44f2a7"
+      "diff": "60d969b1ad7fa1a4674a6b09dc055668b0c5a319118e024e539a42a65e77a9d5"
     }
   },
   "nixpkgs": {
@@ -244,9 +237,9 @@
     "type": "github",
     "owner": "schnow265",
     "repo": "scaletto.nix",
-    "rev": "9756899103156e51f26ffd8d77551fd62daf22ea",
-    "narHash": "sha256-zhXAU5wyc3QglkU27UVAgU+atpKezVGkWcH92yRhA14=",
-    "lastModified": 1797694286,
+    "rev": "08c7aa364c1588b37b46ec7344b31aa0629147e4",
+    "narHash": "sha256-hrVC1tr8tblK2GBKTqLoyxsk9ohL4BbOPGmUDUQdjCw=",
+    "lastModified": 1798705519,
     "public": true,
     "signedBy": {
       "signer": "schnow265",

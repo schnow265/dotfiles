@@ -90,7 +90,6 @@ patches = [
     "https://github.com/neovim/neovim/pull/43406.patch",
     "https://github.com/neovim/neovim/pull/43435.patch",
     "https://github.com/neovim/neovim/pull/43439.patch",
-    "https://github.com/neovim/neovim/pull/43470.patch",
     "https://github.com/neovim/neovim/pull/43492.patch",
     "https://github.com/neovim/neovim/pull/43504.patch",
 ]
