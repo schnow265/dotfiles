@@ -139,9 +139,9 @@
     "type": "github",
     "owner": "schnow265",
     "repo": "nvf.nix",
-    "rev": "35e594da3a5d0b35e88853ec2e839a33130234ac",
-    "narHash": "sha256-FbohIK4O4UMplTgPV92KEeY8RsPlIkqdCea30bHsZzU=",
-    "lastModified": 1798711042,
+    "rev": "444b7bb1573dc1c93a4112946d48a9d9501ec464",
+    "narHash": "sha256-sxK1woCHFUh+TsBJftXnkqWGDoA4i6qmbtlkzLoHynA=",
+    "lastModified": 1798711481,
     "public": true
   },
   "qmd": {
