@@ -66,9 +66,9 @@
     "type": "github",
     "owner": "schnow265",
     "repo": "nvf.nix",
-    "rev": "37064aa98125f69f7f71b3ab7a97869112250a53",
-    "narHash": "sha256-1gz19g5H35jxp8jzSCcOWwqj/iq8/d9xR4EnzxFhojM=",
-    "lastModified": 1798719231,
+    "rev": "ca4e74d2e3da2d58343a5ce9a905b8eb7c5976f4",
+    "narHash": "sha256-glG1tl2QTpH/m4LWni36uBo469cDW1t0Ua15Um+ZEmw=",
+    "lastModified": 1798721409,
     "public": true,
     "signedBy": {
       "signer": "schnow265",
