@@ -73,7 +73,7 @@ group = "lib"
 signers = ["schnow265"]
 
 [inputs.nvf-nix]
-url = "gh:schnow265/nvf.nix"
+url = "gh:schnow265/nvim.nix"
 signers = ["schnow265"]
 
 [inputs.import-tree]

@@ -1,5 +1,5 @@
 {
-  my.languages = [
+  nvim.languages = [
     "nix"
   ];
 }

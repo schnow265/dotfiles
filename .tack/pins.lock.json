@@ -6,7 +6,7 @@
     "mise-linux-x64": "https://github.com/jdx/mise/releases/download/{tag}/mise-{tag}-linux-x64.tar.gz",
     "mise-macos-arm64": "https://github.com/jdx/mise/releases/download/{tag}/mise-{tag}-macos-arm64.tar.gz",
     "nixpkgs": "github:nixos/nixpkgs/nixpkgs-unstable",
-    "nvf-nix": "github:schnow265/nvf.nix",
+    "nvf-nix": "github:schnow265/nvim.nix",
     "qmd": "github:tobi/qmd",
     "scal": "github:schnow265/scaletto.nix",
     "topgrade": "github:topgrade-rs/topgrade"
@@ -65,15 +65,15 @@
   "nvf-nix": {
     "type": "github",
     "owner": "schnow265",
-    "repo": "nvf.nix",
-    "rev": "b163b8de447e787fd73cdd1d75f34820af2210ae",
-    "narHash": "sha256-3/XAipvQVYNbpQM6x7eqds2LG7e119b5aQ5WeI3/n5Y=",
-    "lastModified": 1798722910,
+    "repo": "nvim.nix",
+    "rev": "5e37b17c8e76f3f8c52f14f90668eacf11bb90fe",
+    "narHash": "sha256-i1+0dvZ8kYu7gLadmEwatOC3YQZVxgg07jp2wJ0lusc=",
+    "lastModified": 1798723849,
     "public": true,
     "signedBy": {
       "signer": "schnow265",
       "keys": "sha256-c4ab5bcaa838e51d166d7fd3010a4c82ad66f8a182da35872d06e63a228f2883",
-      "since": "444b7bb1573dc1c93a4112946d48a9d9501ec464"
+      "since": "5e37b17c8e76f3f8c52f14f90668eacf11bb90fe"
     }
   },
   "qmd": {
