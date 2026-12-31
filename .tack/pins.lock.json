@@ -2,7 +2,6 @@
   "$declared": {
     "home-manager": "github:nix-community/home-manager",
     "import-tree": "github:denful/import-tree",
-    "llama-cpp": "github:ggml-org/llama.cpp",
     "mise-linux-arm64": "https://github.com/jdx/mise/releases/download/{tag}/mise-{tag}-linux-arm64.tar.gz",
     "mise-linux-x64": "https://github.com/jdx/mise/releases/download/{tag}/mise-{tag}-linux-x64.tar.gz",
     "mise-macos-arm64": "https://github.com/jdx/mise/releases/download/{tag}/mise-{tag}-macos-arm64.tar.gz",
@@ -29,78 +28,6 @@
     "narHash": "sha256-ljEMTXP/rH0tOvDzc9gzwww6KcHRPRnEHzd9lK48V7s=",
     "lastModified": 1788467110,
     "public": true
-  },
-  "llama-cpp": {
-    "type": "github",
-    "owner": "ggml-org",
-    "repo": "llama.cpp",
-    "rev": "6333c16d0b7fbcd6a7636f1762e7242f3824e351",
-    "narHash": "sha256-7cdWms9uK2rCJyP3/AWRdAFN8/7Y3Zpidetu9TdByRo=",
-    "lastModified": 1798711021,
-    "patched": {
-      "path": "/nix/store/04vki4hfrs5jwg6sd23bzybylkg175y0-source",
-      "narHash": "sha256-sHq7bblVmetCrtt4mpSkPV6ts9zn6V5Iue/BFmNiKHI=",
-      "lastModified": 1798711021,
-      "patches": [
-        {
-          "source": "https://github.com/ggml-org/llama.cpp/pull/35657.patch",
-          "url": "https://github.com/ggml-org/llama.cpp/pull/35657.patch",
-          "file": "patches/llama-cpp/pr-35657.patch",
-          "sha256": "531cbb76589b950c84d1df968010fd4772de71ac0c034170f89225429d4efda6",
-          "head": "8b99b1afd9c2672b57a9464a1ab456184aa816a0"
-        },
-        {
-          "source": "https://github.com/ggml-org/llama.cpp/pull/35905.patch",
-          "url": "https://github.com/ggml-org/llama.cpp/pull/35905.patch",
-          "file": "patches/llama-cpp/pr-35905.patch",
-          "sha256": "f407b0a21bd7c4ef3919f8df0b530f35e8f9e56e80f143d7bc98f0e9d5c9d8f7",
-          "head": "d54dce56d514315a9f3022fd9e7625a76d2ce306"
-        },
-        {
-          "source": "https://github.com/ggml-org/llama.cpp/pull/35958.patch",
-          "url": "https://github.com/ggml-org/llama.cpp/pull/35958.patch",
-          "file": "patches/llama-cpp/pr-35958.patch",
-          "sha256": "093a4d519af4f47f179ab5dce9bd638ea8a461503d9af60065cbdb159527436c",
-          "head": "7683653497f5be82eb0bccac5ebcb662a73e71e6"
-        },
-        {
-          "source": "https://github.com/ggml-org/llama.cpp/pull/35959.patch",
-          "url": "https://github.com/ggml-org/llama.cpp/pull/35959.patch",
-          "file": "patches/llama-cpp/pr-35959.patch",
-          "sha256": "8f474811fba30e548c2a5610c7cfd8c04f5ae137fd16a1c9ac9c6b885be2aeea",
-          "head": "20bf8749abd72ac8f0b4f91a0921725d8c526a50"
-        },
-        {
-          "source": "https://github.com/ggml-org/llama.cpp/pull/36035.patch",
-          "url": "https://github.com/ggml-org/llama.cpp/pull/36035.patch",
-          "file": "patches/llama-cpp/pr-36035.patch",
-          "sha256": "68297c18c410e075610ee07e25ef4b1096c464fb721e84d2824acc78ede9dd99",
-          "head": "f2b09b5cf2da0441172a7d5e12ee0cc040d6847b"
-        },
-        {
-          "source": "https://github.com/ggml-org/llama.cpp/pull/36090.patch",
-          "url": "https://github.com/ggml-org/llama.cpp/pull/36090.patch",
-          "file": "patches/llama-cpp/pr-36090.patch",
-          "sha256": "113826006ee101ba15481fb5298515dbae0ced23be08986975f56e2cdf4e6da4",
-          "head": "e3b41f75f5b7b0a3f913f5f9451712f113f5ef8f"
-        },
-        {
-          "source": "https://github.com/ggml-org/llama.cpp/pull/36117.patch",
-          "url": "https://github.com/ggml-org/llama.cpp/pull/36117.patch",
-          "file": "patches/llama-cpp/pr-36117.patch",
-          "sha256": "ef53e9e2b4167d056ca028c746b148f36e89b429fd32e3d29d2426b132041081",
-          "head": "fbba4ed30f0eb1d6ede4d9dee6eb41de6111a2bd"
-        },
-        {
-          "source": "https://github.com/ggml-org/llama.cpp/pull/36118.patch",
-          "url": "https://github.com/ggml-org/llama.cpp/pull/36118.patch",
-          "file": "patches/llama-cpp/pr-36118.patch",
-          "sha256": "9387e0ac78d5a58b668bd0038c355b99b73a35e5bc1f90c989ff4c3ed6d2497b",
-          "head": "54a74d1a4b067bc3749eaab55718ed54bfef1c7c"
-        }
-      ],
-      "diff": "4f3502dcdea86d0adeb643c2760f91f1913aed7dbad05b06d92695a3b63c608f"
-    }
   },
   "mise-linux-arm64": {
     "type": "fixed",
@@ -139,9 +66,9 @@
     "type": "github",
     "owner": "schnow265",
     "repo": "nvf.nix",
-    "rev": "444b7bb1573dc1c93a4112946d48a9d9501ec464",
-    "narHash": "sha256-sxK1woCHFUh+TsBJftXnkqWGDoA4i6qmbtlkzLoHynA=",
-    "lastModified": 1798711481,
+    "rev": "37064aa98125f69f7f71b3ab7a97869112250a53",
+    "narHash": "sha256-1gz19g5H35jxp8jzSCcOWwqj/iq8/d9xR4EnzxFhojM=",
+    "lastModified": 1798719231,
     "public": true,
     "signedBy": {
       "signer": "schnow265",
@@ -162,9 +89,9 @@
     "type": "github",
     "owner": "schnow265",
     "repo": "scaletto.nix",
-    "rev": "08c7aa364c1588b37b46ec7344b31aa0629147e4",
-    "narHash": "sha256-hrVC1tr8tblK2GBKTqLoyxsk9ohL4BbOPGmUDUQdjCw=",
-    "lastModified": 1798705519,
+    "rev": "c332b87d764ffa7c0a780f9837718f36011b11a2",
+    "narHash": "sha256-CkqQyuGKJVAtDho625ceUgqs6atTt0+hp1CiLC6ru+M=",
+    "lastModified": 1798716249,
     "public": true,
     "signedBy": {
       "signer": "schnow265",
