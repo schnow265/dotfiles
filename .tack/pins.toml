@@ -94,12 +94,6 @@ patches = [
     "https://github.com/neovim/neovim/pull/43504.patch",
 ]
 
-[inputs.neovide]
-url = "gh:neovide/neovide"
-type = "fetch"
-group = "apps"
-patches = [ ]
-
 [inputs.llama-cpp]
 url = "gh:ggml-org/llama.cpp"
 type = "fetch"

@@ -6,7 +6,6 @@
     "mise-linux-arm64": "https://github.com/jdx/mise/releases/download/{tag}/mise-{tag}-linux-arm64.tar.gz",
     "mise-linux-x64": "https://github.com/jdx/mise/releases/download/{tag}/mise-{tag}-linux-x64.tar.gz",
     "mise-macos-arm64": "https://github.com/jdx/mise/releases/download/{tag}/mise-{tag}-macos-arm64.tar.gz",
-    "neovide": "github:neovide/neovide",
     "neovim": "github:neovim/neovim",
     "nixpkgs": "github:nixos/nixpkgs/nixpkgs-unstable",
     "nvf": "github:notashelf/nvf",
@@ -127,19 +126,6 @@
     "unpack": "tarball",
     "tag": "v2026.12.22",
     "version": "2026.12.22"
-  },
-  "neovide": {
-    "type": "github",
-    "owner": "neovide",
-    "repo": "neovide",
-    "rev": "8d3c20f3741334d43a7615d92f8c6878fa7d1fb0",
-    "narHash": "sha256-xIjkE6LjqD/bSetv/qtTeAt745boPE24L2QwYum6BQU=",
-    "lastModified": 1798663803,
-    "archive": {
-      "hash": "sha256-ObLxKU2a1nnPoBh+g3KovZ0FFegLxYAgVmape9vWidg=",
-      "outHash": "sha256-prTh5ZpKBBrLwS4i4lHzmIdJLn1Vht0bVNcAMlldcu0="
-    },
-    "public": true
   },
   "neovim": {
     "type": "github",
