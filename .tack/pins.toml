@@ -68,9 +68,6 @@ url = "gh:nix-community/home-manager"
 [inputs.qmd]
 url = "gh:tobi/qmd"
 
-[inputs.nvf]
-url = "gh:notashelf/nvf"
-
 [inputs.scal]
 url = "gh:schnow265/scaletto.nix"
 group = "lib"
@@ -79,20 +76,6 @@ signers = ["schnow265"]
 [inputs.import-tree]
 url = "gh:denful/import-tree"
 group = "lib"
-
-[inputs.neovim]
-url = "gh:neovim/neovim"
-type = "fetch"
-group = "apps"
-patches = [
-    "https://github.com/neovim/neovim/pull/43353.patch",
-    "https://github.com/neovim/neovim/pull/43363.patch",
-    "https://github.com/neovim/neovim/pull/43406.patch",
-    "https://github.com/neovim/neovim/pull/43435.patch",
-    "https://github.com/neovim/neovim/pull/43439.patch",
-    "https://github.com/neovim/neovim/pull/43492.patch",
-    "https://github.com/neovim/neovim/pull/43504.patch",
-]
 
 [inputs.llama-cpp]
 url = "gh:ggml-org/llama.cpp"
@@ -138,3 +121,6 @@ type   = "fixed"
 unpack = "tarball"
 tag    = "v{version}"
 group  = "mise"
+
+[inputs.nvf-nix]
+url = "gh:schnow265/nvf.nix"

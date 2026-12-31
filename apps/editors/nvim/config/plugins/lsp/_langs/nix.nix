@@ -1,9 +1,0 @@
-{
-  ...
-}:
-{
-  lsp.servers = [
-    "nil"
-    "nixd"
-  ];
-}

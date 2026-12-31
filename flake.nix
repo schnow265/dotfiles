@@ -24,7 +24,8 @@
 
             ./homes/common.nix
             ./apps/sets/git.nix
-            ./apps/editors/nvim
+            inputs.nvf-nix.homeModules.default
+            ./apps/editors/neovide.nix
             ./apps/sets/mise.nix
             ./apps/sets/shell_tools.nix
 

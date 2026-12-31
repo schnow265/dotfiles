@@ -1,8 +1,0 @@
-{
-  ...
-}:
-{
-  vim.git = {
-    enable = true;
-  };
-}

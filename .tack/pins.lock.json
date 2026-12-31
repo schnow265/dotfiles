@@ -6,9 +6,8 @@
     "mise-linux-arm64": "https://github.com/jdx/mise/releases/download/{tag}/mise-{tag}-linux-arm64.tar.gz",
     "mise-linux-x64": "https://github.com/jdx/mise/releases/download/{tag}/mise-{tag}-linux-x64.tar.gz",
     "mise-macos-arm64": "https://github.com/jdx/mise/releases/download/{tag}/mise-{tag}-macos-arm64.tar.gz",
-    "neovim": "github:neovim/neovim",
     "nixpkgs": "github:nixos/nixpkgs/nixpkgs-unstable",
-    "nvf": "github:notashelf/nvf",
+    "nvf-nix": "github:schnow265/nvf.nix",
     "qmd": "github:tobi/qmd",
     "scal": "github:schnow265/scaletto.nix",
     "topgrade": "github:topgrade-rs/topgrade"
@@ -127,71 +126,6 @@
     "tag": "v2026.12.22",
     "version": "2026.12.22"
   },
-  "neovim": {
-    "type": "github",
-    "owner": "neovim",
-    "repo": "neovim",
-    "rev": "1a0066bb3f20bb0622d675655ce1c31ae2e581c6",
-    "narHash": "sha256-KVYNWYUV9EU27RYNOJzdsGahMVzncLuoi4YEyfTfW3E=",
-    "lastModified": 1798690129,
-    "patched": {
-      "path": "/nix/store/x3ylwncl2bl194dc9yl1in3rayfv37q7-source",
-      "narHash": "sha256-eScGUgXibv3oFxct45CUTPfW5KEf2Hf0Lng4IiUu3vc=",
-      "lastModified": 1798690129,
-      "patches": [
-        {
-          "source": "https://github.com/neovim/neovim/pull/43353.patch",
-          "url": "https://github.com/neovim/neovim/pull/43353.patch",
-          "file": "patches/neovim/pr-43353.patch",
-          "sha256": "dfc1989e11b7335268cf67510de172cf85fbc753b0ddb9f9f13e7a1fc58f02c1",
-          "head": "b077df266b9ff6b13f59a5fff4dd18a225fcce46"
-        },
-        {
-          "source": "https://github.com/neovim/neovim/pull/43363.patch",
-          "url": "https://github.com/neovim/neovim/pull/43363.patch",
-          "file": "patches/neovim/pr-43363.patch",
-          "sha256": "a7b48eb7e3c847d77cba1ec887971d58fb4b42a30cc1473009e79a1c5d6b8d70",
-          "head": "ac5604f2c1dcffb54cc913cba61e059e5e6e552d"
-        },
-        {
-          "source": "https://github.com/neovim/neovim/pull/43406.patch",
-          "url": "https://github.com/neovim/neovim/pull/43406.patch",
-          "file": "patches/neovim/pr-43406.patch",
-          "sha256": "6ad2ff8e07ed47d003c82a31ad709c0744e86d2302df7e65266fcc7b747f1385",
-          "head": "a360d5a8f51640849b49e91ee7b50867e7069596"
-        },
-        {
-          "source": "https://github.com/neovim/neovim/pull/43435.patch",
-          "url": "https://github.com/neovim/neovim/pull/43435.patch",
-          "file": "patches/neovim/pr-43435.patch",
-          "sha256": "f3106d4a49764663c00ebfd1139d32417b55c428de6c6ee8685a631f4f8877ce",
-          "head": "0ba127d1aab342e9d903a2efcd067c698817c7f6"
-        },
-        {
-          "source": "https://github.com/neovim/neovim/pull/43439.patch",
-          "url": "https://github.com/neovim/neovim/pull/43439.patch",
-          "file": "patches/neovim/pr-43439.patch",
-          "sha256": "79be2e41db2ef5cf0eca3d6c7d39bbb17c3f3216df8ffc27c77ee78c12fe2ea8",
-          "head": "d6d40b9d04f3ac36256e09d0de642886cb7481f8"
-        },
-        {
-          "source": "https://github.com/neovim/neovim/pull/43492.patch",
-          "url": "https://github.com/neovim/neovim/pull/43492.patch",
-          "file": "patches/neovim/pr-43492.patch",
-          "sha256": "0180dfb79d0527374ddb4def1aeca5105fd130404168535dff1f749ebc4b73dd",
-          "head": "d3985ac82f7cb4d3c3cb2f5f3e414d354536bcca"
-        },
-        {
-          "source": "https://github.com/neovim/neovim/pull/43504.patch",
-          "url": "https://github.com/neovim/neovim/pull/43504.patch",
-          "file": "patches/neovim/pr-43504.patch",
-          "sha256": "54fa856731b9f8632204f8a89caa57184ffb4a7dcf9e5d0ce329b3e822c88536",
-          "head": "2c2b675fbb31a21b95d6527911880b61405590ff"
-        }
-      ],
-      "diff": "60d969b1ad7fa1a4674a6b09dc055668b0c5a319118e024e539a42a65e77a9d5"
-    }
-  },
   "nixpkgs": {
     "type": "github",
     "owner": "nixos",
@@ -201,13 +135,13 @@
     "lastModified": 1798613536,
     "public": true
   },
-  "nvf": {
+  "nvf-nix": {
     "type": "github",
-    "owner": "notashelf",
-    "repo": "nvf",
-    "rev": "9eaf345dcd2cea0cdc7d56112d145e84427e7ac6",
-    "narHash": "sha256-ymuXf17TIk0b+JUAj6qxiD42R4ledBO60tS54ZoxWz8=",
-    "lastModified": 1798392053,
+    "owner": "schnow265",
+    "repo": "nvf.nix",
+    "rev": "4d33debef74539acf4311998899a7f1be78248f1",
+    "narHash": "sha256-PdY5ZM5Pe4QI7VJsH6SMLyYWicWdGlUFiEAVTbPtXbk=",
+    "lastModified": 1798708905,
     "public": true
   },
   "qmd": {
