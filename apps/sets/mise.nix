@@ -18,6 +18,9 @@
         idiomatic_version_file_enable_tools = [ "python" ];
         python.uv_venv_auto = "create|source";
         minimum_release_age = "1d";
+        minimum_release_age_excludes = [
+          "nix:*"
+        ];
         aqua = {
           cosign = true;
           github_attestations = true;

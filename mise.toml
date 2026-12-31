@@ -1,0 +1,3 @@
+[tools]
+"nix:nil" = "latest"
+"nix:nixd" = "latest"
