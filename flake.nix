@@ -7,6 +7,8 @@
     }@args:
     let
       inputs = (import ./.tack) { overrides = args.tackOverrides or { }; };
+      inherit (inputs.nixpkgs) lib;
+
       mkHome =
         {
           system,
@@ -46,6 +48,14 @@
           }
           // extraSpecialArgs;
         };
+
+      supportedSystems = [
+        "x86_64-linux"
+        "aarch64-linux"
+        "aarch64-darwin"
+      ];
+
+      forEachSupportedSystem = f: lib.genAttrs supportedSystems (system: f { inherit system; });
     in
     {
       homeConfigurations = {
@@ -97,5 +107,23 @@
           };
         };
       };
+
+      # Tools for working on this repo: `nix develop`
+      devShells = forEachSupportedSystem (
+        { system }:
+        let
+          pkgs = inputs.nixpkgs.legacyPackages.${system};
+        in
+        {
+          default = pkgs.mkShellNoCC {
+            packages = [
+              (inputs.nvf-nix.lib.mkNeovim {
+                inherit system;
+                path = ./.nvim;
+              })
+            ];
+          };
+        }
+      );
     };
 }
