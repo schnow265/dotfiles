@@ -72,6 +72,10 @@ url = "gh:schnow265/scaletto.nix"
 group = "lib"
 signers = ["schnow265"]
 
+[inputs.nvf-nix]
+url = "gh:schnow265/nvf.nix"
+signers = ["schnow265"]
+
 [inputs.import-tree]
 url = "gh:denful/import-tree"
 group = "lib"
@@ -120,6 +124,3 @@ type   = "fixed"
 unpack = "tarball"
 tag    = "v{version}"
 group  = "mise"
-
-[inputs.nvf-nix]
-url = "gh:schnow265/nvf.nix"

@@ -34,13 +34,13 @@
     "type": "github",
     "owner": "ggml-org",
     "repo": "llama.cpp",
-    "rev": "12994e6f6b5456ad374b9f48846cbfe493cbae04",
-    "narHash": "sha256-hWz+nqskB+cMuIeFgR5xVmioxuHOGjTOxBmlaz3nCLE=",
-    "lastModified": 1798709247,
+    "rev": "6333c16d0b7fbcd6a7636f1762e7242f3824e351",
+    "narHash": "sha256-7cdWms9uK2rCJyP3/AWRdAFN8/7Y3Zpidetu9TdByRo=",
+    "lastModified": 1798711021,
     "patched": {
-      "path": "/nix/store/xzqxdydn17fzmqf0rnwppzp16p73sa8y-source",
-      "narHash": "sha256-Tdqp0MsmAG5raoWzTFI8nstddlI+20Vubxq3PcXAdPY=",
-      "lastModified": 1798709247,
+      "path": "/nix/store/04vki4hfrs5jwg6sd23bzybylkg175y0-source",
+      "narHash": "sha256-sHq7bblVmetCrtt4mpSkPV6ts9zn6V5Iue/BFmNiKHI=",
+      "lastModified": 1798711021,
       "patches": [
         {
           "source": "https://github.com/ggml-org/llama.cpp/pull/35657.patch",
@@ -142,7 +142,12 @@
     "rev": "444b7bb1573dc1c93a4112946d48a9d9501ec464",
     "narHash": "sha256-sxK1woCHFUh+TsBJftXnkqWGDoA4i6qmbtlkzLoHynA=",
     "lastModified": 1798711481,
-    "public": true
+    "public": true,
+    "signedBy": {
+      "signer": "schnow265",
+      "keys": "sha256-c4ab5bcaa838e51d166d7fd3010a4c82ad66f8a182da35872d06e63a228f2883",
+      "since": "444b7bb1573dc1c93a4112946d48a9d9501ec464"
+    }
   },
   "qmd": {
     "type": "github",
