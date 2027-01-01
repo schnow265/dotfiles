@@ -15,9 +15,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "92be9b8251824b857fdc27ace1b413b00a3a53d3",
-    "narHash": "sha256-UJsOFe6Ii5MK8bjpIAvvWugGlc5MQIulBgBoJhVvVmI=",
-    "lastModified": 1798625128,
+    "rev": "74d075d0d6b249101f52b7c9c2ad9f3967442931",
+    "narHash": "sha256-EBfOTNraBMMW7TN1BMB571D4r5aC3E7eRLOfl+CaSck=",
+    "lastModified": 1798734104,
     "public": true
   },
   "import-tree": {
@@ -57,18 +57,18 @@
     "type": "github",
     "owner": "nixos",
     "repo": "nixpkgs",
-    "rev": "c844c734907996d0ba3628f9b4815934b41e6248",
-    "narHash": "sha256-rI7bDbY2rfK1YowuoHYtnbwXe7WD2nwa+HBCUgoArbw=",
-    "lastModified": 1798613536,
+    "rev": "2996381a2e5e795cb45c4fa0d24255d4684a71f1",
+    "narHash": "sha256-xQAWkXG5n1Reh5VymMyQsbUHhemRqeKTVYo7jw7jr1o=",
+    "lastModified": 1798699736,
     "public": true
   },
   "nvf-nix": {
     "type": "github",
     "owner": "schnow265",
     "repo": "nvim.nix",
-    "rev": "5e37b17c8e76f3f8c52f14f90668eacf11bb90fe",
-    "narHash": "sha256-i1+0dvZ8kYu7gLadmEwatOC3YQZVxgg07jp2wJ0lusc=",
-    "lastModified": 1798723849,
+    "rev": "a68e05148546451aef44688874a7958ccf7db4f7",
+    "narHash": "sha256-j7dfMuvncCwZKdpXfHw2znSx2scEtdDg3u6tSo9KVZY=",
+    "lastModified": 1798792477,
     "public": true,
     "signedBy": {
       "signer": "schnow265",
