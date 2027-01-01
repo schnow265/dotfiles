@@ -16,9 +16,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "74d075d0d6b249101f52b7c9c2ad9f3967442931",
-    "narHash": "sha256-EBfOTNraBMMW7TN1BMB571D4r5aC3E7eRLOfl+CaSck=",
-    "lastModified": 1798734104,
+    "rev": "4b19d9a87173599cbc6fe1b58d6ca4515d93fdd5",
+    "narHash": "sha256-tpjTkpqqz2Ycv+to7TDnCtRO4O4UtjpN5cqQ5/bnE6k=",
+    "lastModified": 1798822959,
     "public": true
   },
   "import-tree": {
@@ -58,14 +58,59 @@
     "type": "github",
     "owner": "neovim",
     "repo": "neovim",
-    "rev": "3b6b2a30f4a087aed279db4ad0c74fa7a9656b2f",
-    "narHash": "sha256-PPctmVO5qHJQomEiZ/q/PSKAbe22kdBLYg84wEP8/Ck=",
-    "lastModified": 1798775193,
-    "archive": {
-      "hash": "sha256-a1o0IY9aN7OyhbgqZdzmKqbvAHITaLy7JuHlDgnn62I=",
-      "outHash": "sha256-MqCz1LSk/SqWOSbx34GHqtCbeCaCmnPqz7tzChftlTU="
-    },
-    "public": true
+    "rev": "86082beb831032463ea63aa9c41c4fa52d115a9b",
+    "narHash": "sha256-PE+yKY8tn9woyd+P6d8UkregBMQnj0VLWAmas8U29KE=",
+    "lastModified": 1798820024,
+    "patched": {
+      "path": "/nix/store/s239j9b119sfj599gmi97rjgfrq99995-source",
+      "narHash": "sha256-zQ6i+2zFMLiR0lQin+OAZ4LKRqc7PMvC1ouRvxGL/G0=",
+      "lastModified": 1798820024,
+      "patches": [
+        {
+          "source": "https://github.com/neovim/neovim/pull/43353.patch",
+          "url": "https://github.com/neovim/neovim/pull/43353.patch",
+          "file": "patches/neovim/pr-43353.patch",
+          "sha256": "dfc1989e11b7335268cf67510de172cf85fbc753b0ddb9f9f13e7a1fc58f02c1",
+          "head": "b077df266b9ff6b13f59a5fff4dd18a225fcce46"
+        },
+        {
+          "source": "https://github.com/neovim/neovim/pull/43363.patch",
+          "url": "https://github.com/neovim/neovim/pull/43363.patch",
+          "file": "patches/neovim/pr-43363.patch",
+          "sha256": "f3e8bbef292a5e61174a7bf1c9ca5a724ffb0b3b39944d992dcf06b7d0d17207",
+          "head": "999cdf3794b889303f29330517143083b6eb6345"
+        },
+        {
+          "source": "https://github.com/neovim/neovim/pull/43406.patch",
+          "url": "https://github.com/neovim/neovim/pull/43406.patch",
+          "file": "patches/neovim/pr-43406.patch",
+          "sha256": "6ad2ff8e07ed47d003c82a31ad709c0744e86d2302df7e65266fcc7b747f1385",
+          "head": "a360d5a8f51640849b49e91ee7b50867e7069596"
+        },
+        {
+          "source": "https://github.com/neovim/neovim/pull/43504.patch",
+          "url": "https://github.com/neovim/neovim/pull/43504.patch",
+          "file": "patches/neovim/pr-43504.patch",
+          "sha256": "54fa856731b9f8632204f8a89caa57184ffb4a7dcf9e5d0ce329b3e822c88536",
+          "head": "2c2b675fbb31a21b95d6527911880b61405590ff"
+        },
+        {
+          "source": "https://github.com/neovim/neovim/pull/43492.patch",
+          "url": "https://github.com/neovim/neovim/pull/43492.patch",
+          "file": "patches/neovim/pr-43492.patch",
+          "sha256": "0180dfb79d0527374ddb4def1aeca5105fd130404168535dff1f749ebc4b73dd",
+          "head": "d3985ac82f7cb4d3c3cb2f5f3e414d354536bcca"
+        },
+        {
+          "source": "https://github.com/neovim/neovim/pull/43439.patch",
+          "url": "https://github.com/neovim/neovim/pull/43439.patch",
+          "file": "patches/neovim/pr-43439.patch",
+          "sha256": "97914b639ed22d7549d27e6d50428d98254e52d3876878a69560c2d9b6750c46",
+          "head": "39d5441d12c2682d63d796a8203ad4fa110e86b5"
+        }
+      ],
+      "diff": "ed5e904695da0c2150cc80d60105231734a7a78923528947d1da4c6549df1676"
+    }
   },
   "nixpkgs": {
     "type": "github",
@@ -80,9 +125,9 @@
     "type": "github",
     "owner": "schnow265",
     "repo": "nvim.nix",
-    "rev": "ff72e06c10a9b3b91505c153fea8058aedff5054",
-    "narHash": "sha256-iw1If5XCFPPF5fShAna3Pase8XXiqlXQ6NaxMrUWNvs=",
-    "lastModified": 1798792812,
+    "rev": "b2ab9e7967446e734578bb042e8b5dd2ee38e6d5",
+    "narHash": "sha256-ORFP8lZeVAuFDWRk9A8wUyzE8yxV9RYLuVqOWlijOzg=",
+    "lastModified": 1798803865,
     "public": true,
     "signedBy": {
       "signer": "schnow265",
@@ -117,15 +162,15 @@
     "type": "github",
     "owner": "topgrade-rs",
     "repo": "topgrade",
-    "rev": "958cac2c175ffd364d4ab004a06bc0d73dfc46a2",
-    "narHash": "sha256-DQCLcCdtg5WnU4o8Ula/p+8TwbZZfDiY89zSvuzFWik=",
-    "lastModified": 1798721597,
+    "rev": "697774a48a3aa60fa31371abc157118093d8115b",
+    "narHash": "sha256-lb+nB6nnJWXh6KoJbZNi9ZCEaUOfd7aLQKXSxMRKHGM=",
+    "lastModified": 1798820469,
     "archive": {
-      "hash": "sha256-1iThFDF0NglTXj1wZThNu+92zembdlMi9C0gtMtcn2M=",
-      "outHash": "sha256-EDGTngDVmMn+IYpktG1el3Zwt11zAgAIKv6k0agT6uI="
+      "hash": "sha256-EQD3HujbYPMWPYp58+V70TqefUZH2O5Befx4eT1qluE=",
+      "outHash": "sha256-6F4jM7Of0f3WnI/EPqcNRbEeXf3wr/O7dAvinRPdtVI="
     },
     "public": true,
-    "tag": "v18.1.0",
-    "version": "18.1.0"
+    "tag": "v18.1.1",
+    "version": "18.1.1"
   }
 }
