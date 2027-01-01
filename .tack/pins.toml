@@ -75,6 +75,19 @@ signers = ["schnow265"]
 [inputs.nvf-nix]
 url = "gh:schnow265/nvim.nix"
 signers = ["schnow265"]
+follows = { neovim = "neovim" }
+
+[inputs.neovim]
+url = "gh:neovim/neovim"
+type = "fetch"
+patches = [
+    "https://github.com/neovim/neovim/pull/43353.patch",
+    "https://github.com/neovim/neovim/pull/43363.patch",
+    "https://github.com/neovim/neovim/pull/43406.patch",
+    "https://github.com/neovim/neovim/pull/43504.patch",
+    "https://github.com/neovim/neovim/pull/43492.patch",
+    "https://github.com/neovim/neovim/pull/43439.patch",
+]
 
 [inputs.import-tree]
 url = "gh:denful/import-tree"

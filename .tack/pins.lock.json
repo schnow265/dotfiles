@@ -5,6 +5,7 @@
     "mise-linux-arm64": "https://github.com/jdx/mise/releases/download/{tag}/mise-{tag}-linux-arm64.tar.gz",
     "mise-linux-x64": "https://github.com/jdx/mise/releases/download/{tag}/mise-{tag}-linux-x64.tar.gz",
     "mise-macos-arm64": "https://github.com/jdx/mise/releases/download/{tag}/mise-{tag}-macos-arm64.tar.gz",
+    "neovim": "github:neovim/neovim",
     "nixpkgs": "github:nixos/nixpkgs/nixpkgs-unstable",
     "nvf-nix": "github:schnow265/nvim.nix",
     "qmd": "github:tobi/qmd",
@@ -53,6 +54,19 @@
     "tag": "v2026.12.23",
     "version": "2026.12.23"
   },
+  "neovim": {
+    "type": "github",
+    "owner": "neovim",
+    "repo": "neovim",
+    "rev": "3b6b2a30f4a087aed279db4ad0c74fa7a9656b2f",
+    "narHash": "sha256-PPctmVO5qHJQomEiZ/q/PSKAbe22kdBLYg84wEP8/Ck=",
+    "lastModified": 1798775193,
+    "archive": {
+      "hash": "sha256-a1o0IY9aN7OyhbgqZdzmKqbvAHITaLy7JuHlDgnn62I=",
+      "outHash": "sha256-MqCz1LSk/SqWOSbx34GHqtCbeCaCmnPqz7tzChftlTU="
+    },
+    "public": true
+  },
   "nixpkgs": {
     "type": "github",
     "owner": "nixos",
@@ -66,9 +80,9 @@
     "type": "github",
     "owner": "schnow265",
     "repo": "nvim.nix",
-    "rev": "a68e05148546451aef44688874a7958ccf7db4f7",
-    "narHash": "sha256-j7dfMuvncCwZKdpXfHw2znSx2scEtdDg3u6tSo9KVZY=",
-    "lastModified": 1798792477,
+    "rev": "ff72e06c10a9b3b91505c153fea8058aedff5054",
+    "narHash": "sha256-iw1If5XCFPPF5fShAna3Pase8XXiqlXQ6NaxMrUWNvs=",
+    "lastModified": 1798792812,
     "public": true,
     "signedBy": {
       "signer": "schnow265",

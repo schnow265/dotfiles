@@ -6,7 +6,18 @@
       ...
     }@args:
     let
-      inputs = (import ./.tack) { overrides = args.tackOverrides or { }; };
+      tack = import ./.tack;
+      overrides = args.tackOverrides or { };
+      pins = tack { inherit overrides; };
+
+      # tack's `fetch` pins are bare store paths, but nvf-nix reads
+      # `neovim.shortRev` like on a `flake = false` flake input, so add it back
+      neovim = {
+        outPath = pins.neovim;
+        shortRev = builtins.substring 0 7 pins._meta.neovim.rev;
+      };
+
+      inputs = tack { overrides = { inherit neovim; } // overrides; };
       inherit (inputs.nixpkgs) lib;
 
       mkHome =
