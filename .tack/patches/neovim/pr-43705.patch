@@ -1,0 +1,89 @@
+diff --git a/src/nvim/event/defs.h b/src/nvim/event/defs.h
+index 769c037f2b850b..59b143f489776f 100644
+--- a/src/nvim/event/defs.h
++++ b/src/nvim/event/defs.h
+@@ -157,6 +157,7 @@ struct proc {
+   Loop *loop;
+   void *data;
+   int pid, status, refcount;
++  int waiters;  ///< Number of refs held by proc_wait().
+   uint8_t exit_signal;  // Signal used when killing (on Windows).
+   uint64_t stopped_time;  // proc_stop() timestamp
+   const char *cwd;
+diff --git a/src/nvim/event/proc.c b/src/nvim/event/proc.c
+index b80a26fa433e27..6a17c9c5164b71 100644
+--- a/src/nvim/event/proc.c
++++ b/src/nvim/event/proc.c
+@@ -131,14 +131,23 @@ int proc_spawn(Proc *proc, bool in, bool out, bool err)
+ void proc_teardown(Loop *loop) FUNC_ATTR_NONNULL_ALL
+ {
+   proc_is_tearing_down = true;
+-  for (size_t i = 0; i < kv_size(loop->children); i++) {
++  for (size_t i = kv_size(loop->children); i-- > 0;) {  // Backwards: decref() may remove `proc`.
+     Proc *proc = kv_A(loop->children, i);
++    if (proc->events) {
++      // Restore the parent queue, in case jobwait() replaced it.
++      multiqueue_move_events(loop->events, proc->events);
++      multiqueue_replace_parent(proc->events, loop->events);
++    }
+     if (proc->detach || proc->type == kProcTypePty) {
+       // Close handles to process without killing it.
+       CREATE_EVENT(loop->events, proc_close_handles, proc);
+     } else {
+       proc_stop(proc);
+     }
++    // Interrupted proc_wait() calls never return, so drop their refs. #43562
++    for (; proc->waiters > 0; proc->waiters--) {
++      decref(proc);
++    }
+   }
+ 
+   // Wait until all children exit and all close events are processed.
+@@ -182,6 +191,7 @@ int proc_wait(Proc *proc, int ms, MultiQueue *events)
+   // Increase refcount to stop the exit callback from being called (and possibly
+   // freed) before we have a chance to get the status.
+   proc->refcount++;
++  proc->waiters++;
+   LOOP_PROCESS_EVENTS_UNTIL(proc->loop, events, ms,
+                             // Until...
+                             got_int                   // interrupted by the user
+@@ -205,6 +215,7 @@ int proc_wait(Proc *proc, int ms, MultiQueue *events)
+     }
+   }
+ 
++  proc->waiters--;
+   if (proc->refcount == 1) {
+     // Job exited, free its resources.
+     decref(proc);
+diff --git a/test/functional/core/exit_spec.lua b/test/functional/core/exit_spec.lua
+index 6c1e3b5d5b2f8f..cb418974303e79 100644
+--- a/test/functional/core/exit_spec.lua
++++ b/test/functional/core/exit_spec.lua
+@@ -67,6 +67,27 @@ describe('exit:', function()
+     eq('', eval('v:exitreason'))
+   end)
+ 
++  it('exits if RPC channel closes during system(), jobwait() #43562', function()
++    local function test_exit(wait_cmd)
++      local status = n.exec_lua(function(nvim, prg, cmd)
++        vim.g.ready = nil
++        local job = vim.fn.jobstart({ nvim, '--clean', '--embed', '--headless' }, { rpc = true })
++        vim.rpcrequest(job, 'nvim_set_var', 'cmd', { prg, 'HOLD' })
++        cmd = 'call rpcnotify(1, "nvim_set_var", "ready", 1) | ' .. cmd
++        vim.rpcnotify(job, 'nvim_command', cmd)
++        assert(vim.wait(5000, function()
++          return vim.g.ready
++        end))
++        vim.fn.chanclose(job)
++        return vim.fn.jobwait({ job }, 5000)[1]
++      end, n.nvim_prog, n.testprg('shell-test'), wait_cmd)
++      eq(1, status)
++    end
++
++    test_exit('call system(g:cmd)')
++    test_exit('call jobwait([jobstart(g:cmd), jobstart(g:cmd)])')
++  end)
++
+   it('interrupts prompts after the UI detached', function()
+     local testlog = 'Xtest-exit-prompt.log'
+     local fname = 'Xtest-corrupt.shada'

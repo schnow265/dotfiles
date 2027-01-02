@@ -1,3 +1,98 @@
+diff --git a/runtime/doc/change.txt b/runtime/doc/change.txt
+--- a/runtime/doc/change.txt
++++ b/runtime/doc/change.txt
+@@ -783,6 +783,35 @@
+ 		:&
+ <	The last command will replace "blue" with "red".
+ 
++							*:s_@* *E5432*
++@{capture}	Must come after all other flags, but before [count]: Only
++		substitute in text with the |treesitter| highlight {capture},
++		including injected languages.  Like for highlight groups,
++		`@function` includes `@function.call`.  To exclude it, append
++		a dot: `@function.`
++		See |treesitter-highlight-groups| and |:Inspect|.  Examples: >vim
++			:%s/foo/bar/g@comment
++			" repeat with the same flags and capture
++			:&&
++			" repeat with the same flags, but in strings
++			:&&@string
++<
++!@{capture}	Like @{capture}, but only substitute outside of such text.
++
++		A match is skipped if it is not completely inside of a single
++		captured region or, for "!", if it overlaps with any.  Note:
++		- Consecutive line comments are often separate regions, then a
++		  match can't include more than one.
++		- This does not change what the pattern matches.  To replace
++		  each string in `f("a", "b")` use "[^"]*" and not ".*", because
++		  the latter matches `"a", "b"`, which is not a string.
++
++		It is an error if the buffer has no treesitter parser, or if
++		{capture} is unknown for all languages in the buffer, unless
++		the [e] flag is used.  Use {capture} without the language that
++		|:Inspect| shows: `@comment`, not `@comment.lua`.
++		"(" after the flags is reserved for future use.
++
+ Note that there is no flag to change the "magicness" of the pattern.  A
+ different command is used instead, or you can use |/\v| and friends.  The
+ reason is that the flags can only be found by skipping the pattern, and in
+diff --git a/runtime/doc/news.txt b/runtime/doc/news.txt
+--- a/runtime/doc/news.txt
++++ b/runtime/doc/news.txt
+@@ -158,6 +158,9 @@
+ • |Query:iter_matches()| supports specifying starting and ending columns.
+ • |matchit| can find words with `match.scm` queries, which are included for C,
+   Lua, Vimscript, and code blocks in help files. |treesitter-match|
++• |vim.treesitter.get_captures()| can be used without active highlighting.
++• |:substitute| can be restricted to treesitter captures, for example
++  `:%s/foo/bar/g@comment`. |:s_@|
+ 
+ TUI
+ 
+diff --git a/runtime/doc/treesitter.txt b/runtime/doc/treesitter.txt
+--- a/runtime/doc/treesitter.txt
++++ b/runtime/doc/treesitter.txt
+@@ -1066,7 +1066,7 @@
+     Return: ~
+         (`string`)
+ 
+-get_captures({buf}, {start}, {stop})           *vim.treesitter.get_captures()*
++get_captures({buf}, {start}, {stop}, {opts})   *vim.treesitter.get_captures()*
+     Returns highlight captures at a position, on a line, or overlapping a
+     range.
+ 
+@@ -1081,7 +1081,8 @@
+ 
+     Each result includes the full captured node range, adjusted by directives
+     such as `#offset!`, which may extend outside the requested range. Returns
+-    an empty list if treesitter highlighting is not active in {buf}.
++    an empty list if treesitter highlighting is not active in {buf}, unless
++    `force` is set.
+ 
+     Attributes: ~
+         Since: 0.13.0
+@@ -1091,6 +1092,9 @@
+       • {start}  (`integer|[integer,integer]`) Start row or `{row, col}`
+       • {stop}   (`integer|[integer,integer]?`) Stop row or `{row, col}`
+                  (excluded)
++      • {opts}   (`table?`) Optional keyword arguments:
++                 • force (boolean) Use the parser of {buf} if highlighting is
++                   not active. (default: false)
+ 
+     Return: ~
+         (`vim.treesitter.CaptureInfo[]`)
+diff --git a/runtime/doc/vim_diff.txt b/runtime/doc/vim_diff.txt
+--- a/runtime/doc/vim_diff.txt
++++ b/runtime/doc/vim_diff.txt
+@@ -330,6 +330,7 @@
+ - |:packupdate|
+ - |:restart|
+ - |:source| works with Lua
++- |:substitute| can be restricted to treesitter captures. |:s_@|
+ - |:trust|
+ - User commands can support |:command-preview| to show results as you type
+ - |:write| with "++p" flag creates parent directories.
 diff --git a/runtime/lua/vim/lsp/completion.lua b/runtime/lua/vim/lsp/completion.lua
 --- a/runtime/lua/vim/lsp/completion.lua
 +++ b/runtime/lua/vim/lsp/completion.lua
@@ -117,6 +212,213 @@ diff --git a/runtime/lua/vim/treesitter/_select.lua b/runtime/lua/vim/treesitter
    if M.TEST_SWITCH_PRIORITY then
      if Range.cmp_pos.ne(srow1, scol1, srow2, scol2) then
        return Range.cmp_pos.lt(srow1, scol1, srow2, scol2)
+diff --git a/runtime/lua/vim/treesitter.lua b/runtime/lua/vim/treesitter.lua
+--- a/runtime/lua/vim/treesitter.lua
++++ b/runtime/lua/vim/treesitter.lua
+@@ -306,6 +306,30 @@
+   return M.get_captures(buf, { row, col })
+ end
+ 
++--- Gets the parser used for highlighting, which can have another language than the filetype, or else
++--- the one for the filetype.
++---
++---@param buf integer
++---@return vim.treesitter.LanguageTree?
++local function get_highlights_parser(buf)
++  local highlighter = M.highlighter.active[buf]
++  if highlighter then
++    return highlighter.tree
++  end
++  return (M.get_parser(buf))
++end
++
++---@param buf integer
++---@param lang string
++---@return vim.treesitter.Query?
++local function get_highlights_query(buf, lang)
++  local highlighter = M.highlighter.active[buf]
++  if highlighter then
++    return highlighter:get_query(lang):query()
++  end
++  return M.query.get(lang, 'highlights')
++end
++
+ --- Returns highlight captures at a position, on a line, or overlapping a range.
+ ---
+ --- {start} and {stop} can be a row number or a `{row, col}` pair. All rows and
+@@ -319,14 +343,16 @@
+ ---
+ --- Each result includes the full captured node range, adjusted by directives such as
+ --- `#offset!`, which may extend outside the requested range. Returns an empty list if
+---- treesitter highlighting is not active in {buf}.
++--- treesitter highlighting is not active in {buf}, unless `force` is set.
+ ---
+ ---@since 15
+ ---@param buf integer Buffer number (0 for current buffer)
+ ---@param start integer|[integer,integer] Start row or `{row, col}`
+ ---@param stop? integer|[integer,integer] Stop row or `{row, col}` (excluded)
++---@param opts? table Optional keyword arguments:
++---   - force (boolean) Use the parser of {buf} if highlighting is not active. (default: false)
+ ---@return vim.treesitter.CaptureInfo[]
+-function M.get_captures(buf, start, stop)
++function M.get_captures(buf, start, stop, opts)
+   buf = vim._resolve_bufnr(buf)
+ 
+   --- @type integer, integer, integer, integer
+@@ -346,9 +372,9 @@
+     end_row, end_col = stop[1], stop[2]
+   end
+ 
+-  local buf_highlighter = M.highlighter.active[buf]
+-
+-  if not buf_highlighter or M._range.cmp_pos.ge(start_row, start_col, end_row, end_col) then
++  local force = opts and opts.force
++  local parser = (M.highlighter.active[buf] or force) and get_highlights_parser(buf)
++  if not parser or M._range.cmp_pos.ge(start_row, start_col, end_row, end_col) then
+     return {}
+   end
+ 
+@@ -356,8 +382,8 @@
+   local query_range = { start_row, start_col, end_row, end_col } --- @type Range4
+ 
+   -- Highlighting only parses visible ranges, so offscreen injections may be missing.
+-  buf_highlighter.tree:parse(query_range)
+-  buf_highlighter.tree:for_each_tree(function(tstree, tree)
++  parser:parse(query_range)
++  parser:for_each_tree(function(tstree, tree)
+     if not tstree then
+       return
+     end
+@@ -367,8 +393,7 @@
+       return
+     end
+ 
+-    local q = buf_highlighter:get_query(tree:lang())
+-    local query = q:query()
++    local query = get_highlights_query(buf, tree:lang())
+ 
+     -- Some injected languages may not have highlight queries.
+     if not query then
+@@ -375,7 +400,7 @@
+       return
+     end
+ 
+-    local iter = query:iter_captures(root, buf_highlighter.bufnr, start_row, end_row, {
++    local iter = query:iter_captures(root, buf, start_row, end_row, {
+       start_col = start_col,
+       end_col = end_col,
+     })
+@@ -407,6 +432,84 @@
+   return matches
+ end
+ 
++--- 'inccommand' restores the text and changedtick after each key, so caching makes previews cheap.
++local get_regions = vim.func._memoize('concat', function(buf, first, last, _changedtick, _source)
++  local size = api.nvim_buf_get_offset(buf, api.nvim_buf_line_count(buf))
++  local regions = vim.defaulttable() --- @type table<string, [integer, integer][]>
++  for _, c in ipairs(M.get_captures(buf, first, last, { force = true })) do
++    local range = M._range.add_bytes(buf, { c.row, c.col, c.end_row, c.end_col })
++    table.insert(regions[c.capture], { range[3] - size, range[6] - size })
++  end
++  return regions
++end)
++
++--- Checks if a highlights query of {ltree} or its children has a capture for which {matches} is true.
++---
++---@param buf integer
++---@param ltree vim.treesitter.LanguageTree
++---@param matches fun(capture: string): boolean
++---@return boolean
++local function has_capture(buf, ltree, matches)
++  local query = get_highlights_query(buf, ltree:lang())
++  return query and vim.iter(query.captures):any(matches)
++    or vim.iter(pairs(ltree:children())):any(function(_, child)
++      return has_capture(buf, child, matches)
++    end)
++end
++
++--- Gets the regions where |:substitute| can replace text for {scope}, see |:s_@|. Positions are byte
++--- offsets from the end of the buffer, see `sub_in_scope()`.
++---
++---@param scope string As typed: "@foo" includes "@foo.bar", "@foo." does not, "!@foo" is the inverse.
++---  "(" is reserved for nodes, see `sub_parse_flags()`.
++---@param first integer First row
++---@param last integer Last row (excluded)
++---@return integer[]|string # Start and end of each region (both ascending), or an error message.
++function M._sub_scope(scope, first, last)
++  local buf = api.nvim_get_current_buf()
++  local parser = get_highlights_parser(buf)
++  if not parser then
++    return 'no treesitter parser for this buffer'
++  end
++
++  local inverse, name = scope:match('^(!?)@(.*)$')
++  ---@param capture string
++  local function matches(capture)
++    return vim.startswith(capture .. '.', name .. '.') or capture .. '.' == name
++  end
++
++  local matching = {} --- @type [integer, integer][]
++  local source = tostring(M.highlighter.active[buf] or parser)
++  for capture, regions in pairs(get_regions(buf, first, last, vim.b.changedtick, source)) do
++    if matches(capture) then
++      vim.list_extend(matching, regions)
++    end
++  end
++  -- Don't treat this like a capture that does not occur, else "!@typo" substitutes everywhere.
++  if not matching[1] and not has_capture(buf, parser, matches) then
++    parser:parse(true) -- Maybe it is from an injected language outside of the range.
++    if not has_capture(buf, parser, matches) then
++      return 'unknown capture'
++    end
++  end
++  table.sort(matching, function(a, b)
++    return a[1] < b[1]
++  end)
++
++  local ret = {} --- @type integer[]
++  -- End of the regions so far, initially before the start of the buffer.
++  local pos = -api.nvim_buf_get_offset(buf, api.nvim_buf_line_count(buf)) - 1
++  for _, region in ipairs(matching) do
++    if inverse == '!' and region[1] >= pos then
++      vim.list_extend(ret, { pos, region[1] }) -- Text between the regions.
++    elseif inverse == '' and region[2] > pos then
++      vim.list_extend(ret, region) -- Skip regions inside of another one.
++    end
++    pos = math.max(pos, region[2])
++  end
++  return inverse == '!' and vim.list_extend(ret, { pos, 0 }) or ret
++end
++
+ --- Returns a list of highlight capture names under the cursor
+ ---
+ ---@param win integer|nil # |window-ID| or 0 for current window (default)
+diff --git a/src/nvim/api/ui.c b/src/nvim/api/ui.c
+--- a/src/nvim/api/ui.c
++++ b/src/nvim/api/ui.c
+@@ -83,7 +83,9 @@
+ static void remote_ui_destroy(RemoteUI *ui)
+   FUNC_ATTR_NONNULL_ALL
+ {
+-  xfree(ui->packer.startptr);
++  if (ui->packer.startptr) {
++    free_block(ui->packer.startptr);
++  }
+   XFREE_CLEAR(ui->term_name);
+   xfree(ui);
+ }
+@@ -981,10 +983,10 @@
+   }
+ 
+   WBuffer *buf = wstream_new_buffer(ui->packer.startptr, BUF_POS(ui), 1, free_block);
+-  rpc_write_raw(ui->channel_id, buf);
+ 
+   ui->packer.startptr = NULL;
+   ui->packer.ptr = NULL;
++  rpc_write_raw(ui->channel_id, buf);
+ 
+   // we have sent events to the client, but possibly not yet the final "flush" event.
+   ui->flushed_events = true;
 diff --git a/src/nvim/context.c b/src/nvim/context.c
 --- a/src/nvim/context.c
 +++ b/src/nvim/context.c
@@ -138,6 +440,291 @@ diff --git a/src/nvim/context.c b/src/nvim/context.c
      // May need to restore insert-mode for a prompt buffer.
      // Pairs with the leaving_window() in ctx_switch().
      entering_window(curwin);
+diff --git a/src/nvim/drawscreen.c b/src/nvim/drawscreen.c
+--- a/src/nvim/drawscreen.c
++++ b/src/nvim/drawscreen.c
+@@ -759,6 +759,7 @@
+   }
+ 
+   updating_screen = false;
++  ui_may_schedule_refresh();
+ 
+   if (need_maketitle) {
+     maketitle();
+diff --git a/src/nvim/event/defs.h b/src/nvim/event/defs.h
+--- a/src/nvim/event/defs.h
++++ b/src/nvim/event/defs.h
+@@ -157,6 +157,7 @@
+   Loop *loop;
+   void *data;
+   int pid, status, refcount;
++  int waiters;  ///< Number of refs held by proc_wait().
+   uint8_t exit_signal;  // Signal used when killing (on Windows).
+   uint64_t stopped_time;  // proc_stop() timestamp
+   const char *cwd;
+diff --git a/src/nvim/event/proc.c b/src/nvim/event/proc.c
+--- a/src/nvim/event/proc.c
++++ b/src/nvim/event/proc.c
+@@ -131,8 +131,13 @@
+ void proc_teardown(Loop *loop) FUNC_ATTR_NONNULL_ALL
+ {
+   proc_is_tearing_down = true;
+-  for (size_t i = 0; i < kv_size(loop->children); i++) {
++  for (size_t i = kv_size(loop->children); i-- > 0;) {  // Backwards: decref() may remove `proc`.
+     Proc *proc = kv_A(loop->children, i);
++    if (proc->events) {
++      // Restore the parent queue, in case jobwait() replaced it.
++      multiqueue_move_events(loop->events, proc->events);
++      multiqueue_replace_parent(proc->events, loop->events);
++    }
+     if (proc->detach || proc->type == kProcTypePty) {
+       // Close handles to process without killing it.
+       CREATE_EVENT(loop->events, proc_close_handles, proc);
+@@ -139,6 +144,10 @@
+     } else {
+       proc_stop(proc);
+     }
++    // Interrupted proc_wait() calls never return, so drop their refs. #43562
++    for (; proc->waiters > 0; proc->waiters--) {
++      decref(proc);
++    }
+   }
+ 
+   // Wait until all children exit and all close events are processed.
+@@ -182,6 +191,7 @@
+   // Increase refcount to stop the exit callback from being called (and possibly
+   // freed) before we have a chance to get the status.
+   proc->refcount++;
++  proc->waiters++;
+   LOOP_PROCESS_EVENTS_UNTIL(proc->loop, events, ms,
+                             // Until...
+                             got_int                   // interrupted by the user
+@@ -205,6 +215,7 @@
+     }
+   }
+ 
++  proc->waiters--;
+   if (proc->refcount == 1) {
+     // Job exited, free its resources.
+     decref(proc);
+diff --git a/src/nvim/ex_cmds.c b/src/nvim/ex_cmds.c
+--- a/src/nvim/ex_cmds.c
++++ b/src/nvim/ex_cmds.c
+@@ -119,6 +119,7 @@
+   bool do_list;         ///< list last line with subs
+   bool do_number;       ///< list last line with line nr
+   SubIgnoreType do_ic;  ///< ignore case flag
++  char scope[64];       ///< treesitter scope as typed (e.g. "!@comment"), or empty
+ } subflags_T;
+ 
+ /// Partial result of a substitution during :substitute.
+@@ -138,6 +139,8 @@
+ 
+ #include "ex_cmds.c.generated.h"
+ 
++static const char e_cannot_use_scope_str_str[]
++  = N_("E5432: Cannot use scope %s: %s");
+ static const char e_non_numeric_argument_to_z[]
+   = N_("E144: Non-numeric argument to :z");
+ 
+@@ -3410,6 +3413,7 @@
+       }
+       // put pattern in history
+       add_to_history(HIST_SEARCH, pat.data, pat.size, true, NUL);
++      old_subflags.scope[0] = NUL;  // ":&&" must not use the scope of an earlier command
+     }
+ 
+     return true;
+@@ -3474,6 +3478,7 @@
+     subflags->do_count = false;
+     subflags->do_number = false;
+     subflags->do_ic = kSubHonorOptions;
++    subflags->scope[0] = NUL;
+   }
+   while (*cmd) {
+     // Note that 'g' and 'c' are always inverted.
+@@ -3509,9 +3514,104 @@
+     subflags->do_ask = false;
+   }
+ 
++  // Scope: "@{capture}" or "!@{capture}".  Only vim.treesitter._sub_scope() knows what it means.
++  // "(" is deliberately not accepted: it is reserved for a "({node})" scope.
++  char *end = cmd + (*cmd == '!');
++  if (*end == '@') {
++    do {
++      end++;
++    } while (ASCII_ISALNUM(*end) || vim_strchr("_.-", (uint8_t)(*end)) != NULL);
++    size_t len = (size_t)(end - cmd);
++    if (end[-1] != '@' && len < sizeof(subflags->scope)) {
++      xmemcpyz(subflags->scope, cmd, len);
++      return end;
++    }
++  }
++
+   return cmd;
+ }
+ 
++/// Get the regions where "scope" allows matches.
++///
++/// @param[out] regions  Start and end of each region, both ascending, see sub_in_scope().
++///
++/// @return false if the scope can't be used, after giving an error message if "emsg_on" is set.
++static bool sub_get_scope(const char *scope, linenr_T line1, linenr_T line2, bool emsg_on,
++                          Array *regions)
++  FUNC_ATTR_NONNULL_ALL
++{
++  MAXSIZE_TEMP_ARRAY(args, 3);
++  ADD_C(args, CSTR_AS_OBJ(scope));
++  ADD_C(args, INTEGER_OBJ(line1 - 1));
++  ADD_C(args, INTEGER_OBJ(line2));
++
++  Error err = ERROR_INIT;
++  textlock++;  // Parser callbacks must not change the text.
++  Object res = NLUA_EXEC_STATIC("return vim.treesitter._sub_scope(...)", args, kRetObject, NULL,
++                                &err);
++  textlock--;
++  if (res.type == kObjectTypeArray) {
++    *regions = res.data.array;
++    return true;
++  }
++
++  if (emsg_on) {
++    semsg(_(e_cannot_use_scope_str_str), scope,
++          ERROR_SET(&err) ? err.msg : res.data.string.data);
++  }
++  api_free_object(res);
++  api_clear_error(&err);
++  return false;
++}
++
++/// Check if a match in line "lnum" is completely inside of one of the "regions".  These are byte
++/// offsets from the end of the buffer: the text before the match may have changed, but not the text
++/// after it.
++static bool sub_in_scope(const Array *regions, const regmmatch_T *regmatch, linenr_T lnum)
++  FUNC_ATTR_NONNULL_ALL
++{
++  lpos_T start = regmatch->startpos[0];
++  lpos_T end = regmatch->endpos[0];
++  int size = ml_find_line_or_offset(curbuf, curbuf->b_ml.ml_line_count + 1, NULL, true);
++  int start_off = ml_find_line_or_offset(curbuf, lnum + start.lnum, NULL, true) + start.col - size;
++  int end_off = ml_find_line_or_offset(curbuf, lnum + end.lnum, NULL, true) + end.col - size;
++
++  // Find the first region that does not end before the match.
++  size_t low = 0;
++  size_t high = regions->size / 2;
++  while (low < high) {
++    size_t mid = (low + high) / 2;
++    if (regions->items[2 * mid + 1].data.integer < end_off) {
++      low = mid + 1;
++    } else {
++      high = mid;
++    }
++  }
++  return low < regions->size / 2 && regions->items[2 * low].data.integer <= start_off;
++}
++
++/// Like vim_regexec_multi() for the current buffer, but skip matches that are not in "scope", unless
++/// it is NULL.
++static inline int sub_regexec(regmmatch_T *regmatch, const Array *scope, linenr_T lnum, colnr_T col,
++                              proftime_T *tm, int *timed_out)
++  FUNC_ATTR_NONNULL_ARG(1, 5, 6) FUNC_ATTR_ALWAYS_INLINE
++{
++  int nmatch;
++  while ((nmatch = vim_regexec_multi(regmatch, curwin, curbuf, lnum, col, tm, timed_out)) > 0
++         && scope != NULL && !sub_in_scope(scope, regmatch, lnum)) {
++    // Try again one character further.  Like in searchit(), use rmm_matchcol, which is the actual
++    // start of the match, ignoring "\zs".
++    line_breakcheck();
++    col = regmatch->rmm_matchcol;
++    const char *line = ml_get(lnum);
++    if (line[col] == NUL || got_int) {
++      return 0;
++    }
++    col += utfc_ptr2len(line + col);
++  }
++  return nmatch;
++}
++
+ /// Skip over the "sub" part in :s/pat/sub/ where "delimiter" is the separating
+ /// character.
+ static char *skip_substitute(char *start, int delimiter)
+@@ -3544,7 +3644,7 @@
+ /// Perform a substitution from line eap->line1 to line eap->line2 using the
+ /// command pointed to by eap->arg which should be of the form:
+ ///
+-/// /pattern/substitution/{flags}
++/// /pattern/substitution/{flags}[!][@capture]
+ ///
+ /// The usual escapes are supported as described in the regexp docs.
+ ///
+@@ -3748,6 +3848,26 @@
+     regmatch.rmm_ic = false;
+   }
+ 
++  Array regions = ARRAY_DICT_INIT;
++  const Array *scope = NULL;
++  if (subflags.scope[0] != NUL) {
++    // A match can end, or start after "\zs", below the last line.
++    bool below = re_multiline(regmatch.regprog)
++                 && (subflags.scope[0] == '!' || strstr(get_search_pat(), "\\zs") != NULL);
++    if (!sub_get_scope(subflags.scope, eap->line1,
++                       below ? curbuf->b_ml.ml_line_count : eap->line2, subflags.do_error,
++                       &regions)) {
++      vim_regfree(regmatch.regprog);
++      xfree(sub);
++      return 0;
++    }
++    scope = &regions;
++    if (cmdpreview_ns > 0) {
++      // Getting the scope can be slow, but it is cached: don't disable 'inccommand' because of it.
++      tm = profile_setlimit(p_rdt);
++    }
++  }
++
+   sub_firstline = NULL_STRING;
+ 
+   assert(sub != NULL);
+@@ -3780,8 +3900,7 @@
+        && (cmdpreview_ns <= 0 || preview_lines.lines_needed <= (linenr_T)p_cwh
+            || lnum <= curwin->w_botline);
+        lnum++) {
+-    int nmatch = vim_regexec_multi(&regmatch, curwin, curbuf, lnum,
+-                                   0, &tm, &timed_out);
++    int nmatch = sub_regexec(&regmatch, scope, lnum, 0, &tm, &timed_out);
+     if (nmatch) {
+       colnr_T copycol;
+       colnr_T matchcol;
+@@ -4334,9 +4453,8 @@
+         // need to replace the line first (using \zs after \n).
+         if (lastone
+             || nmatch_tl > 0
+-            || (nmatch = vim_regexec_multi(&regmatch, curwin,
+-                                           curbuf, sub_firstlnum,
+-                                           matchcol, &tm, &timed_out)) == 0
++            || (nmatch = sub_regexec(&regmatch, scope, sub_firstlnum,
++                                     matchcol, &tm, &timed_out)) == 0
+             || regmatch.startpos[0].lnum > 0) {
+           if (new_start.data != NULL) {
+             // Copy the rest of the line, that didn't match.
+@@ -4410,8 +4528,8 @@
+             copycol = 0;
+           }
+           if (nmatch == -1 && !lastone) {
+-            nmatch = vim_regexec_multi(&regmatch, curwin, curbuf,
+-                                       sub_firstlnum, matchcol, &tm, &timed_out);
++            nmatch = sub_regexec(&regmatch, scope, sub_firstlnum,
++                                 matchcol, &tm, &timed_out);
+           }
+ 
+           // 5. break if there isn't another match in this line
+@@ -4542,6 +4660,7 @@
+ 
+   vim_regfree(regmatch.regprog);
+   xfree(sub);
++  api_free_array(regions);
+ 
+   int retv = 0;
+ 
 diff --git a/src/nvim/terminal.c b/src/nvim/terminal.c
 --- a/src/nvim/terminal.c
 +++ b/src/nvim/terminal.c
@@ -176,6 +763,65 @@ diff --git a/src/nvim/terminal.c b/src/nvim/terminal.c
    case K_IGNORE:
    case K_NOP:
      // Do not interrupt a Ctrl-\ sequence or close a finished terminal.
+diff --git a/src/nvim/ui.c b/src/nvim/ui.c
+--- a/src/nvim/ui.c
++++ b/src/nvim/ui.c
+@@ -73,6 +73,7 @@
+ static bool has_mouse = false;
+ static int pending_has_mouse = -1;
+ static bool pending_default_colors = false;
++static bool pending_ui_refresh = false;
+ static char *ui_cwd = NULL;  ///< CWD last sent to UIs ("chdir" event).
+ 
+ #ifdef NVIM_LOG_DEBUG
+@@ -244,6 +245,8 @@
+     return;
+   }
+ 
++  pending_ui_refresh = false;
++
+   ui_default_colors_set();
+   // Before screen_resize(), so that its flush includes these.
+   ui_mode_info_set();
+@@ -293,9 +296,26 @@
+ 
+ void ui_schedule_refresh(void)
+ {
++  if (exiting) {
++    // During teardown/exit the loop was already destroyed, cannot schedule.
++    // https://github.com/neovim/neovim/pull/5119#issuecomment-258667046
++    return;
++  }
++  if (updating_screen) {
++    pending_ui_refresh = true;
++    return;
++  }
++  pending_ui_refresh = false;
+   multiqueue_put(resize_events, ui_refresh_event, NULL);
+ }
+ 
++void ui_may_schedule_refresh(void)
++{
++  if (pending_ui_refresh) {
++    ui_schedule_refresh();
++  }
++}
++
+ void ui_default_colors_set(void)
+ {
+   // Throttle setting of default colors at startup, so it only happens once
+@@ -447,10 +467,7 @@
+     shift_index++;
+   }
+ 
+-  if (--ui_count
+-      // During teardown/exit the loop was already destroyed, cannot schedule.
+-      // https://github.com/neovim/neovim/pull/5119#issuecomment-258667046
+-      && !exiting) {
++  if (--ui_count) {
+     ui_schedule_refresh();
+   }
+ 
 diff --git a/test/functional/api/window_spec.lua b/test/functional/api/window_spec.lua
 --- a/test/functional/api/window_spec.lua
 +++ b/test/functional/api/window_spec.lua
@@ -267,6 +913,37 @@ diff --git a/test/functional/api/window_spec.lua b/test/functional/api/window_sp
      it('supports multiple returns', function()
        local cur = api.nvim_get_current_win()
        local other = api.nvim_open_win(api.nvim_create_buf(false, true), false, { split = 'left' })
+diff --git a/test/functional/core/exit_spec.lua b/test/functional/core/exit_spec.lua
+--- a/test/functional/core/exit_spec.lua
++++ b/test/functional/core/exit_spec.lua
+@@ -67,6 +67,27 @@
+     eq('', eval('v:exitreason'))
+   end)
+ 
++  it('exits if RPC channel closes during system(), jobwait() #43562', function()
++    local function test_exit(wait_cmd)
++      local status = n.exec_lua(function(nvim, prg, cmd)
++        vim.g.ready = nil
++        local job = vim.fn.jobstart({ nvim, '--clean', '--embed', '--headless' }, { rpc = true })
++        vim.rpcrequest(job, 'nvim_set_var', 'cmd', { prg, 'HOLD' })
++        cmd = 'call rpcnotify(1, "nvim_set_var", "ready", 1) | ' .. cmd
++        vim.rpcnotify(job, 'nvim_command', cmd)
++        assert(vim.wait(5000, function()
++          return vim.g.ready
++        end))
++        vim.fn.chanclose(job)
++        return vim.fn.jobwait({ job }, 5000)[1]
++      end, n.nvim_prog, n.testprg('shell-test'), wait_cmd)
++      eq(1, status)
++    end
++
++    test_exit('call system(g:cmd)')
++    test_exit('call jobwait([jobstart(g:cmd), jobstart(g:cmd)])')
++  end)
++
+   it('interrupts prompts after the UI detached', function()
+     local testlog = 'Xtest-exit-prompt.log'
+     local fname = 'Xtest-corrupt.shada'
 diff --git a/test/functional/fixtures/fake-ssh.lua b/test/functional/fixtures/fake-ssh.lua
 --- a/test/functional/fixtures/fake-ssh.lua
 +++ b/test/functional/fixtures/fake-ssh.lua
@@ -438,6 +1115,42 @@ diff --git a/test/functional/lua/ssh_spec.lua b/test/functional/lua/ssh_spec.lua
    it('remote script runs acceptable `nvim` from $PATH, else installs the release', function()
      skip(is_os('win'), 'remote-ssh is POSIX-only')
      local home = vim.fs.abspath(t.tmpname(false))
+diff --git a/test/functional/lua/ui_event_spec.lua b/test/functional/lua/ui_event_spec.lua
+--- a/test/functional/lua/ui_event_spec.lua
++++ b/test/functional/lua/ui_event_spec.lua
+@@ -435,6 +435,32 @@
+     n.command('set showcmd | !echo "foo"')
+     n.assert_alive()
+   end)
++
++  it('does not hang when ui_refresh() is triggered during statusline vim.wait() #31252', function()
++    exec_lua(function()
++      local attached = false
++      function _G.stl_wait()
++        if not attached then
++          attached = true
++          vim.schedule(function()
++            vim.ui_attach(_G.ns, { ext_messages = true }, _G.on_event)
++          end)
++          vim.wait(500, function()
++            return vim.o.cmdheight == 0
++          end, 10)
++        end
++        return 'ok'
++      end
++      vim.o.laststatus = 2
++      vim.o.statusline = '%{%v:lua.stl_wait()%}'
++    end)
++    screen:expect([[
++      ^                                        |
++      {1:~                                       }|*3
++      {3:ok                                      }|
++    ]])
++    eq(0, n.api.nvim_get_option_value('cmdheight', {}))
++  end)
+ end)
+ 
+ describe('vim.ui_attach', function()
 diff --git a/test/functional/plugin/lsp/completion_spec.lua b/test/functional/plugin/lsp/completion_spec.lua
 --- a/test/functional/plugin/lsp/completion_spec.lua
 +++ b/test/functional/plugin/lsp/completion_spec.lua
@@ -570,3 +1283,212 @@ diff --git a/test/functional/terminal/buffer_spec.lua b/test/functional/terminal
    it('reports color scheme queries', function()
      local function assert_color_scheme(background, response)
        command('enew!')
+diff --git a/test/functional/treesitter/highlight_spec.lua b/test/functional/treesitter/highlight_spec.lua
+--- a/test/functional/treesitter/highlight_spec.lua
++++ b/test/functional/treesitter/highlight_spec.lua
+@@ -2080,6 +2080,19 @@
+     }, captures(0, { 1, 7 }))
+   end)
+ 
++  it('uses the parser with "force" if highlighting is not active', function()
++    command('set filetype=lua | lua vim.treesitter.stop()')
++    eq({}, captures(0, 1))
++    eq(
++      { 'variable', 'number' },
++      exec_lua(function()
++        return vim.tbl_map(function(c)
++          return c.capture
++        end, vim.treesitter.get_captures(0, 0, 1, { force = true }))
++      end)
++    )
++  end)
++
+   it('applies range directives', function()
+     exec_lua(function()
+       vim.treesitter.stop()
+diff --git a/test/functional/treesitter/substitute_spec.lua b/test/functional/treesitter/substitute_spec.lua
+new file mode 100644
+--- /dev/null
++++ b/test/functional/treesitter/substitute_spec.lua
+@@ -0,0 +1,181 @@
++local t = require('test.testutil')
++local n = require('test.functional.testnvim')()
++local Screen = require('test.functional.ui.screen')
++
++local describe, it, before_each = t.describe, t.it, t.before_each
++local api = n.api
++local command = n.command
++local eq = t.eq
++local exec_lua = n.exec_lua
++local feed = n.feed
++local pcall_err = t.pcall_err
++
++describe(':substitute with a treesitter scope', function()
++  before_each(function()
++    n.clear()
++    command('set filetype=c')
++  end)
++
++  --- Runs `cmd` on `lines`.
++  local function check(cmd, lines, expected)
++    api.nvim_buf_set_lines(0, 0, -1, true, lines)
++    command(cmd)
++    eq(expected, api.nvim_buf_get_lines(0, 0, -1, true), cmd)
++  end
++
++  local code = { 'foo; // foo foo', '/* foo', 'foo */ foo; foo;' }
++
++  it('replaces matches inside or outside of a capture', function()
++    check('%s/foo/X/g@comment', code, { 'foo; // X X', '/* X', 'X */ foo; foo;' })
++    check('%s/foo/X/g!@comment', code, { 'X; // foo foo', '/* foo', 'foo */ X; X;' })
++    -- Partially inside.
++    check('%s/; .*foo/X/e@comment', code, code)
++    check('%s/; .*foo/X/!@comment', code, { code[1], code[2], 'foo */ fooX;' })
++  end)
++
++  it('works with other flags, count, "|" and comments', function()
++    check('1s/FOO/X/gi@comment 2 | 3s/foo/Y/!@comment " foo', code, {
++      'foo; // X X',
++      '/* X',
++      'foo */ Y; foo;',
++    })
++    -- :&& keeps the flags and the scope.
++    check(
++      '1s/foo/X/g@comment | 2&& | 3&&!@comment',
++      code,
++      { 'foo; // X X', '/* X', 'foo */ X; X;' }
++    )
++    check('1s/foo/X/g@comment | 3&g', code, { 'foo; // X X', '/* foo', 'X */ X; X;' })
++    -- Also after a recursive :substitute.
++    check([[1s/foo/\=execute('2s#foo##gn!@string')[1:0]/g@comment | 3&&]], code, {
++      'foo; //  ',
++      '/* foo',
++      ' */ foo; foo;',
++    })
++  end)
++
++  it('works with :g', function()
++    check(
++      [[g/foo/s//X\rX/@comment]],
++      code,
++      { 'foo; // X', 'X foo', '/* X', 'X', 'X', 'X */ foo; foo;' }
++    )
++  end)
++
++  it('is not used by :&& after joining lines with :s/\\n//', function()
++    check('1s/foo/X/@comment', { '// foo', 'a;', 'b;', 'c;' }, { '// X', 'a;', 'b;', 'c;' })
++    command([[2s/\n//]])
++    command('2&&')
++    eq({ '// X', 'a;b;c;' }, api.nvim_buf_get_lines(0, 0, -1, true))
++  end)
++
++  it('works with multi-line, empty and "\\zs" matches', function()
++    check([[%s/a\n\=/X\rYYYYYY/g@comment]], { '/* a', 'b */ a /* a a */' }, {
++      '/* X',
++      'YYYYYYb */ a /* X',
++      'YYYYYY X',
++      'YYYYYY */',
++    })
++    check('%s/$/./@comment', { 'a; // a', 'a;' }, { 'a; // a.', 'a;' })
++    check([[s/\(^.*\)\=\zsfoo/X/!@comment]], { 'a = foo; // foo' }, { 'a = X; // foo' })
++    -- The match ends or starts below the range.
++    check([[1s/;\n\//X/e!@comment]], { 'a;', '// a' }, { 'a;', '// a' })
++    check([[1s/\n\zs\/\/ a/X/@comment]], { 'a;', '// a' }, { 'a;', 'X' })
++  end)
++
++  it('matches capture names like highlight groups', function()
++    local lines = { 'void f(void) { f(); } void f(void);' }
++    check('s/f/X/g@function', lines, { 'void X(void) { X(); } void X(void);' })
++    check('s/f/X/g@function.', lines, { 'void X(void) { f(); } void X(void);' })
++  end)
++
++  it('works with nested captures and injected languages', function()
++    check('s/foo/X/g@string', { [[foo("\n foo");]] }, { [[foo("\n X");]] })
++    check('s/foo/X/g!@string', { [[foo("\n foo");]] }, { [[X("\n foo");]] })
++    command('set filetype=markdown')
++    local lines = { 'foo', '```lua', 'foo() -- foo', '```' }
++    check('%s/foo/X/g@comment', lines, { 'foo', '```lua', 'foo() -- X', '```' })
++  end)
++
++  it('uses the active highlighter', function()
++    command('set filetype=text')
++    eq(
++      'Vim(substitute):E5432: Cannot use scope @comment: no treesitter parser for this buffer',
++      pcall_err(command, 's/foo/X/@comment')
++    )
++    check('s/foo/X/e@comment', code, code)
++
++    exec_lua([[vim.treesitter.start(0, 'c')]])
++    check('s/foo/X/ge@my_cap-1', code, code)
++    exec_lua(function()
++      vim.treesitter.stop()
++      vim.treesitter.query.set('c', 'highlights', '(identifier) @my_cap-1')
++      vim.treesitter.start(0, 'c')
++    end)
++    command('s/foo/X/g@my_cap-1')
++    eq('X; // foo foo', api.nvim_get_current_line())
++  end)
++
++  it('gives an error for an unknown capture', function()
++    api.nvim_buf_set_lines(0, 0, -1, true, code)
++    eq(
++      'Vim(substitute):E5432: Cannot use scope !@comment.c: unknown capture',
++      pcall_err(command, '%s/foo/X/g!@comment.c')
++    )
++    check('%s/foo/X/ge!@comment.c', code, code)
++    -- Not if it is known, but does not occur.
++    check('s/foo/X/!@comment', { 'foo;' }, { 'X;' })
++    -- Not if it is from an injected language outside of the range.
++    command('set filetype=lua')
++    local lines = vim.split('foo = 1' .. ('\n'):rep(9) .. 'vim.cmd([[set ts=8]])', '\n')
++    api.nvim_buf_set_lines(0, 0, -1, true, lines)
++    command('1s/foo/X/!@keyword.exception')
++    eq('X = 1', api.nvim_get_current_line())
++  end)
++
++  it('gives an error for an invalid scope', function()
++    -- "(" is reserved for nodes, see sub_parse_flags().
++    for _, scope in ipairs({ '@', '@' .. ('a'):rep(99), '(comment)', '!(comment)' }) do
++      eq(
++        'Vim(substitute):E488: Trailing characters: ' .. scope,
++        pcall_err(command, 's/foo/X/g' .. scope)
++      )
++    end
++  end)
++
++  it("works with 'inccommand'", function()
++    local screen = Screen.new(25, 3)
++    command('set inccommand=nosplit')
++    api.nvim_buf_set_lines(0, 0, -1, true, { 'foo; // foo' })
++    feed(':s/foo/X/g@comment')
++    screen:expect([[
++      foo; // {10:X}                |
++      {1:~                        }|
++      :s/foo/X/g@comment^       |
++    ]])
++    feed(('<Left>'):rep(#'/g@comment') .. 'Y')
++    screen:expect([[
++      foo; // {10:XY}               |
++      {1:~                        }|
++      :s/foo/XY^/g@comment      |
++    ]])
++    feed('<CR>')
++    eq('foo; // XY', api.nvim_get_current_line())
++  end)
++
++  it("does not disable 'inccommand' if getting the scope is slow", function()
++    Screen.new(25, 3)
++    command('set inccommand=nosplit redrawtime=200')
++    exec_lua(function()
++      local sub_scope = vim.treesitter._sub_scope
++      vim.treesitter._sub_scope = function(...)
++        vim.uv.sleep(300)
++        return sub_scope(...)
++      end
++    end)
++    api.nvim_buf_set_lines(0, 0, -1, true, { 'foo; // foo' })
++    feed(':s/foo/X/g@comment')
++    n.poke_eventloop()
++    eq('nosplit', api.nvim_get_option_value('inccommand', {}))
++  end)
++end)

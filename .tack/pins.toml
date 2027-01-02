@@ -97,7 +97,9 @@ patches = [
     "https://github.com/neovim/neovim/pull/43406.patch",
     "https://github.com/neovim/neovim/pull/43504.patch",
     "https://github.com/neovim/neovim/pull/43492.patch",
-    #"https://github.com/neovim/neovim/pull/43439.patch",
+    "https://github.com/neovim/neovim/pull/43439.patch",
+    "https://github.com/neovim/neovim/pull/43705.patch",
+    "https://github.com/neovim/neovim/pull/43707.patch",
 ]
 
 [inputs.import-tree]

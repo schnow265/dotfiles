@@ -62,8 +62,8 @@
     "narHash": "sha256-Op1300QwU8+c+byTsTDHiGUApxYjXBFbrckg0QVdEWA=",
     "lastModified": 1798856883,
     "patched": {
-      "path": "/nix/store/asn6ksm5fjbpc1sihkxklwp3s2lzsqkr-source",
-      "narHash": "sha256-JhknA1Ed+Fa+yRe+Xcp+Ohufjp62tGFQVWY+Ub1YieI=",
+      "path": "/nix/store/9wagxiinrc3qz341fyf3xd274aa8djy9-source",
+      "narHash": "sha256-h8u3uIF2kEGL6vVcgpr/GxBcBN65bWaZ7a6/7pG6ZXY=",
       "lastModified": 1798856883,
       "patches": [
         {
@@ -100,9 +100,30 @@
           "file": "patches/neovim/pr-43492.patch",
           "sha256": "0180dfb79d0527374ddb4def1aeca5105fd130404168535dff1f749ebc4b73dd",
           "head": "d3985ac82f7cb4d3c3cb2f5f3e414d354536bcca"
+        },
+        {
+          "source": "https://github.com/neovim/neovim/pull/43439.patch",
+          "url": "https://github.com/neovim/neovim/pull/43439.patch",
+          "file": "patches/neovim/pr-43439.patch",
+          "sha256": "bd6cb70adf6f2946d5696497d971b3cdfbda0bdc70157da18261809de6bda9dc",
+          "head": "3202e35ab1fac99322cd043a4ea7edc6c04a36b4"
+        },
+        {
+          "source": "https://github.com/neovim/neovim/pull/43705.patch",
+          "url": "https://github.com/neovim/neovim/pull/43705.patch",
+          "file": "patches/neovim/pr-43705.patch",
+          "sha256": "904d910645a8432f8b7ab09afbb5dff448878b7a242018985738706c6416515d",
+          "head": "7fdc6889074adc4f603e103ab7264d3ac770dbd6"
+        },
+        {
+          "source": "https://github.com/neovim/neovim/pull/43707.patch",
+          "url": "https://github.com/neovim/neovim/pull/43707.patch",
+          "file": "patches/neovim/pr-43707.patch",
+          "sha256": "850bce9440e2010cef13a5de2afcca00ca79c80e950fd6b0bd04ceb7784b5492",
+          "head": "c5b13ba8b2db47b35089eab285283219370a0b61"
         }
       ],
-      "diff": "178b429476e63eefd6a87b62a25cffc3e4ddec8b36af5ea858569bb18992235a"
+      "diff": "ed72efe5d4570b4c21ba57ca6c532ecd063b141cb0a1d7cebe7b6ef869d05a0e"
     }
   },
   "nixpkgs": {
