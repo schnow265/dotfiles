@@ -25,6 +25,10 @@ import-tree = "import-tree"
 [signers]
 schnow265 = [
     "keys/pgp/schnow265.asc",
+
+    "keys/ssh/schnow265/mac.pub",
+    "keys/ssh/schnow265/main.pub",
+    "keys/ssh/schnow265/snowbox.pub",
 ]
 # alice = "ssh-ed25519 AAAA..."
 
