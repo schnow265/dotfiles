@@ -16,9 +16,9 @@
     "type": "github",
     "owner": "nix-community",
     "repo": "home-manager",
-    "rev": "4b19d9a87173599cbc6fe1b58d6ca4515d93fdd5",
-    "narHash": "sha256-tpjTkpqqz2Ycv+to7TDnCtRO4O4UtjpN5cqQ5/bnE6k=",
-    "lastModified": 1798822959,
+    "rev": "ac63180fc2341417bb311f18ef021fe1ec2dcb9c",
+    "narHash": "sha256-YA3nXMeAvFSJS+EE3YsEqKlcpqaScnBhdDHcjNKgaKI=",
+    "lastModified": 1798866172,
     "public": true
   },
   "import-tree": {
@@ -32,39 +32,39 @@
   },
   "mise-linux-arm64": {
     "type": "fixed",
-    "url": "https://github.com/jdx/mise/releases/download/v2026.12.23/mise-v2026.12.23-linux-arm64.tar.gz",
-    "sha256": "sha256-x7MguwqHzCH9KXK4dKV65MYphE6ynzB+AkDjFQ89kMI=",
+    "url": "https://github.com/jdx/mise/releases/download/v2027.1.0/mise-v2027.1.0-linux-arm64.tar.gz",
+    "sha256": "sha256-Ts4xWPWtNB6GDVpkjT52B8+iB9QtcG7D7iZE/rCQQPg=",
     "unpack": "tarball",
-    "tag": "v2026.12.23",
-    "version": "2026.12.23"
+    "tag": "v2027.1.0",
+    "version": "2027.1.0"
   },
   "mise-linux-x64": {
     "type": "fixed",
-    "url": "https://github.com/jdx/mise/releases/download/v2026.12.23/mise-v2026.12.23-linux-x64.tar.gz",
-    "sha256": "sha256-zxAQcycDke/t7ybUBFsrW2p/A5ct4RugrmLxCjHkJEs=",
+    "url": "https://github.com/jdx/mise/releases/download/v2027.1.0/mise-v2027.1.0-linux-x64.tar.gz",
+    "sha256": "sha256-a/n6fy+TS9eOY4Rf48MrSyBTfBnNkKbHX9omX6JT3Nc=",
     "unpack": "tarball",
-    "tag": "v2026.12.23",
-    "version": "2026.12.23"
+    "tag": "v2027.1.0",
+    "version": "2027.1.0"
   },
   "mise-macos-arm64": {
     "type": "fixed",
-    "url": "https://github.com/jdx/mise/releases/download/v2026.12.23/mise-v2026.12.23-macos-arm64.tar.gz",
-    "sha256": "sha256-XINcDz5XBQgZgatOYOtTp9/poWyStj8xCa81wQtUzK8=",
+    "url": "https://github.com/jdx/mise/releases/download/v2027.1.0/mise-v2027.1.0-macos-arm64.tar.gz",
+    "sha256": "sha256-mWsHu4+02lMAW9azpn0VKjwYcQ8XZHA/9Iog6MaWrcE=",
     "unpack": "tarball",
-    "tag": "v2026.12.23",
-    "version": "2026.12.23"
+    "tag": "v2027.1.0",
+    "version": "2027.1.0"
   },
   "neovim": {
     "type": "github",
     "owner": "neovim",
     "repo": "neovim",
-    "rev": "86082beb831032463ea63aa9c41c4fa52d115a9b",
-    "narHash": "sha256-PE+yKY8tn9woyd+P6d8UkregBMQnj0VLWAmas8U29KE=",
-    "lastModified": 1798820024,
+    "rev": "022726f128a10408770017aa5719a2bc648f368c",
+    "narHash": "sha256-Op1300QwU8+c+byTsTDHiGUApxYjXBFbrckg0QVdEWA=",
+    "lastModified": 1798856883,
     "patched": {
-      "path": "/nix/store/s239j9b119sfj599gmi97rjgfrq99995-source",
-      "narHash": "sha256-zQ6i+2zFMLiR0lQin+OAZ4LKRqc7PMvC1ouRvxGL/G0=",
-      "lastModified": 1798820024,
+      "path": "/nix/store/asn6ksm5fjbpc1sihkxklwp3s2lzsqkr-source",
+      "narHash": "sha256-JhknA1Ed+Fa+yRe+Xcp+Ohufjp62tGFQVWY+Ub1YieI=",
+      "lastModified": 1798856883,
       "patches": [
         {
           "source": "https://github.com/neovim/neovim/pull/43353.patch",
@@ -100,16 +100,9 @@
           "file": "patches/neovim/pr-43492.patch",
           "sha256": "0180dfb79d0527374ddb4def1aeca5105fd130404168535dff1f749ebc4b73dd",
           "head": "d3985ac82f7cb4d3c3cb2f5f3e414d354536bcca"
-        },
-        {
-          "source": "https://github.com/neovim/neovim/pull/43439.patch",
-          "url": "https://github.com/neovim/neovim/pull/43439.patch",
-          "file": "patches/neovim/pr-43439.patch",
-          "sha256": "97914b639ed22d7549d27e6d50428d98254e52d3876878a69560c2d9b6750c46",
-          "head": "39d5441d12c2682d63d796a8203ad4fa110e86b5"
         }
       ],
-      "diff": "ed5e904695da0c2150cc80d60105231734a7a78923528947d1da4c6549df1676"
+      "diff": "178b429476e63eefd6a87b62a25cffc3e4ddec8b36af5ea858569bb18992235a"
     }
   },
   "nixpkgs": {
