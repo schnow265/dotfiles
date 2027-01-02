@@ -32,27 +32,27 @@
   },
   "mise-linux-arm64": {
     "type": "fixed",
-    "url": "https://github.com/jdx/mise/releases/download/v2027.1.0/mise-v2027.1.0-linux-arm64.tar.gz",
-    "sha256": "sha256-Ts4xWPWtNB6GDVpkjT52B8+iB9QtcG7D7iZE/rCQQPg=",
+    "url": "https://github.com/jdx/mise/releases/download/v2027.1.1/mise-v2027.1.1-linux-arm64.tar.gz",
+    "sha256": "sha256-1C1/b6GTSjsYWRFZ6o7iXdsa92/XdzV+poA0EszboEQ=",
     "unpack": "tarball",
-    "tag": "v2027.1.0",
-    "version": "2027.1.0"
+    "tag": "v2027.1.1",
+    "version": "2027.1.1"
   },
   "mise-linux-x64": {
     "type": "fixed",
-    "url": "https://github.com/jdx/mise/releases/download/v2027.1.0/mise-v2027.1.0-linux-x64.tar.gz",
-    "sha256": "sha256-a/n6fy+TS9eOY4Rf48MrSyBTfBnNkKbHX9omX6JT3Nc=",
+    "url": "https://github.com/jdx/mise/releases/download/v2027.1.1/mise-v2027.1.1-linux-x64.tar.gz",
+    "sha256": "sha256-S/eUgotiovaX6JMdA3CbbGDAQaHwEYuVFZs7zOm1xM4=",
     "unpack": "tarball",
-    "tag": "v2027.1.0",
-    "version": "2027.1.0"
+    "tag": "v2027.1.1",
+    "version": "2027.1.1"
   },
   "mise-macos-arm64": {
     "type": "fixed",
-    "url": "https://github.com/jdx/mise/releases/download/v2027.1.0/mise-v2027.1.0-macos-arm64.tar.gz",
-    "sha256": "sha256-mWsHu4+02lMAW9azpn0VKjwYcQ8XZHA/9Iog6MaWrcE=",
+    "url": "https://github.com/jdx/mise/releases/download/v2027.1.1/mise-v2027.1.1-macos-arm64.tar.gz",
+    "sha256": "sha256-z2H1tsAf4mFpGXWc/ey05zCDeluD9Jzi/pdKwW6nLeY=",
     "unpack": "tarball",
-    "tag": "v2027.1.0",
-    "version": "2027.1.0"
+    "tag": "v2027.1.1",
+    "version": "2027.1.1"
   },
   "neovim": {
     "type": "github",
@@ -118,9 +118,9 @@
     "type": "github",
     "owner": "schnow265",
     "repo": "nvim.nix",
-    "rev": "b2ab9e7967446e734578bb042e8b5dd2ee38e6d5",
-    "narHash": "sha256-ORFP8lZeVAuFDWRk9A8wUyzE8yxV9RYLuVqOWlijOzg=",
-    "lastModified": 1798803865,
+    "rev": "2ead081db5732fb312c18523237151c46a98294a",
+    "narHash": "sha256-r7O3SS2qqxZBtwiofuAYnjHMO327lsM8UXDCrNZTV1U=",
+    "lastModified": 1798878345,
     "public": true,
     "signedBy": {
       "signer": "schnow265",
